@@ -34,7 +34,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
     <section
       ref={sectionRef}
       id="start-a-project"
-      className="relative overflow-hidden border-t border-white/10 px-8 py-24 text-white md:py-32"
+      className="relative overflow-hidden border-t border-white/10 py-24 text-white md:py-32"
       aria-labelledby="final-cta-heading"
     >
       <div className="site-container relative z-10 flex flex-col justify-between gap-4">
