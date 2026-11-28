@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   motion as Motion,
   useMotionValue,
@@ -358,6 +359,7 @@ function HowWeWork() {
           return (
             <article
               key={step.id}
+              data-header-theme="light"
               className={`relative isolate z-10 flex w-fit max-w-full flex-col gap-3 ${
                 isRight
                   ? "items-end self-end text-right"
@@ -411,19 +413,30 @@ function HowWeWork() {
               <Motion.div
                 animate={{ filter: colored ? "grayscale(0)" : "grayscale(1)" }}
                 transition={{ duration: 1 }}
-                className="aspect-[4/3] w-[16rem] overflow-hidden rounded-md bg-[#0B0B0B]/10 md:w-[28rem]"
+                className="group relative aspect-[4/3] w-[min(82vw,24rem)] overflow-hidden rounded-md bg-[#0B0B0B]/10 sm:w-[min(72vw,28rem)] md:w-[min(42vw,28rem)]"
               >
                 <img
                   src={step.image}
-                  alt=""
+                  alt={step.name}
                   loading="lazy"
                   decoding="async"
                   draggable="false"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
+                <Link
+                  to={`/work/${step.id === 1 ? "horizona" : "rallow"}`}
+                  className="absolute inset-0 flex translate-y-2 flex-col justify-end bg-gradient-to-t from-[#0B0B0B]/90 via-[#0B0B0B]/30 to-transparent p-4 text-left text-[#F4F4F1] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+                >
+                  <span className="text-xs font-medium uppercase tracking-wide">
+                    {step.id === 1 ? "Horizona" : "Rallow™"}
+                  </span>
+                  <span className="mt-1 text-[10px] uppercase tracking-[0.14em]">
+                    Visit project ↗
+                  </span>
+                </Link>
               </Motion.div>
 
-              <p className="max-w-[16rem] text-[10px] text-[#0B0B0B]/80 leading-relaxed md:max-w-md md:text-sm">
+              <p className="max-w-[min(82vw,32rem)] text-sm leading-relaxed text-[#0B0B0B]/90 md:text-base">
                 {step.desc}
               </p>
 

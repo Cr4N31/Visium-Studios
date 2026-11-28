@@ -13,8 +13,9 @@ function Studio() {
       <StudioEnvironment />
       {/*
       <StudioDirect />
-      <StudioProcess /> */}
-      <StudioWork />
+      <StudioProcess /> 
+          <StudioWork />
+          */}
       <TeamGrid />
       <FinalCTA eyebrow="The next chapter starts here" />
     </main>

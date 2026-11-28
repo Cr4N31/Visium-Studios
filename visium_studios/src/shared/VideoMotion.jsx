@@ -15,9 +15,7 @@ const MotionDiv = motion.div;
 const MotionButton = motion.button;
 const MotionSpan = motion.span;
 
-// Label inside the expanded overlay shows the current state.
-// To show the action instead, return playing ? "Pause" : "Play".
-const labelFor = (playing) => (playing ? "Play" : "Pause");
+const labelFor = (playing) => (playing ? "Pause" : "Play");
 
 function SoundToggle({ muted, onToggle, className = "", ...rest }) {
   return (
@@ -90,7 +88,8 @@ function VideoMotion() {
   // Click is what expands the video.
   const openOverlay = () => {
     if (open) return;
-    setPlaying(resume.current.playing);
+    resume.current.playing = true;
+    setPlaying(true);
     setOverUI(false);
     setOpen(true);
   };
@@ -210,7 +209,7 @@ function VideoMotion() {
             <MotionDiv
               key="overlay"
               data-video-overlay
-              className="fixed inset-0 z-[150] flex cursor-none items-center justify-center p-4"
+              className="fixed inset-0 z-[150] flex cursor-none items-center justify-center p-3 sm:p-6"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -224,36 +223,34 @@ function VideoMotion() {
                 className="absolute inset-0 cursor-none bg-[#0B0B0B]/55 backdrop-blur-md"
               />
               <MotionDiv
-                className="relative z-10 max-h-[80dvh] max-w-[90vw] overflow-hidden rounded-lg bg-[#0B0B0B] shadow-2xl"
+              className="relative z-10 flex max-h-[84dvh] max-w-[94vw] items-center justify-center overflow-hidden bg-[#F4F4F1]"
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.3, ease: EASE }}
-                onClick={togglePlay}
               >
                 <video
                   ref={bigRef}
+                  autoPlay
                   muted={muted}
                   loop
                   playsInline
-                  preload="none"
-                  className="block h-auto w-auto max-h-[80dvh] max-w-[90vw] object-contain"
+                  preload="auto"
+                  className="block h-auto w-auto max-h-[84dvh] max-w-[94vw] bg-[#F4F4F1] object-contain"
+                  onClick={togglePlay}
                   onPlay={() => setPlaying(true)}
                   onPause={() => setPlaying(false)}
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget;
-                    v.currentTime = resume.current.time;
                     v.muted = muted;
-                    if (resume.current.playing) {
-                      v.play().catch(() => setPlaying(false));
-                    }
+                    v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
                   }}
                 >
                   <source src={SRC} type="video/mp4" />
                 </video>
 
                 <MotionDiv
-                  className="absolute left-1/2 top-3 -translate-x-1/2"
+                  className="absolute left-1/2 top-3 z-20 -translate-x-1/2"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1, transition: { delay: 0.2 } }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -277,7 +274,7 @@ function VideoMotion() {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1, transition: { delay: 0.2 } }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                  className="absolute right-3 top-3 flex h-10 w-10 cursor-none items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
+                  className="absolute right-3 top-3 z-20 flex h-10 w-10 cursor-none items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
                 >
                   <svg
                     width="16"

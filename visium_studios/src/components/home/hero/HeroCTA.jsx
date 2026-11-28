@@ -42,13 +42,13 @@ function HeroCTA({ variant = "default" }) {
           </div>
           <a
             href="/call-page"
-            className="hero-curtain-cta group relative isolate flex h-10 items-center justify-center overflow-hidden rounded-md bg-[#F4F4F1] uppercase tracking-wide text-[#0B0B0B]"
+            className="hero-curtain-cta group border border-2 border-[#0b0b0b] relative isolate flex h-10 items-center justify-center overflow-hidden rounded-md bg-[#F4F4F1] uppercase tracking-wide text-[#0B0B0B]"
           >
             <span
               aria-hidden="true"
-              className="hero-curtain-cta__panel pointer-events-none absolute inset-0 -translate-y-full bg-[#0B0B0B] transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
+              className="hero-curtain-cta__panel  pointer-events-none absolute inset-0 -translate-y-full bg-[#0B0B0B] transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
             />
-            <span className="relative z-10 font-mono font-semibold text-base transition-colors duration-200 group-hover:text-[#F4F4F1] group-focus-visible:text-[#F4F4F1]">
+            <span className="relative z-10  font-mono font-semibold text-base transition-colors duration-200 group-hover:text-[#F4F4F1] group-focus-visible:text-[#F4F4F1]">
               Book call
             </span>
           </a>

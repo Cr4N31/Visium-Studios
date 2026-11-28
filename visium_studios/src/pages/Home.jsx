@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
 import Hero from "../components/home/Hero";
-import CapabilitiesMarquee from "../shared/CapabilitiesMarquee";
 import FeaturedWork from "../components/home/FeaturedWork";
 import Studio from "../components/home/Studio";
 import StudioNotes from "../components/home/StudioNotes";
@@ -9,19 +8,19 @@ import FinalCta from "../components/home/FinalCta";
 import Services from "../components/home/Services";
 import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
-import HeroText from "../components/home/hero/HeroText";
 
 function Home({ onThemeChange }) {
   const themeRef = useRef(null);
 
   useLayoutEffect(() => {
-    const hero = document.getElementById("home");
-    if (!hero) return undefined;
-
     const updateTheme = () => {
-      const isInverted = hero.getBoundingClientRect().bottom <= 0;
-
-      const nextTheme = !isInverted;
+      const marker = window.innerHeight * 0.18;
+      const sections = [...document.querySelectorAll("[data-header-theme]")];
+      const current = sections.find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= marker && rect.bottom > marker;
+      });
+      const nextTheme = current?.dataset.headerTheme === "light";
       if (themeRef.current !== nextTheme) {
         themeRef.current = nextTheme;
         onThemeChange(nextTheme);
@@ -59,7 +58,6 @@ function Home({ onThemeChange }) {
 
       <div className="relative z-10 bg-[#0B0B0B]">
         <div className="flex flex-col gap-12 py-8">
-          <HeroText />
           <About />
           <Services />
           <div id="work-preview">
@@ -68,7 +66,7 @@ function Home({ onThemeChange }) {
           <div id="studio-preview">
             <Studio />
           </div>
-          <HowWeWork />
+          <div data-header-theme="light"><HowWeWork /></div>
           <div id="studio-notes">
             <StudioNotes />
           </div>

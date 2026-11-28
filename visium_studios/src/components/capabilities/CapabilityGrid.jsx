@@ -7,18 +7,21 @@ const ease = [0.22, 1, 0.36, 1];
 
 // Static class strings so Tailwind picks them up
 const slots = [
-  { pos: "top-[9%] left-[6%] w-[17vw]", ratio: "aspect-[4/3]", speed: 50 },
-  { pos: "top-[16%] right-[7%] w-[11vw]", ratio: "aspect-[4/5]", speed: 90 },
-  { pos: "bottom-[14%] left-[3%] w-[13vw]", ratio: "aspect-[3/2]", speed: 70 },
-  {
-    pos: "bottom-[10%] right-[4%] w-[15vw]",
-    ratio: "aspect-[16/10]",
-    speed: 40,
-  },
+  { pos: "top-[8%] left-[5%] w-[clamp(10rem,16vw,17rem)]", ratio: "aspect-[4/3]", speed: 22 },
+  { pos: "top-[12%] right-[6%] w-[clamp(8rem,11vw,12rem)]", ratio: "aspect-[4/5]", speed: 30 },
+  { pos: "bottom-[12%] left-[4%] w-[clamp(9rem,13vw,14rem)]", ratio: "aspect-[3/2]", speed: 26 },
+  { pos: "bottom-[9%] right-[5%] w-[clamp(10rem,15vw,16rem)]", ratio: "aspect-[16/10]", speed: 20 },
 ];
 
 const slotsFor = (n) =>
   n === 3 ? [slots[0], slots[1], slots[3]] : slots.slice(0, n);
+
+const projectFor = (src) => {
+  const rallow = src.includes("/Rallow/");
+  return rallow
+    ? { name: "Rallow™", href: "/work/rallow" }
+    : { name: "Horizona", href: "/work/horizona" };
+};
 
 // encodeURI handles the spaces in file names like "A - P1.png"
 const Media = ({ src, alt, className = "" }) => (
@@ -34,6 +37,7 @@ const Media = ({ src, alt, className = "" }) => (
 
 function FloatingImage({ src, alt, slot, index }) {
   const ref = useRef(null);
+  const project = projectFor(src);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -41,18 +45,29 @@ function FloatingImage({ src, alt, slot, index }) {
   const y = useTransform(scrollYProgress, [0, 1], [slot.speed, -slot.speed]);
 
   return (
-    <div ref={ref} className={`absolute ${slot.pos} ${slot.ratio}`}>
+    <Link
+      ref={ref}
+      to={project.href}
+      aria-label={`Visit ${project.name} project`}
+      className={`group pointer-events-auto absolute ${slot.pos} ${slot.ratio} block overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F4F4F1]`}
+    >
       <motion.div
         style={{ y }}
-        className="h-full w-full overflow-hidden"
+        className="relative h-full w-full overflow-hidden"
         initial={{ opacity: 0, scale: 0.96 }}
         whileInView={{ opacity: 1, scale: 1 }}
+        whileHover={{ x: 8, scale: 1.025 }}
+        whileFocus={{ x: 8, scale: 1.025 }}
         viewport={{ once: true, margin: "-10%" }}
         transition={{ duration: 1, ease, delay: index * 0.12 }}
       >
-        <Media src={src} alt={alt} />
+        <Media src={src} alt={alt} className="transition-transform duration-500 ease-out group-hover:scale-105" />
+        <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0B0B0B]/90 via-[#0B0B0B]/25 to-transparent p-3 text-[#F4F4F1] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="text-xs font-medium uppercase tracking-wide">{project.name}</span>
+          <span className="mt-1 text-[9px] uppercase tracking-[0.14em]">Visit project ↗</span>
+        </span>
       </motion.div>
-    </div>
+    </Link>
   );
 }
 
@@ -84,11 +99,15 @@ function MobileCarousel({ images, title }) {
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-pl-8 px-8 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((src, i) => (
-          <div
+            <div
             key={`${src}-${i}`}
-            className="aspect-[4/5] w-[76%] shrink-0 snap-start overflow-hidden"
+            className="group relative aspect-[4/5] w-[76%] shrink-0 snap-start overflow-hidden"
           >
             <Media src={src} alt={`${title} selected work ${i + 1}`} />
+            <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0B0B0B]/90 via-[#0B0B0B]/20 to-transparent p-4 text-[#F4F4F1]">
+              <span className="text-sm font-medium uppercase">{projectFor(src).name}</span>
+              <Link to={projectFor(src).href} className="mt-1 text-[10px] uppercase tracking-wider">Visit project ↗</Link>
+            </span>
           </div>
         ))}
       </div>
@@ -115,11 +134,16 @@ function MobileCarousel({ images, title }) {
 
 function CapabilitySection({ item, index }) {
   const layout = slotsFor(item.slctdWrk.length);
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -28]);
 
   return (
     <section
+      ref={sectionRef}
       id={item.id}
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-8 py-28"
+      data-header-theme="dark"
+      className="relative flex min-h-[min(88svh,58rem)] flex-col items-center justify-center overflow-hidden px-5 py-20 sm:px-8 md:min-h-[min(82svh,54rem)] md:py-24"
     >
       {/* Desktop: scattered work around the edges */}
       <div className="pointer-events-none absolute inset-0 hidden md:block">
@@ -135,7 +159,7 @@ function CapabilitySection({ item, index }) {
       </div>
 
       {/* Centered content */}
-      <div className="relative z-10 flex max-w-xl flex-col items-start text-start">
+      <motion.div style={{ y: contentY }} className="relative z-10 flex w-full max-w-xl flex-col items-start text-start">
         <motion.p
           className="font-mono md:text-3xl text-white/40 text-xl"
           initial={{ opacity: 0 }}
@@ -147,7 +171,7 @@ function CapabilitySection({ item, index }) {
         </motion.p>
 
         <motion.h2
-          className="mt-4 text-[clamp(2rem,5vw,4rem)] md:text-[clamp(1.2rem,3vw,3rem)] leading-[0.95] tracking-[-0.04em] text-white"
+          className="mt-3 text-[clamp(2rem,4.5vw,3.75rem)] leading-[0.97] tracking-[-0.04em] text-white"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-15%" }}
@@ -156,7 +180,7 @@ function CapabilitySection({ item, index }) {
           <span className="font-[400]">{item.statement}</span>
         </motion.h2>
 
-        <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/55 md:text-sm">
+        <p className="mt-4 max-w-[42rem] text-base leading-relaxed text-white/75 sm:text-lg md:text-xl">
           {item.what}
         </p>
 
@@ -166,7 +190,7 @@ function CapabilitySection({ item, index }) {
         >
           <span className="relative z-[1] font-semibold">Read more →</span>
         </Link>
-      </div>
+      </motion.div>
 
       <MobileCarousel images={item.slctdWrk} title={item.title} />
     </section>

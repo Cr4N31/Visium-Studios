@@ -46,7 +46,7 @@ function Footer() {
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-4xl text-[clamp(2.5rem,8vw,7.5rem)] font-normal leading-[0.95] tracking-[-0.04em]"
           >
-            Let&apos;s book a call with our manager.
+            Book a call with our Director.
           </Motion.h2>
 
           <Motion.div
