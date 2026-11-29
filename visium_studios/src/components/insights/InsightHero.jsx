@@ -30,7 +30,7 @@ function InsightHero() {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-[60vh] flex-col justify-center bg-[#0B0B0B] px-5 pb-12 pt-28 text-[#F4F4F1] sm:px-7 md:px-[2vw] md:pb-16 md:pt-36"
+      className="relative flex sm:pt-8 min-h-[55vh] md:min-h-[70vh] flex-col items-center justify-center bg-[#0B0B0B] text-[#F4F4F1]"
     >
       {/* Headline */}
       <Motion.h1

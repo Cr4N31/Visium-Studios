@@ -2,7 +2,7 @@ import team from "../../data/team";
 
 function TeamGrid() {
   return (
-    <section className="px-6 py-24 md:px-12 md:py-32">
+    <section>
       <div className="site-container py-8">
         <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-normal leading-[0.95]">
           The Team grid.

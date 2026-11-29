@@ -17,7 +17,7 @@ function InsightRow({ article }) {
     >
       <Link
         to={`/insights/${article.slug}`}
-        className="group flex flex-col md:flex-row items-start justify-between gap-5 py-6 md:gap-12 md:py-10"
+        className="group flex flex-col md:flex-row items-start justify-between gap-5 py-4 md:gap-12 md:py-10"
       >
         <div className="aspect-[4/3] md:w-24 w-full shrink-0 overflow-hidden bg-black/5 sm:w-40 md:w-72">
           <img
@@ -70,7 +70,7 @@ function InsightsArchive() {
 
   return (
     <section className="site-container pb-24 md:pb-40">
-      <div className="mb-10 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
+      <div className="mb-3 flex flex-col gap-6 md:mb-6 md:flex-row md:items-end md:justify-between">
         <p className="text-[11px] uppercase tracking-[0.2em] text-black/45">
           Archive (0{list.length})
         </p>
