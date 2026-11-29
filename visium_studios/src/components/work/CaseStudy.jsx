@@ -14,6 +14,25 @@ const MotionLink = Motion(Link);
 
 const VIDEO_RE = /\.(mp4|webm|mov)$/i;
 
+const RESPONSIVE_ASSET_WIDTHS = {
+  "/assets/portfolio_images/Horizona/Preview Cover.png": 900,
+  "/assets/portfolio_images/Rallow/Preview Cover.png": 901,
+  "/assets/portfolio_images/Rallow/I - P39.png": 555,
+};
+
+const responsiveSources = (src) => {
+  if (!src.startsWith("/assets/portfolio_images/") || !/\.png$/i.test(src)) {
+    return undefined;
+  }
+  const originalWidth = RESPONSIVE_ASSET_WIDTHS[src] || 1400;
+  const base = src.replace("/assets/portfolio_images/", "/assets/portfolio_images_optimized/").replace(/\.png$/i, "");
+  const candidates = [480, 960, 1400]
+    .filter((width) => width <= originalWidth)
+    .map((width) => `${encodeURI(`${base}.w${width}.jpg`)} ${width}w`);
+  if (originalWidth < 1400) candidates.push(`${encodeURI(src)} ${originalWidth}w`);
+  return candidates.join(", ");
+};
+
 /** Accepts a plain string path or a media object and always returns a media object. */
 const toMedia = (entry, alt = "") => {
   if (!entry) return null;
@@ -44,7 +63,7 @@ const pad = (n) => String(n).padStart(2, "0");
 /* -------------------------------------------------------------------------- */
 
 /** Renders image, gif or video. Renders nothing without a src, and a quiet block if the file fails to load. */
-function ProjectMedia({ media, alt = "", className = "" }) {
+function ProjectMedia({ media, alt = "", className = "", priority = false, sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 92vw, 1200px" }) {
   const [failed, setFailed] = useState(false);
   const reduceMotion = useReducedMotion();
   const m = toMedia(media, alt);
@@ -63,13 +82,15 @@ function ProjectMedia({ media, alt = "", className = "" }) {
 
   if (m.type === "video") {
     const mime = /\.webm$/i.test(m.src) ? "video/webm" : "video/mp4";
+    const poster = m.poster || (m.src.includes("/Rallow/")
+      ? "/assets/portfolio_images_optimized/Rallow/Preview Cover.w480.jpg"
+      : "/assets/portfolio_images_optimized/Horizona/Preview Cover.w480.jpg");
     return (
       <video
-        autoPlay
-        muted
-        loop
+        controls
         playsInline
-        preload="metadata"
+        preload="none"
+        poster={encodeURI(poster)}
         aria-label={m.alt}
         className={className}
         onError={() => setFailed(true)}
@@ -79,11 +100,17 @@ function ProjectMedia({ media, alt = "", className = "" }) {
     );
   }
 
+  const srcSet = responsiveSources(m.src);
+
   return (
     <Motion.img
       src={encodeURI(m.src)}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       alt={m.alt}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
       className={className}
       onError={() => setFailed(true)}
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -484,6 +511,8 @@ function CaseStudy() {
               media={hero}
               alt={hero.alt || project.title}
               className="aspect-[16/9] w-full object-cover"
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 92vw, 1200px"
             />
           </div>
         )}

@@ -1,157 +1,148 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 
-const LOADER_DURATION = 450;
+const NORMAL_DELAY = 1400;
+const SLOW_NETWORK_DELAY = 800;
+const SESSION_CACHE_KEY = "visium-loaded-visual-assets";
+
+function assetKey(element) {
+  return element.currentSrc || element.src || element.poster || "";
+}
+
+function wasLoadedThisSession(key) {
+  if (!key) return false;
+  try {
+    return JSON.parse(sessionStorage.getItem(SESSION_CACHE_KEY) || "[]").includes(key);
+  } catch {
+    return false;
+  }
+}
+
+function rememberLoaded(key) {
+  if (!key) return;
+  try {
+    const loaded = new Set(JSON.parse(sessionStorage.getItem(SESSION_CACHE_KEY) || "[]"));
+    loaded.add(key);
+    sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify([...loaded].slice(-250)));
+  } catch {
+    // Browser storage can be disabled; normal HTTP caching still applies.
+  }
+}
+
+function isReady(element) {
+  if (element instanceof HTMLImageElement) {
+    return element.complete;
+  }
+  return element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+}
+
+function isRequestPending(element) {
+  if (element instanceof HTMLImageElement) {
+    return !element.complete && Boolean(element.currentSrc || element.src);
+  }
+  if (element.error) return false;
+  return element.networkState === HTMLMediaElement.NETWORK_LOADING &&
+    element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA;
+}
 
 function VisualAssetLoader() {
   const [overlays, setOverlays] = useState([]);
 
   useEffect(() => {
     const assets = new Map();
-    const positionedParents = new Map();
-    let frameId = 0;
-    let nextAssetId = 0;
+    let id = 0;
+    let frame = 0;
+    const connection = navigator.connection;
+    const delay = connection && /^(slow-2g|2g|3g)$/.test(connection.effectiveType || "")
+      ? SLOW_NETWORK_DELAY
+      : NORMAL_DELAY;
 
     const inViewport = (element) => {
-      const bounds = element.getBoundingClientRect();
-      return bounds.bottom > 0 && bounds.top < window.innerHeight;
+      const rect = element.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < window.innerHeight &&
+        rect.right > 0 && rect.left < window.innerWidth;
     };
 
-    const ensureStarted = (asset) => {
-      if (asset.startedAt) return;
-      asset.startedAt = performance.now();
-    };
+    const renderOverlays = () => {
+      frame = 0;
+      const visible = [];
 
-    const assetProgress = (asset) => {
-      if (asset.loaded) return 100;
-      if (!asset.startedAt) return 1;
-      return Math.min(
-        100,
-        Math.max(1, Math.floor(((performance.now() - asset.startedAt) / LOADER_DURATION) * 100)),
-      );
-    };
-
-    const updateProgress = () => {
       assets.forEach((asset, element) => {
         if (!element.isConnected) {
-          observer?.unobserve(element);
-          resizeObserver?.unobserve(element);
+          clearTimeout(asset.timer);
           assets.delete(element);
           return;
         }
 
-        if (inViewport(element)) {
-          asset.active = true;
-          ensureStarted(asset);
+        if (isReady(element)) {
+          clearTimeout(asset.timer);
+          asset.visible = false;
+          rememberLoaded(assetKey(element));
+          return;
         }
 
-        if (!asset.loaded && asset.startedAt && performance.now() - asset.startedAt >= LOADER_DURATION) {
-          asset.loaded = true;
+        if (!inViewport(element) || !isRequestPending(element)) {
+          clearTimeout(asset.timer);
+          asset.timer = null;
+          asset.visible = false;
+          return;
         }
-      });
 
-      const visibleAssets = [...assets.entries()].filter(
-        ([element, asset]) => asset.active && inViewport(element),
-      );
-      if (!visibleAssets.length) {
-        setOverlays([]);
-        return;
-      }
+        if (!asset.timer && !asset.visible) {
+          asset.timer = window.setTimeout(() => {
+            asset.timer = null;
+            if (element.isConnected && inViewport(element) && isRequestPending(element)) {
+              asset.visible = true;
+            }
+            schedule();
+          }, delay);
+        }
 
-      const nextOverlays = visibleAssets
-        .map(([element, asset]) => {
-          const progress = assetProgress(asset);
-          if (progress >= 100) {
-            asset.loaded = true;
-            return null;
-          }
-
-          const parent = element.parentElement;
-          if (!parent) return null;
-
-          if (
-            !positionedParents.has(parent) &&
-            window.getComputedStyle(parent).position === "static"
-          ) {
-            positionedParents.set(parent, parent.style.position);
-            parent.style.position = "relative";
-          }
-
-          return {
+        if (asset.visible) {
+          const rect = element.getBoundingClientRect();
+          visible.push({
             id: asset.id,
-            parent,
-            top: element.offsetTop,
-            left: element.offsetLeft,
-            width: element.offsetWidth,
-            height: element.offsetHeight,
-            radius: window.getComputedStyle(element).borderRadius,
-            progress,
-          };
-        })
-        .filter((overlay) => overlay && overlay.width > 0 && overlay.height > 0);
-
-      const activeParents = new Set(nextOverlays.map((overlay) => overlay.parent));
-      positionedParents.forEach((originalPosition, parent) => {
-        if (activeParents.has(parent)) return;
-        parent.style.position = originalPosition;
-        positionedParents.delete(parent);
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+            radius: getComputedStyle(element).borderRadius,
+          });
+        }
       });
 
-      setOverlays(nextOverlays);
-
-      const hasPending = [...assets.values()].some(
-        (asset) => asset.active && !asset.loaded,
-      );
-      if (hasPending) {
-        scheduleUpdate();
-      }
+      setOverlays(visible);
     };
 
-    const scheduleUpdate = () => {
-      if (frameId) return;
-      frameId = window.requestAnimationFrame(() => {
-        frameId = 0;
-        updateProgress();
-      });
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(renderOverlays);
     };
 
     const observeAsset = (element) => {
       if (assets.has(element)) return;
-      const active = inViewport(element);
-      assets.set(element, {
-        id: nextAssetId++,
-        active,
-        loaded: false,
-        startedAt: active ? performance.now() : 0,
-      });
-      observer?.observe(element);
-      resizeObserver?.observe(element);
+      const key = assetKey(element);
+      if (isReady(element) || wasLoadedThisSession(key)) {
+        if (isReady(element)) rememberLoaded(key);
+        return;
+      }
+      const asset = { id: id++, timer: null, visible: false };
+      assets.set(element, asset);
+      element.addEventListener("load", schedule);
+      element.addEventListener("loadstart", schedule);
+      element.addEventListener("progress", schedule);
+      element.addEventListener("play", schedule);
+      element.addEventListener("loadedmetadata", schedule);
+      element.addEventListener("loadeddata", schedule);
+      element.addEventListener("canplay", schedule);
+      element.addEventListener("error", schedule);
     };
 
     const scan = (root) => {
-      if (root instanceof Element && root.matches("img, video")) {
-        observeAsset(root);
-      }
+      if (root instanceof Element && root.matches("img, video")) observeAsset(root);
       root.querySelectorAll?.("img, video").forEach(observeAsset);
-      updateProgress();
+      schedule();
     };
-
-    const observer =
-      "IntersectionObserver" in window
-        ? new IntersectionObserver((entries) => {
-            entries.forEach(({ target, isIntersecting }) => {
-              if (!isIntersecting) return;
-              const asset = assets.get(target);
-              if (!asset) return;
-              asset.active = true;
-              ensureStarted(asset);
-            });
-            updateProgress();
-          })
-        : null;
-
-    const resizeObserver =
-      "ResizeObserver" in window ? new ResizeObserver(scheduleUpdate) : null;
 
     const mutationObserver = new MutationObserver((records) => {
       records.forEach((record) =>
@@ -162,42 +153,43 @@ function VisualAssetLoader() {
     });
 
     mutationObserver.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("scroll", scheduleUpdate, true);
-    window.addEventListener("resize", scheduleUpdate);
+    document.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
     scan(document);
 
     return () => {
-      if (frameId) window.cancelAnimationFrame(frameId);
-      observer?.disconnect();
-      resizeObserver?.disconnect();
-      mutationObserver.disconnect();
-      positionedParents.forEach((originalPosition, parent) => {
-        parent.style.position = originalPosition;
+      if (frame) window.cancelAnimationFrame(frame);
+      assets.forEach((asset, element) => {
+        clearTimeout(asset.timer);
+        element.removeEventListener("load", schedule);
+        element.removeEventListener("loadstart", schedule);
+        element.removeEventListener("progress", schedule);
+        element.removeEventListener("play", schedule);
+        element.removeEventListener("loadedmetadata", schedule);
+        element.removeEventListener("loadeddata", schedule);
+        element.removeEventListener("canplay", schedule);
+        element.removeEventListener("error", schedule);
       });
-      document.removeEventListener("scroll", scheduleUpdate, true);
-      window.removeEventListener("resize", scheduleUpdate);
+      mutationObserver.disconnect();
+      document.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 
-  return (
-    <>
-      {overlays.map(
-        ({ id, parent, top, left, width, height, radius, progress }) =>
-          createPortal(
-            <div
-              className="pointer-events-none absolute z-[190] flex items-center justify-center overflow-hidden bg-[#0B0B0B] text-white"
-              style={{ top, left, width, height, borderRadius: radius }}
-              role="status"
-              aria-live="polite"
-              aria-label={`Loading visual asset: ${progress}%`}
-            >
-              <span className="font-mono text-sm">{progress}%</span>
-            </div>,
-            parent,
-            String(id),
-          ),
-      )}
-    </>
+  return createPortal(
+    overlays.map(({ id, top, left, width, height, radius }) => (
+      <div
+        key={id}
+        className="pointer-events-none fixed z-[190] flex items-center justify-center overflow-hidden bg-[#0B0B0B]/85 text-[#F4F4F1]"
+        style={{ top, left, width, height, borderRadius: radius }}
+        role="status"
+        aria-live="polite"
+        aria-label="Loading visual asset"
+      >
+        <span className="animate-pulse font-mono text-xs uppercase tracking-widest">Loading</span>
+      </div>
+    )),
+    document.body,
   );
 }
 

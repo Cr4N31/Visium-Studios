@@ -1,5 +1,10 @@
 import team from "../../data/team";
 
+const teamImageSet = (src) => {
+  const base = src.replace("/assets/team/", "/assets/team_optimized/").replace(/\.png$/i, "");
+  return `${encodeURI(`${base}.w320.jpg`)} 320w, ${encodeURI(`${base}.w640.jpg`)} 640w`;
+};
+
 function TeamGrid() {
   return (
     <section>
@@ -17,8 +22,11 @@ function TeamGrid() {
             <div className="aspect-[4/5] w-full overflow-hidden bg-neutral-200">
               <img
                 src={member.image}
+                srcSet={teamImageSet(member.image)}
+                sizes="(max-width: 768px) 70vw, (max-width: 1024px) 30vw, 24vw"
                 alt={member.name}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover grayscale"
               />
             </div>

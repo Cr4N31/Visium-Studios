@@ -174,6 +174,7 @@ function VideoMotion() {
           loop
           playsInline
           preload="metadata"
+          poster="/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg"
           aria-hidden="true"
           tabIndex={-1}
           disablePictureInPicture

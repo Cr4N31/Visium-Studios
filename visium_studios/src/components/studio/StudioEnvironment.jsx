@@ -103,6 +103,9 @@ function StudioEnvironment() {
             <img
               src="/assets/img/room.webp"
               alt="A calm, considered creative workspace"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="block h-full w-full object-fill"
             />
 
@@ -120,6 +123,8 @@ function StudioEnvironment() {
                 muted
                 loop
                 playsInline
+                preload="none"
+                poster="/assets/img/room.webp"
                 aria-label="Visium motion work playing on the studio screen"
                 className="block h-full w-full object-cover"
               >

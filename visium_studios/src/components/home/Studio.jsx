@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  motion as Motion,
   useAnimationFrame,
   useInView,
   useReducedMotion,
@@ -13,6 +12,11 @@ import ScrollIndicator from "../../shared/ScrollIndicator"; // adjust path
 const AUTO_SPEED = 36;
 const LOOP_COPIES = 2;
 
+const teamImageSet = (src) => {
+  const base = src.replace("/assets/team/", "/assets/team_optimized/").replace(/\.png$/i, "");
+  return `${encodeURI(`${base}.w320.jpg`)} 320w, ${encodeURI(`${base}.w640.jpg`)} 640w`;
+};
+
 function Studio() {
   const sectionRef = useRef(null);
   const carouselRef = useRef(null);
@@ -20,6 +24,7 @@ function Studio() {
   const directionRef = useRef(1);
   const isMobileRef = useRef(false);
   const isPointerDownRef = useRef(false);
+  const dragRef = useRef({ pointerId: null, startX: 0, startScroll: 0 });
   const isInView = useInView(sectionRef, { margin: "100px" });
   const reduce = useReducedMotion();
 
@@ -91,6 +96,36 @@ function Studio() {
     carousel.scrollBy({ left: distance, behavior: "smooth" });
   };
 
+  const startDrag = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScroll: carousel.scrollLeft,
+    };
+    isPointerDownRef.current = true;
+    carousel.setPointerCapture(event.pointerId);
+  };
+
+  const dragCarousel = (event) => {
+    if (dragRef.current.pointerId !== event.pointerId) return;
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    carousel.scrollLeft = dragRef.current.startScroll - (event.clientX - dragRef.current.startX);
+    updateIndicator();
+  };
+
+  const stopDrag = (event) => {
+    if (dragRef.current.pointerId !== event.pointerId) return;
+    if (carouselRef.current?.hasPointerCapture(event.pointerId)) {
+      carouselRef.current.releasePointerCapture(event.pointerId);
+    }
+    dragRef.current.pointerId = null;
+    isPointerDownRef.current = false;
+  };
+
   const carouselItems = Array.from({ length: LOOP_COPIES }, (_, copy) =>
     team.map((person) => ({ person, copy })),
   ).flat();
@@ -133,33 +168,26 @@ function Studio() {
         <div
           ref={carouselRef}
           onScroll={updateIndicator}
-          className="studio-team-carousel flex gap-3 overflow-x-auto overscroll-x-contain px-5 pb-3 sm:gap-4 sm:px-8 md:gap-5 md:px-10"
-          onPointerDown={() => {
-            isPointerDownRef.current = true;
-          }}
-          onPointerUp={() => {
-            isPointerDownRef.current = false;
-          }}
-          onPointerCancel={() => {
-            isPointerDownRef.current = false;
-          }}
-          onPointerLeave={() => {
-            isPointerDownRef.current = false;
-          }}
+          onPointerDown={startDrag}
+          onPointerMove={dragCarousel}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          className="studio-team-carousel flex cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain px-5 pb-3 active:cursor-grabbing sm:gap-4 sm:px-8 md:gap-5"
         >
           {carouselItems.map(({ person, copy }) => (
-            <Motion.article
+            <article
               key={`${copy}-${person.name}`}
               aria-hidden={copy > 0}
-              initial={false}
-              whileTap={reduce ? undefined : { scale: 0.97 }}
               className="w-[68vw] max-w-[18rem] shrink-0 sm:w-[42vw] md:w-[28vw] md:max-w-[22rem] lg:w-[23vw]"
             >
               <div className="aspect-[4/5] overflow-hidden bg-white/10">
                 <img
                   src={person.image}
+                  srcSet={teamImageSet(person.image)}
+                  sizes="(max-width: 640px) 68vw, (max-width: 1024px) 42vw, 23vw"
                   alt={copy > 0 ? "" : person.name}
                   loading="lazy"
+                  decoding="async"
                   draggable="false"
                   className="h-full w-full object-cover"
                 />
@@ -170,7 +198,7 @@ function Studio() {
                   {person.role}
                 </p>
               </div>
-            </Motion.article>
+            </article>
           ))}
         </div>
 

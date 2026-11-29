@@ -423,17 +423,6 @@ function HowWeWork() {
                   draggable="false"
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 />
-                <Link
-                  to={`/work/${step.id === 1 ? "horizona" : "rallow"}`}
-                  className="absolute inset-0 flex translate-y-2 flex-col justify-end bg-gradient-to-t from-[#0B0B0B]/90 via-[#0B0B0B]/30 to-transparent p-4 text-left text-[#F4F4F1] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-                >
-                  <span className="text-xs font-medium uppercase tracking-wide">
-                    {step.id === 1 ? "Horizona" : "Rallow™"}
-                  </span>
-                  <span className="mt-1 text-[10px] uppercase tracking-[0.14em]">
-                    Visit project ↗
-                  </span>
-                </Link>
               </Motion.div>
 
               <p className="max-w-[min(82vw,32rem)] text-sm leading-relaxed text-[#0B0B0B]/90 md:text-base">
