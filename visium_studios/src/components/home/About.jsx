@@ -15,16 +15,26 @@ function About() {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="site-container">
-      <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-        <p className="max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.02] tracking-[-0.04em]">Setting the visual standard for <i>modern, ambitious businesses.</i></p>
-        <div>
-          <p className="max-w-[48ch] text-lg leading-[1.15] md:text-xl">We bring every creative and digital discipline your business needs under one roof, from strategy and branding to design, development and technology.</p>
-          <div className="mt-5 flex justify-between text-xs uppercase tracking-wide"><span>We deliver</span><Link to="/studio">Explore the studio →</Link></div>
-          <div className="mt-5 w-full max-w-[34rem] overflow-hidden py-4 md:mt-6 md:py-5">
-            <CapabilitiesMarquee />
+        <div className="grid gap-10 text-center md:grid-cols-2 md:gap-16 md:text-left">
+          <p className="mx-auto max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.02] tracking-[-0.04em] md:mx-0">
+            Setting the visual standard for{" "}
+            <i>modern, ambitious businesses.</i>
+          </p>
+          <div>
+            <p className="mx-auto max-w-[48ch] text-lg leading-[1.15] md:mx-0 md:text-xl">
+              We bring every creative and digital discipline your business
+              needs under one roof, from strategy and branding to design,
+              development and technology.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-x-6 text-xs uppercase tracking-wide md:justify-between">
+              <span>We deliver</span>
+              <Link to="/studio">Explore the studio →</Link>
+            </div>
+            <div className="mx-auto mt-5 w-full max-w-[34rem] overflow-hidden py-4 md:mx-0 md:mt-6 md:py-5">
+              <CapabilitiesMarquee />
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </MotionSection>
   );
