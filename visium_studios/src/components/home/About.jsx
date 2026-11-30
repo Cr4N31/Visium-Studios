@@ -15,33 +15,12 @@ function About() {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="site-container">
-      {/* Heading row */}
-      <div className="flex items-start gap-2 md:gap-3">
-        <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(02)</sup>
-        <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
-          <TextScramble>About</TextScramble>
-        </h2>
-      </div>
-
-      {/* Body: paragraph on the left, capabilities carousel beside it */}
-      <div className="mt-8 flex flex-col items-stretch gap-10 md:mt-10 md:flex-row md:items-start md:gap-10 lg:gap-16">
-        <p className="indent-8 text-[30px] leading-[1.12] tracking-[-0.02em] mt-1 md:w-[30%] md:min-w-[16rem] md:shrink-0">
-          Visium is a full-service brand and digital agency built around one
-          belief: <b>ambition deserves a visual language</b>. Our team brings
-          strategy, design, technology and creativity together to build brands
-          and experiences that set a higher standard.
-        </p>
-
-        <div className="w-full min-w-0 md:flex-1">
-          <div className="flex items-start justify-between text-sm">
-            <span>We Deliver</span>
-            <Link to="/studio" className="flex items-center gap-2">
-              <span className="size-1 rounded-full bg-current" />
-              Read More
-            </Link>
-          </div>
-
-          <div className="mt-4 min-w-0 max-w-full">
+      <div className="grid gap-10 md:grid-cols-2 md:gap-16">
+        <p className="max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.02] tracking-[-0.04em]">Setting the visual standard for <i>modern, ambitious businesses.</i></p>
+        <div>
+          <p className="max-w-[48ch] text-lg leading-[1.15] md:text-xl">We bring every creative and digital discipline your business needs under one roof, from strategy and branding to design, development and technology.</p>
+          <div className="mt-5 flex justify-between text-xs uppercase tracking-wide"><span>We deliver</span><Link to="/studio">Explore the studio →</Link></div>
+          <div className="mt-5 w-full max-w-[34rem] overflow-hidden py-4 md:mt-6 md:py-5">
             <CapabilitiesMarquee />
           </div>
         </div>

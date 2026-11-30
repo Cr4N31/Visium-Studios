@@ -18,12 +18,14 @@ function FeaturedWork() {
       className="bg-[#0B0B0B] text-white py-6 md:py-12"
       data-aos="fade-up"
     >
-      <div className="site-container py-4 md:py-12">
-        <div className="flex items-start gap-2 md:gap-3">
-          <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(03)</sup>
-          <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
-            <TextScramble>Selected Work</TextScramble>
-          </h2>
+      <div className="site-container grid min-h-[20rem] grid-cols-1 items-center gap-8 py-12 md:min-h-[28rem] md:grid-cols-2 md:gap-12 md:py-16">
+        <h2 className="flex flex-col text-[clamp(4.5rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
+          <span><TextScramble>Our</TextScramble></span>
+          <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Work</TextScramble></span>
+        </h2>
+        <div className="max-w-[35rem] md:justify-self-end">
+          <h3 className="text-[clamp(2rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.055em]">Making brands a damn site better.</h3>
+          <p className="mt-4 text-sm leading-relaxed text-white/75 md:text-base">Dive into our projects and the decisions that shaped them.</p>
         </div>
       </div>
 

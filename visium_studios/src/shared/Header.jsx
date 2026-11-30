@@ -3,22 +3,13 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { useCurtainNavigate } from "../context/CurtainNavigationContext";
-import header_logo from "/assets/logo/fullWhite.png";
-import header_logo_black from "/assets/logo/Full Logo, Black - VISIŪM™.png";
-
-const falling_logo = "/assets/logo/Logo Icon - White.png";
+import { useMagnetic, useMorphPointer } from "./useCtaPointer";
+const header_logo = "/assets/logo/Logo Icon - White.png";
+const header_logo_black = "/assets/logo/visiumSingleLogoBlack.png";
+const falling_logo = header_logo;
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "Work", href: "/work" },
-  { name: "Services", href: "/capabilities" },
-  { name: "Studio", href: "/studio" },
-  { name: "Blog", href: "/insights" },
-  { name: "Contact", href: "/contact" },
-];
-
-// Desktop nav intentionally drops "Home" — the logo already anchors home.
-const desktopNavLinks = [
   { name: "Work", href: "/work" },
   { name: "Services", href: "/capabilities" },
   { name: "Studio", href: "/studio" },
@@ -49,6 +40,7 @@ const LOGO_SPAWN_GAP = 130;
 const GRAVITY = 2400;
 const COLLIDER = 0.36;
 const RESTITUTION = 0.28;
+const DESKTOP_LOGO_SIZE = 40; // falling logo size inside the mini desktop panel
 
 // Scroll distance (px) before the desktop bar compacts.
 const SCROLL_COMPACT_THRESHOLD = 40;
@@ -67,7 +59,7 @@ function waitForElementAndScroll(href, { retries = 30, interval = 50 } = {}) {
       window.setTimeout(tryScroll, interval);
     } else if (process.env.NODE_ENV !== "production") {
       console.warn(
-        `No element found for ${href} after ${retries * interval}ms — add id="${href.slice(1)}" to that section.`,
+        `No element found for ${href} after ${retries * interval}ms. Add id="${href.slice(1)}" to that section.`,
       );
     }
   };
@@ -219,6 +211,13 @@ function isSettled(bodies) {
   return true;
 }
 
+/* Falling logos.
+   The layer sits ABOVE the menu content and uses mix-blend-difference.
+   White logo + difference: over the dark panel it stays white, over white
+   text it turns black, so the text inverts exactly where a logo passes.
+   The blend is applied to the layer (not each img) so it blends against the
+   panel content underneath instead of being isolated inside its own group.
+   The layer is `absolute` (not fixed) so physics bounds are the panel size. */
 const FallingLogos = memo(function FallingLogos() {
   const layerRef = useRef(null);
   const itemRefs = useRef([]);
@@ -229,7 +228,10 @@ const FallingLogos = memo(function FallingLogos() {
     if (!layer || reduceMotion) return;
 
     let { width: W, height: H } = layer.getBoundingClientRect();
-    const baseSize = Math.min(70, Math.max(60, Math.min(W * 0.08, H * 0.07)));
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const baseSize = isDesktop
+      ? DESKTOP_LOGO_SIZE
+      : Math.min(70, Math.max(60, Math.min(W * 0.08, H * 0.07)));
 
     const bodies = Array.from({ length: LOGO_COUNT }, (_, i) => {
       const size = baseSize * (0.85 + Math.random() * 0.3);
@@ -329,7 +331,7 @@ const FallingLogos = memo(function FallingLogos() {
     <div
       ref={layerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden mix-blend-difference"
     >
       {Array.from({ length: LOGO_COUNT }, (_, i) => (
         <img
@@ -489,13 +491,26 @@ const BlobCursor = memo(function BlobCursor({ originRef }) {
   );
 });
 
-function MenuOverlay({
-  open,
-  onClose,
-  activeHref,
-  originRef,
-  inverted = false,
-}) {
+const ArrowIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    className="shrink-0"
+  >
+    <path
+      d="M4 12h15M13 6l6 6-6 6"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+function MenuOverlay({ open, onClose, activeHref, originRef }) {
   const navigateWithCurtain = useCurtainNavigate();
   const location = useLocation();
   const [hoveredHref, setHoveredHref] = useState(null);
@@ -510,6 +525,15 @@ function MenuOverlay({
   useEffect(() => {
     if (!open) setHoveredHref(null);
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   const handleNavClick = useCallback(
     (e, href) => {
@@ -551,6 +575,20 @@ function MenuOverlay({
 
   return createPortal(
     <AnimatePresence>
+      {/* Desktop only: click outside the mini panel to close */}
+      {open && (
+        <motion.div
+          key="menu-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          onClick={onClose}
+          aria-hidden="true"
+          className="fixed inset-0 z-[99] hidden bg-black/25 md:block"
+        />
+      )}
+
       {open && (
         <motion.div
           key="menu-overlay"
@@ -558,68 +596,85 @@ function MenuOverlay({
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-[100] bg-[#0B0B0B] overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[100] overflow-hidden bg-[#0B0B0B] md:inset-auto md:right-3 md:top-3 md:h-[min(32rem,calc(100dvh-1.5rem))] md:w-[min(24rem,90vw)] md:rounded-[1.75rem] md:border md:border-white/15 md:shadow-2xl"
         >
+          {/* Scrolling content (z-10). Falling logos (z-20) sit above it. */}
+          <div className="relative z-10 h-full overflow-y-auto overscroll-contain">
+            <div className="flex min-h-full flex-col">
+              <motion.div
+                variants={linkVariants}
+                className="sticky top-0 z-10 flex shrink-0 items-center justify-between bg-transparent px-8 pb-4 pt-6"
+              >
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                  <img src={falling_logo} className="w-10" alt="" />
+                </span>
+                <button
+                  type="button"
+                  data-blob
+                  onClick={handleClose}
+                  aria-label="Close menu"
+                  className="relative z-20 -mr-2 flex items-center gap-1 px-2 py-2 text-xs tracking-[0.2em] text-white/60 transition-colors hover:text-white md:mr-0 md:size-11 md:justify-center md:rounded-full md:border md:border-white/30 md:p-0 md:text-white"
+                >
+                  <span className="md:sr-only">CLOSE</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                </button>
+              </motion.div>
+
+              <nav className="-mt-36 flex flex-1 flex-col items-center justify-center gap-1 px-6 py-12 sm:py-16 md:mt-0 md:items-start md:justify-start md:px-8 md:py-4">
+                <div className="mb-8 flex flex-col gap-2 md:mb-7 md:gap-1">
+                  {navLinks.map((link) => {
+                    const isUnderlined = link.href === underlinedHref;
+                    return (
+                      <motion.a
+                        key={link.href}
+                        href={link.href}
+                        data-blob
+                        variants={linkVariants}
+                        onClick={(e) => handleNavClick(e, link.href)}
+                        onPointerEnter={() => setHoveredHref(link.href)}
+                        onPointerLeave={() => setHoveredHref(null)}
+                        className={`text-center text-[clamp(3.25rem,7vw,5.5rem)] font-medium leading-[1.15] text-white md:text-left md:text-[2.25rem] ${
+                          link.href === "/" ? "md:hidden" : ""
+                        } ${
+                          isUnderlined
+                            ? "underline decoration-2 underline-offset-[10px] md:underline-offset-[6px]"
+                            : ""
+                        }`}
+                      >
+                        {link.name}
+                      </motion.a>
+                    );
+                  })}
+                </div>
+
+                <motion.a
+                  href="/contact"
+                  data-blob
+                  variants={linkVariants}
+                  onClick={(e) => handleNavClick(e, "/contact")}
+                  className="hidden items-center gap-3 rounded-full border border-white/40 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white hover:text-black md:inline-flex"
+                >
+                  Start your project
+                  <ArrowIcon />
+                </motion.a>
+              </nav>
+            </div>
+          </div>
+
           <FallingLogos />
           <BlobCursor originRef={originRef} />
-
-          <div className="relative z-10 min-h-full flex flex-col">
-            <motion.div
-              variants={linkVariants}
-              className="sticky top-0 z-10 flex items-center justify-between bg-transparent px-8 pt-6 pb-4 shrink-0"
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                <img src={header_logo} className="w-20" />
-              </span>
-              <button
-                type="button"
-                data-blob
-                onClick={handleClose}
-                className="relative z-20 flex items-center gap-1 text-xs tracking-[0.2em] text-white/60 hover:text-white transition-colors px-2 py-2 -mr-2"
-              >
-                CLOSE
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M6 6L18 18M18 6L6 18"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  />
-                </svg>
-              </button>
-            </motion.div>
-
-            <nav className="flex-1 flex flex-col items-center -mt-36 justify-center gap-1 px-6 py-12 sm:py-16">
-              <div className="flex flex-col gap-2 mb-8">
-                {navLinks.map((link) => {
-                  const isUnderlined = link.href === underlinedHref;
-                  return (
-                    <motion.a
-                      key={link.href}
-                      href={link.href}
-                      data-blob
-                      variants={linkVariants}
-                      onClick={(e) => handleNavClick(e, link.href)}
-                      onPointerEnter={() => setHoveredHref(link.href)}
-                      onPointerLeave={() => setHoveredHref(null)}
-                      className={`text-[clamp(3.25rem,7vw,5.5rem)] font-medium text-white leading-[1.15] text-center ${
-                        isUnderlined
-                          ? "underline decoration-2 underline-offset-[10px]"
-                          : ""
-                      }`}
-                    >
-                      {link.name}
-                    </motion.a>
-                  );
-                })}
-              </div>
-            </nav>
-          </div>
         </motion.div>
       )}
     </AnimatePresence>,
@@ -635,9 +690,11 @@ function Header({ inverted = false }) {
   const [activeSection, setActiveSection] = useState("/");
   const observerRef = useRef(null);
   const menuOriginRef = useRef(null);
+  const hireMorph = useMorphPointer();
+  const hireMagnetic = useMagnetic();
 
-  // Tracks scroll position so the desktop bar can compact slightly —
-  // height/opacity only, never an abrupt jump.
+  // Tracks scroll position so the desktop bar can compact slightly.
+  // Height only, never an abrupt jump.
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
@@ -677,6 +734,8 @@ function Header({ inverted = false }) {
   const matchedRoute = matchRoute(location.pathname);
   const activeHref = matchedRoute ? matchedRoute.href : activeSection;
 
+  const closeMenu = useCallback(() => setOpen(false), []);
+
   const handleLogoClick = useCallback(
     (e) => {
       e.preventDefault();
@@ -685,25 +744,12 @@ function Header({ inverted = false }) {
     [navigateWithCurtain],
   );
 
-  const handleDesktopNavClick = useCallback(
-    (e, href) => {
+  const handleContactClick = useCallback(
+    (e) => {
       e.preventDefault();
-
-      if (href.startsWith("/")) {
-        navigateWithCurtain(href);
-        return;
-      }
-
-      if (location.pathname !== "/") {
-        navigateWithCurtain("/", {
-          onNavigated: () => waitForElementAndScroll(href),
-        });
-        return;
-      }
-
-      waitForElementAndScroll(href);
+      navigateWithCurtain("/contact");
     },
-    [navigateWithCurtain, location.pathname],
+    [navigateWithCurtain],
   );
 
   const handleMenuToggle = useCallback(
@@ -719,85 +765,82 @@ function Header({ inverted = false }) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 py-1 px-2 bg-transparent transition-colors duration-300 ease-out ${
+      className={`fixed left-0 right-0 top-0 z-50 bg-transparent px-2 py-1 transition-colors duration-300 ease-out ${
         inverted ? "text-black" : "text-white"
       }`}
     >
+      {/* Desktop bar: logo + tagline left, Hire us pill + hamburger right */}
       <div
-        className={`hidden md:flex items-center justify-between px-6 transition-[height,opacity] duration-500 ease-out ${
-          scrolled ? "h-[52px] opacity-95" : "h-[68px] opacity-100"
+        className={`hidden items-center justify-between px-6 transition-[height] duration-500 ease-out md:flex ${
+          scrolled ? "h-[56px]" : "h-[72px]"
         }`}
       >
-        <a
-          href="/"
-          aria-label="Visium Studios home"
-          onClick={handleLogoClick}
-          className="relative block h-auto w-36"
-        >
-          {/* Both logos are always mounted and crossfaded, so light/dark
-             switches never pop the way a swapped src would. */}
-          <img
-            src={header_logo}
-            alt="Visium Studios"
-            className={`block w-36 transition-opacity duration-300 ease-out ${
-              inverted ? "opacity-0" : "opacity-100"
-            }`}
-          />
-          <img
-            src={header_logo_black}
-            alt=""
-            aria-hidden="true"
-            className={`absolute inset-0 w-36 transition-opacity duration-300 ease-out ${
-              inverted ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        </a>
+        <div className="flex items-center gap-5">
+          <a
+            href="/"
+            aria-label="Visium Studios home"
+            onClick={handleLogoClick}
+            className="relative block size-14 shrink-0"
+          >
+            <img
+              src={inverted ? header_logo_black : header_logo}
+              alt="Visium Studios"
+              className="h-full w-full object-contain"
+            />
+          </a>
 
-        <nav
-          className="flex items-center gap-8 lg:gap-10"
-          aria-label="Main navigation"
-        >
-          {desktopNavLinks.map((link) => (
-            <div key={link.href} className="relative">
-              <a
-                href={link.href}
-                onClick={(e) => handleDesktopNavClick(e, link.href)}
-                aria-current={activeHref === link.href ? "page" : undefined}
-                className={`desktop-nav-link text-xs uppercase tracking-[0.12em] transition-opacity duration-300 hover:opacity-100 ${
-                  activeHref === link.href ? "opacity-100" : "opacity-60"
-                }`}
-              >
-                {link.name}
-              </a>
-              <span
-                aria-hidden="true"
-                className={`absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-current transition-all duration-300 ${
-                  activeHref === link.href
-                    ? "scale-100 opacity-100"
-                    : "scale-0 opacity-50"
-                }`}
-              />
-            </div>
-          ))}
-        </nav>
+          <p className="text-[10px] font-medium uppercase leading-none tracking-[0.04em]">
+            Built by humans.{" "}
+            <a
+              href="/contact"
+              onClick={handleContactClick}
+              className="underline decoration-1 underline-offset-[3px] transition-opacity duration-200 hover:opacity-60"
+            >
+              Talk to one
+            </a>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <motion.a
+            href="/contact"
+            onClick={handleContactClick}
+            data-blob
+            style={{ x: hireMagnetic.x, y: hireMagnetic.y }}
+            onPointerEnter={hireMorph.onPointerEnter}
+            onPointerMove={(e) => { hireMorph.onPointerMove(e); hireMagnetic.onPointerMove(e); }}
+            onPointerLeave={(e) => { hireMorph.onPointerLeave(e); hireMagnetic.onPointerLeave(e); }}
+            className={`group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ease-out ${
+              inverted
+                ? "bg-black text-white hover:bg-black/80"
+                : "bg-white text-black hover:bg-white/85"
+            }`}
+          >
+            <motion.span aria-hidden="true" className="cta-morph" style={{ left: hireMorph.left, top: hireMorph.top, scale: hireMorph.scale }} />
+            <span className="relative z-[1]">Hire us</span>
+            <span className="relative z-[1] transition-transform duration-300 group-hover:translate-x-1"><ArrowIcon /></span>
+          </motion.a>
+
+          <button
+            type="button"
+            onClick={handleMenuToggle}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            className="group flex h-10 w-10 flex-col items-end justify-center gap-[7px] pr-1.5"
+          >
+            <span className="block h-[2.5px] w-6 bg-current" />
+            <span className="block h-[2.5px] w-6 origin-right bg-current transition-transform duration-300 ease-out group-hover:scale-x-[0.65]" />
+          </button>
+        </div>
       </div>
 
+      {/* Mobile bar (unchanged) */}
       <div className="flex h-[72px] items-stretch justify-between md:hidden">
-        <span className="relative ml-6 w-24 self-center">
+        <span className="relative ml-6 size-12 self-center">
           <img
-            src={header_logo}
-            className={`block w-full transition-opacity duration-300 ease-out ${
-              inverted ? "opacity-0" : "opacity-100"
-            }`}
+            src={inverted ? header_logo_black : header_logo}
+            className="h-full w-full object-contain"
             alt="Visium Studios"
-          />
-          <img
-            src={header_logo_black}
-            className={`absolute inset-0 w-full transition-opacity duration-300 ease-out ${
-              inverted ? "opacity-100" : "opacity-0"
-            }`}
-            alt=""
-            aria-hidden="true"
           />
         </span>
 
@@ -815,7 +858,7 @@ function Header({ inverted = false }) {
 
       <MenuOverlay
         open={isOpen}
-        onClose={() => setOpen(false)}
+        onClose={closeMenu}
         activeHref={activeHref}
         originRef={menuOriginRef}
       />

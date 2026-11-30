@@ -32,32 +32,27 @@ function EditorialProjectCard({ project, linkState }) {
               alt={project.title}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/15 to-black/55 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+            <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between border-t border-white/45 pt-2 text-[9px] uppercase tracking-[0.12em] text-white sm:inset-x-6 sm:top-5">
+              <span>{project.title}</span>
+              <span>{project.year}</span>
+            </div>
+            <div className="pointer-events-none absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-8 md:inset-x-10 md:bottom-10">
+              <p className="max-w-[25ch] text-left text-[clamp(1.25rem,3vw,2.75rem)] leading-[0.98] tracking-[-0.045em] drop-shadow-md">
+                {project.tagline || project.title}
+              </p>
+              {project.tags?.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {project.tags.slice(0, 3).map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/75 bg-black/15 px-2.5 py-1 text-[9px] leading-none text-white backdrop-blur-sm sm:text-[10px]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </ProjectZoomLink>
         </CursorWarpField>
-
-        {/* Info panel: slides up from the bottom of the card on hover.
-            Sits outside CursorWarpField so the warp can't distort the text,
-            and ignores the pointer so clicks still reach the link underneath. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-2 bottom-2 translate-y-[calc(100%_+_0.75rem)] rounded-md bg-[#0B0B0B] px-3.5 py-3 text-white ring-1 ring-white/10 transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-focus-within:translate-y-0 [@media(hover:none)]:translate-y-0"
-        >
-          <span className="block text-sm uppercase leading-none">
-            {project.title}
-          </span>
-          <span className="mt-2.5 flex flex-wrap items-center gap-y-1.5 text-[10px] leading-none text-white/60">
-            {project.tags?.map((tag, i) => (
-              <span key={tag} className="flex items-center">
-                {tag}
-                {i < project.tags.length - 1 && (
-                  <span aria-hidden="true" className="mx-2 text-white/30">
-                    ·
-                  </span>
-                )}
-              </span>
-            ))}
-          </span>
-        </div>
       </div>
     </Motion.div>
   );

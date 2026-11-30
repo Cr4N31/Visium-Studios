@@ -472,6 +472,80 @@ nav a {
   background-color: var(--site-white);
 }
 
+.principles-glow {
+  background:
+    radial-gradient(ellipse at 84% 22%, rgba(67, 117, 170, 0.3), transparent 31%),
+    radial-gradient(ellipse at 68% 86%, rgba(137, 61, 129, 0.27), transparent 35%),
+    radial-gradient(ellipse at 40% 12%, rgba(135, 102, 67, 0.17), transparent 30%);
+  filter: blur(38px) brightness(0.72);
+  background-size: 140% 140%, 150% 150%, 130% 130%;
+  animation: principles-glow-drift 24s ease-in-out infinite alternate;
+  will-change: background-position;
+}
+
+@keyframes principles-glow-drift {
+  0% {
+    background-position: 0% 15%, 100% 100%, 30% 0%;
+  }
+  50% {
+    background-position: 70% 0%, 15% 70%, 100% 35%;
+  }
+  100% {
+    background-position: 100% 70%, 0% 0%, 55% 100%;
+  }
+}
+
+.principle-card {
+  background-image: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055) 60%, rgba(255,255,255,.1));
+  transition: transform 400ms ease, background-color 400ms ease, border-color 400ms ease;
+}
+
+.principle-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255,255,255,.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .principles-glow {
+    animation: none;
+  }
+}
+
+.principle-cross {
+  position: absolute;
+  top: 50%;
+  left: calc(33.333333% - 0.4167rem);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  font-size: 2.25rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.principle-cross + .principle-cross {
+  left: calc(66.666667% + 0.4167rem);
+}
+
+.service-stack-list {
+  padding-bottom: 42vh;
+}
+
+.service-stack-card {
+  margin-bottom: 22vh;
+}
+
+@media (max-width: 767px) {
+  .service-stack-list {
+    padding-bottom: 30vh;
+  }
+
+  .service-stack-card {
+    top: 5rem;
+    min-height: 74vh;
+    margin-bottom: 15vh;
+  }
+}
+
 /* Shared content measure; section backgrounds can still run full-bleed. */
 .site-container {
   width: min(calc(100% - (var(--content-gutter) * 2)), var(--content-max));

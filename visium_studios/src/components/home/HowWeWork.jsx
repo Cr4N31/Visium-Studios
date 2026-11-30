@@ -1,27 +1,26 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  animate,
   motion as Motion,
+  useInView,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 import TextScramble from "../../shared/TextScramble";
+import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
+
 const discover =
-  "https://images.unsplash.com/photo-1698705486918-9b463adaaae4?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1698705486918-9b463adaaae4?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 const define =
-  "https://images.unsplash.com/photo-1635322966219-b75ed372eb01?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1635322966219-b75ed372eb01?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 const design =
-  "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 const build =
-  "https://images.unsplash.com/photo-1762146828422-50a8bd416d3c?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1762146828422-50a8bd416d3c?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 const launch =
-  "https://images.unsplash.com/photo-1699541948287-9c8ce85624ce?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1699541948287-9c8ce85624ce?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 const improve =
-  "https://images.unsplash.com/photo-1759378060310-05aa140ad202?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  "https://images.unsplash.com/photo-1759378060310-05aa140ad202?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
 const steps = [
   {
@@ -68,384 +67,468 @@ const steps = [
   },
 ];
 
-/* ---------- tuning knobs ---------- */
-const HEAD = 0.65; // where the "pencil tip" sits in the viewport (0 top, 1 bottom)
-const SAMPLE = 6; // px between points on the hand-drawn path
-const MAIN_WIDTH = 1.3; // main graphite stroke
-const GHOST_WIDTH = 0.7; // faint second pass
-const WOBBLE_MAIN = 1.5; // px of hand wobble
-const WOBBLE_GHOST = 2.2;
+const N = steps.length;
+const MAX_SLIVERS = 4; // how many swiped cards show as edges on the left
+const AXIS_LOCK = 6; // px of movement before we decide swipe vs scroll
+const COMMIT_RATIO = 0.22; // share of card width that commits a swipe
+const COMMIT_VELOCITY = 0.5; // px per ms that commits a flick
+const pad = (n) => String(n).padStart(2, "0");
 
-/* Paper grain: a tiny noise bitmap used as a mask, rasterised once, so it costs
-   almost nothing while scrolling. It breaks the line up like graphite on paper. */
-const GRAIN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3.5 0 0 0 -0.85'/></filter><rect width='220' height='220' filter='url(#g)'/></svg>`;
-const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(GRAIN_SVG)}")`;
+const SPRING = { type: "spring", stiffness: 240, damping: 28, mass: 0.9 };
 
-const ease = (v) => v * v * (3 - 2 * v);
-
-/* ---------- hand-drawn path helpers ---------- */
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a += 0x6d2b79f5;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function cubic(p0, p1, p2, p3, t) {
-  const u = 1 - t;
+/* Resting pose for a card, given which card is on top.
+   - top card: flat, centered
+   - cards still to come: tucked underneath, nudged down
+   - swiped cards: parked as thin edges on the left, newest closest */
+function restPose(i, cur, sliver) {
+  if (i === cur) return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
+  if (i > cur) {
+    const k = Math.min(i - cur, 3);
+    return {
+      x: 0,
+      y: 12 * k,
+      scale: 1 - 0.035 * k,
+      rotate: 0,
+      opacity: i - cur <= 3 ? 1 : 0,
+    };
+  }
+  const n = cur - i;
   return {
-    x:
-      u * u * u * p0.x +
-      3 * u * u * t * p1.x +
-      3 * u * t * t * p2.x +
-      t * t * t * p3.x,
-    y:
-      u * u * u * p0.y +
-      3 * u * u * t * p1.y +
-      3 * u * t * t * p2.y +
-      t * t * t * p3.y,
+    x: -sliver * Math.min(n, MAX_SLIVERS),
+    y: 0,
+    scale: 1 - 0.018 * Math.min(n, MAX_SLIVERS),
+    rotate: 0,
+    opacity: n <= MAX_SLIVERS ? 1 : 0,
   };
 }
 
-// Big sweeping arc from S out to outerX and back down onto E, with hand wobble
-function pencilPath(S, E, outerX, seed, amp) {
-  const rand = rng(seed);
-  const dy = E.y - S.y;
-  const A = { x: outerX, y: S.y + dy * 0.52 };
-  const c1 = {
-    x: S.x + (outerX - S.x) * 0.55,
-    y: S.y - Math.min(18, dy * 0.05),
-  };
-  const c2 = { x: outerX, y: A.y - dy * 0.26 };
-  const c3 = { x: outerX, y: A.y + dy * 0.26 };
-  const c4 = { x: E.x + (outerX - E.x) * 0.38, y: E.y - dy * 0.22 };
+/* ---------- one card ---------- */
+function StepCard({ step, index, total, isTop, z, init, register }) {
+  const x = useMotionValue(init.x);
+  const y = useMotionValue(init.y);
+  const scale = useMotionValue(init.scale);
+  const rotate = useMotionValue(init.rotate);
+  const opacity = useMotionValue(init.opacity);
 
-  const raw = [];
-  for (let k = 0; k <= 48; k++) raw.push(cubic(S, c1, c2, A, k / 48));
-  for (let k = 1; k <= 48; k++) raw.push(cubic(A, c3, c4, E, k / 48));
-
-  const cum = [0];
-  for (let k = 1; k < raw.length; k++) {
-    cum.push(
-      cum[k - 1] + Math.hypot(raw[k].x - raw[k - 1].x, raw[k].y - raw[k - 1].y),
-    );
-  }
-  const L = cum[cum.length - 1];
-
-  const w1 = (Math.PI * 2) / (170 + rand() * 70);
-  const w2 = (Math.PI * 2) / (46 + rand() * 22);
-  const p1 = rand() * 6.28;
-  const p2 = rand() * 6.28;
-
-  const count = Math.max(10, Math.round(L / SAMPLE));
-  let j = 0;
-  let d = "";
-  for (let k = 0; k <= count; k++) {
-    const s = (L * k) / count;
-    while (j < cum.length - 2 && cum[j + 1] < s) j++;
-    const len = cum[j + 1] - cum[j] || 1;
-    const f = (s - cum[j]) / len;
-    const a = raw[j];
-    const b = raw[j + 1];
-    const x = a.x + (b.x - a.x) * f;
-    const y = a.y + (b.y - a.y) * f;
-    const tx = (b.x - a.x) / len;
-    const ty = (b.y - a.y) / len;
-    const env = Math.min(1, s / 40, (L - s) / 40); // keep both ends pinned
-    const off =
-      amp * env * (0.62 * Math.sin(s * w1 + p1) + 0.38 * Math.sin(s * w2 + p2));
-    d += `${k === 0 ? "M" : "L"}${(x - ty * off).toFixed(1)} ${(y + tx * off).toFixed(1)} `;
-  }
-  return d.trim();
-}
-
-/* ---------- one drawn stroke (two graphite passes) ---------- */
-function PencilSegment({ seg, headY }) {
-  const t = useTransform(headY, [seg.startY, seg.endY], [0, 1], {
-    clamp: true,
-  });
-  const main = useTransform(t, ease);
-  const lag = useTransform(t, (v) => ease(Math.max(0, (v - 0.05) / 0.95)));
-  // round caps leave a dot at length 0, so hide the stroke until it has started
-  const visible = useTransform(t, (v) => (v > 0.002 ? 1 : 0));
+  useEffect(() => {
+    register(index, { x, y, scale, rotate, opacity });
+    return () => register(index, null);
+  }, [index, register, x, y, scale, rotate, opacity]);
 
   return (
-    <Motion.g
-      style={{ opacity: visible }}
-      fill="none"
-      stroke="#0B0B0B"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <Motion.article
+      aria-hidden={!isTop}
+      aria-label={`Step ${index + 1} of ${total}: ${step.name}`}
+      style={{
+        x,
+        y,
+        scale,
+        rotate,
+        opacity,
+        zIndex: z,
+        transformOrigin: "50% 100%",
+      }}
+      className="absolute inset-0 flex select-none flex-col overflow-hidden rounded-2xl bg-[#0B0B0B] text-white ring-1 ring-white/20 will-change-transform md:flex-row"
     >
-      <Motion.path
-        d={seg.d2}
-        style={{ pathLength: lag }}
-        strokeWidth={GHOST_WIDTH}
-        strokeOpacity={0.5}
-      />
-      <Motion.path
-        d={seg.d1}
-        style={{ pathLength: main }}
-        strokeWidth={MAIN_WIDTH}
-        strokeOpacity={0.9}
-      />
-    </Motion.g>
+      <div className="relative order-1 h-[44%] shrink-0 overflow-hidden md:order-2 md:h-auto md:w-[46%]">
+        <img
+          src={step.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          className={`h-full w-full object-cover transition-[filter,transform] duration-700 ease-out ${
+            isTop ? "scale-100 grayscale-0" : "scale-105 grayscale"
+          }`}
+        />
+      </div>
+
+      <div className="order-2 flex min-h-0 flex-1 flex-col justify-between gap-4 p-5 md:order-1 md:p-10">
+        <span className="font-mono text-xs tracking-widest text-white/50">
+          {pad(step.id)} / {pad(total)}
+        </span>
+
+        <div className="flex flex-col gap-3 md:gap-5">
+          <h3 className="text-[clamp(2.5rem,7vw,6rem)] font-normal leading-[0.9] tracking-[-0.05em]">
+            <TextScramble key={isTop ? "on" : "off"}>{step.name}</TextScramble>
+          </h3>
+          <p className="max-w-md text-sm leading-relaxed text-white/75 md:text-base">
+            {step.desc}
+          </p>
+        </div>
+
+        <span className="font-mono text-xs tracking-widest text-white/60">
+          {step.duration}
+        </span>
+      </div>
+    </Motion.article>
   );
 }
 
 /* ---------- component ---------- */
 function HowWeWork() {
+  const contactMorph = useMorphPointer();
+  const contactMagnetic = useMagnetic(0.2);
   const reduce = useReducedMotion();
-  const wrapRef = useRef(null);
-  const buttonRef = useRef(null);
-  const headingRefs = useRef([]);
-  const geoRef = useRef(null);
-  const versionRef = useRef(0);
+  const deckRef = useRef(null);
+  const cardsRef = useRef([]); // motion values per card
+  const widthRef = useRef(900);
+  const sliverRef = useRef(14);
+  const introDone = useRef(false);
+  const touched = useRef(false);
+  const gesture = useRef(null);
 
-  const [geo, setGeo] = useState(null);
-  const [active, setActive] = useState(-1);
-  const [reached, setReached] = useState(-1); // last card the line has arrived at
-  const [done, setDone] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [lift, setLift] = useState(null); // card being pulled back over the top
+  const [grabbing, setGrabbing] = useState(false);
+  const [hinted, setHinted] = useState(false);
 
-  const { scrollY } = useScroll();
-  const headRaw = useMotionValue(-1);
-  const headY = useSpring(headRaw, { stiffness: 110, damping: 26, mass: 0.6 });
+  const inView = useInView(deckRef, { once: true, amount: 0.35 });
+  const currentRef = useRef(0);
+  currentRef.current = current;
 
-  // pencil tip position in wrapper coordinates
-  const update = useCallback(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    headRaw.set(
-      reduce ? 1e7 : window.innerHeight * HEAD - el.getBoundingClientRect().top,
-    );
-  }, [headRaw, reduce]);
-  useMotionValueEvent(scrollY, "change", update);
-
-  // which card is glowing, which cards the line has reached, and whether it hit the button
-  const sync = useCallback((y) => {
-    const g = geoRef.current;
-    if (!g) return;
-    const last = g.segs.length - 1;
-    let next = -1;
-    let r = -1;
-    for (let i = 0; i < g.segs.length; i++) {
-      const arrive = i === 0 ? g.segs[0].startY : g.segs[i - 1].endY;
-      const leave =
-        g.segs[i].startY + (g.segs[i].endY - g.segs[i].startY) * 0.4;
-      if (y >= arrive) r = i; // line has touched this card
-      if (next === -1 && y >= arrive && y < leave) next = i;
-    }
-    setActive(next);
-    setReached(r);
-    setDone(y >= g.segs[last].endY);
+  const register = useCallback((i, mv) => {
+    cardsRef.current[i] = mv;
   }, []);
-  useMotionValueEvent(headY, "change", sync);
 
-  // measure headings and build the paths (runs on mount, resize, font load)
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-
-    const measure = () => {
-      const wr = wrap.getBoundingClientRect();
-      const W = wr.width;
-      const rel = (el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          left: r.left - wr.left,
-          right: r.right - wr.left,
-          top: r.top - wr.top,
-          width: r.width,
-          height: r.height,
-        };
-      };
-      const heads = headingRefs.current.map(rel);
-      const btn = rel(buttonRef.current);
-
-      const segs = steps.map((step, i) => {
-        const h = heads[i];
-        const goesLeft = step.id % 2 === 0; // right-aligned heading starts on its left edge
-        const gap = Math.max(10, h.height * 0.2);
-        const S = {
-          x: goesLeft ? h.left - gap : h.right + gap,
-          y: h.top + h.height * (0.5 + 0.2 * (((i * 37) % 10) / 10)),
-        };
-
-        let E;
-        if (i === steps.length - 1) {
-          E = { x: btn.left + btn.width * 0.46, y: btn.top - 2 };
-        } else {
-          const n = heads[i + 1];
-          const nRight = steps[i + 1].id % 2 === 0;
-          let ex = nRight
-            ? n.left + n.width * 0.3
-            : n.left + Math.max(n.width * 0.3, 90);
-          ex = Math.min(ex, n.right - 12);
-          E = { x: ex, y: n.top - 8 };
-        }
-
-        const outerX = goesLeft
-          ? Math.max(4, Math.min(W * 0.05, Math.min(S.x, E.x) - 36))
-          : Math.min(W - 4, Math.max(W * 0.93, Math.max(S.x, E.x) + 36));
-
-        return {
-          startY: S.y,
-          endY: E.y,
-          d1: pencilPath(S, E, outerX, 11 + i * 17, WOBBLE_MAIN),
-          d2: pencilPath(S, E, outerX, 97 + i * 31, WOBBLE_GHOST),
-        };
+  // spring every card to its resting pose for the given top card
+  const settle = useCallback(
+    (cur, intro = false) => {
+      cardsRef.current.forEach((c, i) => {
+        if (!c) return;
+        const pose = restPose(i, cur, sliverRef.current);
+        const t = reduce
+          ? { duration: 0 }
+          : intro
+            ? {
+                ...SPRING,
+                stiffness: 140,
+                damping: 20,
+                delay: (N - 1 - i) * 0.08,
+              }
+            : SPRING;
+        animate(c.x, pose.x, t);
+        animate(c.y, pose.y, t);
+        animate(c.scale, pose.scale, t);
+        animate(c.rotate, pose.rotate, t);
+        animate(
+          c.opacity,
+          pose.opacity,
+          reduce
+            ? { duration: 0 }
+            : { ...t, type: "tween", duration: 0.4, ease: "easeOut" },
+        );
       });
+    },
+    [reduce],
+  );
 
-      versionRef.current += 1;
-      const next = { W, H: wr.height, segs, version: versionRef.current };
-      geoRef.current = next;
-      setGeo(next);
-      update();
-      sync(headY.get());
+  // intro: the deck lands once when it scrolls into view, then nudges to hint at the swipe
+  useEffect(() => {
+    if (!inView) return;
+    const intro = !introDone.current;
+    introDone.current = true;
+    settle(current, intro);
+    if (!intro || reduce) return;
+    const t = setTimeout(
+      () => {
+        if (touched.current) return;
+        const top = cardsRef.current[currentRef.current];
+        if (top)
+          animate(top.x, [0, -42, 0], { duration: 1, ease: "easeInOut" });
+      },
+      N * 80 + 900,
+    );
+    return () => clearTimeout(t);
+  }, [inView, current, settle, reduce]);
+
+  // measure the deck so drag distances and slivers scale with screen size
+  useEffect(() => {
+    const el = deckRef.current;
+    if (!el) return;
+    const measure = () => {
+      widthRef.current = el.getBoundingClientRect().width;
+      sliverRef.current = window.innerWidth < 640 ? 8 : 14;
+      if (introDone.current) settle(currentRef.current);
     };
-
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(wrap);
-    headingRefs.current.forEach((el) => el && ro.observe(el));
+    ro.observe(el);
     return () => ro.disconnect();
-  }, [update, sync, headY]);
+  }, [settle]);
+
+  const goTo = useCallback((i) => {
+    touched.current = true;
+    setHinted(true);
+    setCurrent(Math.max(0, Math.min(N - 1, i)));
+  }, []);
+
+  /* ---------- drag: hold and drag left to swipe, hold and drag right to bring one back ---------- */
+  const onPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    touched.current = true;
+    gesture.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      mode: null,
+      dx: 0,
+      v: 0,
+      lastX: e.clientX,
+      lastT: performance.now(),
+    };
+  };
+
+  const onPointerMove = (e) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const cur = currentRef.current;
+    const W = widthRef.current;
+    const sl = sliverRef.current;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+
+    if (!g.mode) {
+      if (Math.abs(dx) < AXIS_LOCK && Math.abs(dy) < AXIS_LOCK) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        gesture.current = null; // vertical intent, let the page scroll
+        return;
+      }
+      const forward = dx < 0;
+      g.mode = forward
+        ? cur < N - 1
+          ? "next"
+          : "edge"
+        : cur > 0
+          ? "prev"
+          : "edge";
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setGrabbing(true);
+      setHinted(true);
+      if (g.mode === "prev") setLift(cur - 1);
+      cardsRef.current.forEach(
+        (c) => c && [c.x, c.y, c.scale, c.rotate].forEach((m) => m.stop()),
+      );
+    }
+
+    const now = performance.now();
+    g.v = (e.clientX - g.lastX) / Math.max(1, now - g.lastT);
+    g.lastX = e.clientX;
+    g.lastT = now;
+    g.dx = dx;
+
+    const top = cardsRef.current[cur];
+    if (!top) return;
+
+    if (g.mode === "next") {
+      const d = Math.min(0, dx);
+      const p = Math.min(1, Math.abs(d) / (W * 0.6));
+      top.x.set(d);
+      top.rotate.set(reduce ? 0 : (d / W) * 10);
+      const nxt = cardsRef.current[cur + 1];
+      if (nxt) {
+        const r = restPose(cur + 1, cur, sl);
+        nxt.scale.set(r.scale + (1 - r.scale) * p);
+        nxt.y.set(r.y * (1 - p));
+      }
+    } else if (g.mode === "prev") {
+      const d = Math.max(0, dx);
+      const p = Math.min(1, d / (W * 0.6));
+      const back = cardsRef.current[cur - 1];
+      if (back) {
+        const r = restPose(cur - 1, cur, sl);
+        back.x.set(r.x + d);
+        back.scale.set(r.scale + (1 - r.scale) * p);
+      }
+      top.scale.set(1 - 0.035 * p);
+      top.y.set(12 * p);
+    } else {
+      top.x.set(dx * 0.12); // nothing further this way, rubber band
+    }
+  };
+
+  const endGesture = (e, cancelled = false) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    setGrabbing(false);
+    const cur = currentRef.current;
+    const W = widthRef.current;
+    const far = Math.abs(g.dx) > W * COMMIT_RATIO;
+    const flick = Math.abs(g.v) > COMMIT_VELOCITY;
+
+    if (!cancelled && g.mode === "next" && (far || flick) && g.v <= 0.2) {
+      setCurrent(cur + 1);
+    } else if (
+      !cancelled &&
+      g.mode === "prev" &&
+      (far || flick) &&
+      g.v >= -0.2
+    ) {
+      setCurrent(cur - 1);
+    } else {
+      settle(cur);
+    }
+    setLift(null);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goTo(currentRef.current - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goTo(currentRef.current + 1);
+    }
+  };
+
+  const done = current === N - 1;
 
   return (
-    <section className="bg-[#F4F4F1] rounded-xl px-6 py-10 text-[#0B0B0B]">
-      <div className="mb-24 flex items-start gap-2 ">
+    <section
+      data-header-theme="light"
+      className="rounded-xl bg-[#F4F4F1] px-4 py-10 text-[#0B0B0B] md:px-6"
+    >
+      <div className="mb-16 flex items-start gap-2 md:mb-24">
         <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(05)</sup>
         <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
           <TextScramble>How We Work</TextScramble>
         </h2>
       </div>
-      <div
-        ref={wrapRef}
-        className="relative mx-auto flex max-w-5xl flex-col gap-16 md:gap-24"
-      >
-        {/* pencil line sits behind the cards */}
-        {geo && (
-          <svg
-            aria-hidden="true"
-            width={geo.W}
-            height={geo.H}
-            viewBox={`0 0 ${geo.W} ${geo.H}`}
-            className="pointer-events-none absolute left-0 top-0 z-0"
-            style={{
-              WebkitMaskImage: GRAIN,
-              maskImage: GRAIN,
-              WebkitMaskSize: "220px 220px",
-              maskSize: "220px 220px",
-            }}
-          >
-            {geo.segs.map((seg, i) => (
-              <PencilSegment
-                key={`${geo.version}-${i}`}
-                seg={seg}
-                headY={headY}
-              />
-            ))}
-          </svg>
-        )}
 
-        {steps.map((step, i) => {
-          const isRight = step.id % 2 === 0;
-          const lit = active === i;
-          const colored = i <= reached; // stays colored once the line has reached it
-          return (
-            <article
-              key={step.id}
-              data-header-theme="light"
-              className={`relative isolate z-10 flex w-fit max-w-full flex-col gap-3 ${
-                isRight
-                  ? "items-end self-end text-right"
-                  : "items-start self-start text-left"
-              }`}
-            >
-              {/* glow that pulses when the line arrives, then fades as it leaves */}
-              <Motion.span
-                aria-hidden="true"
-                initial={{ opacity: 0 }}
-                animate={
-                  lit ? { opacity: [0, 1, 0.45, 0.9, 0.5] } : { opacity: 0 }
-                }
-                transition={
-                  lit
-                    ? {
-                        duration: 1.8,
-                        times: [0, 0.25, 0.5, 0.75, 1],
-                        ease: "easeInOut",
-                      }
-                    : { duration: 1.1, ease: "easeOut" }
-                }
-                className="pointer-events-none absolute -inset-4 -z-10 rounded-2xl md:-inset-6"
-                style={{
-                  boxShadow:
-                    "0 0 48px 4px rgba(0, 0, 0, 0.14), inset 0 0 32px rgba(0, 0, 0, 0.05)",
-                  border: "1px solid rgba(0, 0, 0, 0.14)",
-                }}
-              />
-
-              <span className="font-mono text-[10px] tracking-widest">
-                [{String(step.id).padStart(3, "0")}]
-              </span>
-
-              <Motion.h2
-                ref={(el) => {
-                  headingRefs.current[i] = el;
-                }}
-                animate={{
-                  textShadow: lit
-                    ? "0 0 22px rgba(8, 8, 8, 0.35)"
-                    : "0 0 0px rgba(0, 0, 0, 0)",
-                }}
-                transition={{ duration: 1 }}
-                className="font-mono text-4xl font-bold uppercase leading-none md:text-7xl"
-              >
-                <TextScramble>{step.name}</TextScramble>
-              </Motion.h2>
-
-              {/* fixed aspect ratio reserves space so lazy loading never shifts the layout */}
-              <Motion.div
-                animate={{ filter: colored ? "grayscale(0)" : "grayscale(1)" }}
-                transition={{ duration: 1 }}
-                className="group relative aspect-[4/3] w-[min(82vw,24rem)] overflow-hidden rounded-md bg-[#0B0B0B]/10 sm:w-[min(72vw,28rem)] md:w-[min(42vw,28rem)]"
-              >
-                <img
-                  src={step.image}
-                  alt={step.name}
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-              </Motion.div>
-
-              <p className="max-w-[min(82vw,32rem)] text-sm leading-relaxed text-[#0B0B0B]/90 md:text-base">
-                {step.desc}
-              </p>
-
-              <span className="font-mono text-[#0B0B0B]/80 text-[10px] font-bold uppercase tracking-widest md:text-xs">
-                {step.duration}
-              </span>
-            </article>
-          );
-        })}
-
-        {/* contact bar: inverts when the line lands on it */}
-        <a
-          ref={buttonRef}
-          href="/contact"
-          className={`relative z-10 mt-4 flex h-12 items-center justify-center rounded-md font-mono text-[10px] font-bold uppercase tracking-widest transition-colors duration-500 md:h-16 md:text-sm ${
-            done ? "bg-[#0B0B0B] text-white" : "bg-[#F4F4F1] text-[#0B0B0B]"
+      <div className="mx-auto flex max-w-5xl flex-col gap-8">
+        {/* the deck: left padding leaves room for the swiped cards to peek out */}
+        <div
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Our process, six steps"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endGesture}
+          onPointerCancel={(e) => endGesture(e, true)}
+          style={{ touchAction: "pan-y" }}
+          className={`pl-8 outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/40 md:pl-14 ${
+            grabbing ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
-          Contact Director
-        </a>
+          <div
+            ref={deckRef}
+            className="relative aspect-[4/5] w-full sm:aspect-[16/11] md:aspect-[16/9]"
+          >
+            {steps.map((step, i) => {
+              const z =
+                lift === i
+                  ? 60
+                  : i === current
+                    ? 40
+                    : i > current
+                      ? 30 - (i - current)
+                      : 10 + i;
+              const init = reduce
+                ? restPose(i, 0, 14)
+                : {
+                    x: 0,
+                    y: 180,
+                    scale: 0.92,
+                    rotate: (i % 2 ? 1 : -1) * (2 + i),
+                    opacity: 0,
+                  };
+              return (
+                <StepCard
+                  key={step.id}
+                  step={step}
+                  index={i}
+                  total={N}
+                  isTop={i === current}
+                  z={z}
+                  init={init}
+                  register={register}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* controls */}
+        <div className="flex items-center justify-between gap-6 pl-8 md:pl-14">
+          <ol className="flex flex-1 items-center gap-2">
+            {steps.map((s, i) => (
+              <li key={s.id} className="flex-1">
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to ${s.name}`}
+                  aria-current={i === current ? "step" : undefined}
+                  className="group flex w-full flex-col gap-2 text-left"
+                >
+                  <span
+                    className={`h-px w-full transition-colors duration-500 ${
+                      i <= current ? "bg-[#0B0B0B]" : "bg-[#0B0B0B]/20"
+                    }`}
+                  />
+                  <span
+                    className={`hidden text-xs transition-opacity duration-300 md:block ${
+                      i === current
+                        ? "opacity-100"
+                        : "opacity-40 group-hover:opacity-80"
+                    }`}
+                  >
+                    {s.name}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => goTo(current - 1)}
+              disabled={current === 0}
+              aria-label="Previous step"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B0B0B]/30 text-sm transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit"
+            >
+              &larr;
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(current + 1)}
+              disabled={done}
+              aria-label="Next step"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B0B0B]/30 text-sm transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit"
+            >
+              &rarr;
+            </button>
+          </div>
+        </div>
+
+        <p
+          className={`pl-8 text-xs text-[#0B0B0B]/60 transition-opacity duration-500 md:pl-14 ${
+            hinted ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          Hold and drag left to move on. Drag right to bring a step back.
+        </p>
+
+        {/* inverts once the last step is on top */}
+        <Motion.a
+          href="/contact"
+          data-blob
+          style={{ x: contactMagnetic.x, y: contactMagnetic.y }}
+          onPointerEnter={contactMorph.onPointerEnter}
+          onPointerMove={(e) => { contactMorph.onPointerMove(e); contactMagnetic.onPointerMove(e); }}
+          onPointerLeave={(e) => { contactMorph.onPointerLeave(e); contactMagnetic.onPointerLeave(e); }}
+          className={`group relative isolate flex h-12 items-center justify-center overflow-hidden rounded-md font-mono text-[10px] font-bold uppercase tracking-widest transition-colors duration-500 md:h-16 md:text-sm ${
+            done
+              ? "bg-[#0B0B0B] text-white"
+              : "bg-[#F4F4F1] text-[#0B0B0B] ring-1 ring-[#0B0B0B]/20"
+          }`}
+        >
+          <Motion.span aria-hidden="true" className="cta-morph" style={{ left: contactMorph.left, top: contactMorph.top, scale: contactMorph.scale }} />
+          <span className="relative z-[1] transition-transform duration-300 group-hover:scale-[1.04]">Contact Director</span>
+        </Motion.a>
       </div>
     </section>
   );
