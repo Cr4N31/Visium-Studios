@@ -4,7 +4,6 @@ import Hero from "../components/home/Hero";
 import FeaturedWork from "../components/home/FeaturedWork";
 import Studio from "../components/home/Studio";
 import StudioNotes from "../components/home/StudioNotes";
-import FinalCta from "../components/home/FinalCta";
 import Services from "../components/home/Services";
 import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
@@ -68,13 +67,11 @@ function Home({ onThemeChange }) {
           <div id="studio-preview">
             <Studio />
           </div>
-          <div data-header-theme="light"><HowWeWork /></div>
+          <div data-header-theme="light">
+            <HowWeWork />
+          </div>
           <div id="studio-notes">
             <StudioNotes />
-          </div>
-
-          <div id="final-cta">
-            <FinalCta />
           </div>
         </div>
       </div>
