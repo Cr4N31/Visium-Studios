@@ -8,7 +8,7 @@ const MotionSection = motion.section;
 function About() {
   return (
     <MotionSection
-      className="overflow-x-clip bg-[#0B0B0B] py-16 text-white"
+      className="overflow-x-clip bg-[#0B0B0B] -mt-12 md:-mt-4  py-16 text-white"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -17,7 +17,8 @@ function About() {
       <div className="site-container min-w-0">
         <div className="grid min-w-0 grid-cols-1 gap-10 text-left md:grid-cols-2 md:gap-16">
           <p className="mx-0 min-w-0 max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.02] tracking-[-0.04em]">
-            Setting the visual standard for <span className="not-italic">modern, ambitious businesses.</span>
+            Setting the visual standard for{" "}
+            <span className="not-italic">modern, ambitious businesses.</span>
           </p>
           <div className="min-w-0">
             <p className="mx-auto max-w-[48ch] text-lg leading-[1.15] md:mx-0 md:text-xl">
