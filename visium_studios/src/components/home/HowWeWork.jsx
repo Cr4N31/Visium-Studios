@@ -416,7 +416,6 @@ function HowWeWork() {
             </div>
           </div>
         </div>
-        {/* the deck: left padding leaves room for the swiped cards to peek out */}
         <div
           role="group"
           aria-roledescription="carousel"
@@ -428,13 +427,13 @@ function HowWeWork() {
           onPointerUp={endGesture}
           onPointerCancel={(e) => endGesture(e, true)}
           style={{ touchAction: "pan-y" }}
-          className={`pl-8 outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/40 md:pl-14 ${
+          className={`outline-none focus-visible:ring-2 focus-visible:ring-[#0B0B0B]/40 md:pl-14 ${
             grabbing ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
           <div
             ref={deckRef}
-            className="relative aspect-[4/5] w-full sm:aspect-[16/11] md:aspect-[16/9]"
+            className="relative aspect-[3/4] w-full sm:aspect-[16/11] md:aspect-[16/9]"
           >
             {steps.map((step, i) => {
               const z =

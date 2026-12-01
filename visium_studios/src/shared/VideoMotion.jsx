@@ -164,7 +164,7 @@ function VideoMotion({ src = SRC }) {
             openOverlay();
           }
         }}
-        className="relative flex aspect-[3.56/1] w-full cursor-none items-center justify-center overflow-hidden rounded-lg [@media(hover:none)]:aspect-[2.97/1] [@media(hover:none)]:cursor-pointer"
+        className="relative flex aspect-[3.5/2] md:aspect-[3.17/1] w-full cursor-none items-center justify-center overflow-hidden rounded-lg [@media(hover:none)]:aspect-[2.28/1] [@media(hover:none)]:cursor-pointer"
         data-aos="fade-up"
       >
         <video
@@ -224,7 +224,7 @@ function VideoMotion({ src = SRC }) {
                 className="absolute inset-0 cursor-none bg-[#0B0B0B]/55 backdrop-blur-md"
               />
               <MotionDiv
-              className="relative z-10 flex max-h-[84dvh] max-w-[94vw] items-center justify-center overflow-hidden bg-[#F4F4F1]"
+                className="relative z-10 flex max-h-[84dvh] max-w-[94vw] items-center justify-center overflow-hidden bg-[#F4F4F1]"
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
@@ -244,7 +244,9 @@ function VideoMotion({ src = SRC }) {
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget;
                     v.muted = muted;
-                    v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+                    v.play()
+                      .then(() => setPlaying(true))
+                      .catch(() => setPlaying(false));
                   }}
                 >
                   <source src={src} type="video/mp4" />
