@@ -78,13 +78,27 @@ function Row({ s, index, reduce }) {
               data-blob
               style={{ x: magnetic.x, y: magnetic.y }}
               onPointerEnter={morph.onPointerEnter}
-              onPointerMove={(event) => { morph.onPointerMove(event); magnetic.onPointerMove(event); }}
-              onPointerLeave={(event) => { morph.onPointerLeave(event); magnetic.onPointerLeave(event); }}
+              onPointerMove={(event) => {
+                morph.onPointerMove(event);
+                magnetic.onPointerMove(event);
+              }}
+              onPointerLeave={(event) => {
+                morph.onPointerLeave(event);
+                magnetic.onPointerLeave(event);
+              }}
               className="hero-cta group relative isolate mt-6 flex w-fit items-center justify-center gap-5 overflow-hidden rounded-sm bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors"
             >
-              <motion.span aria-hidden="true" className="cta-morph" style={{ left: morph.left, top: morph.top, scale: morph.scale }} />
-              <span className="relative z-[1] font-semibold tracking-tight">Find out more</span>
-              <span className="relative z-[1] leading-none font-semibold transition-transform duration-300 group-hover:translate-x-2">→</span>
+              <motion.span
+                aria-hidden="true"
+                className="cta-morph"
+                style={{ left: morph.left, top: morph.top, scale: morph.scale }}
+              />
+              <span className="relative z-[1] font-semibold tracking-tight">
+                Find out more
+              </span>
+              <span className="relative z-[1] leading-none font-semibold transition-transform duration-300 group-hover:translate-x-2">
+                →
+              </span>
             </MotionLink>
           </div>
 
@@ -143,7 +157,7 @@ export default function Services() {
           viewBox="0 0 100 100"
           fill="none"
           style={{ rotate: reduce ? 45 : arrowRotation }}
-          className="mb-[0.05em] h-[clamp(1.75rem,8vw,8rem)] w-[clamp(1.75rem,8vw,8rem)] stroke-current stroke-[2.25] md:h-[clamp(3.5rem,10vw,8rem)] md:w-[clamp(3.5rem,10vw,8rem)]"
+          className="mb-[0.05em] h-[clamp(1.75rem,8vw,8rem)] w-[clamp(1.75rem,8vw,8rem)] stroke-current stroke-[7.25] md:h-[clamp(3.5rem,10vw,8rem)] md:w-[clamp(3.5rem,10vw,8rem)]"
         >
           <path d="M12 88 88 12M12 88 18 28M12 88 72 82" />
         </motion.svg>
