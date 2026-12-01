@@ -40,7 +40,7 @@ function SoundToggle({ muted, onToggle, className = "", ...rest }) {
   );
 }
 
-function VideoMotion() {
+function VideoMotion({ src = SRC }) {
   const wrapRef = useRef(null);
   const coverRef = useRef(null);
   const bigRef = useRef(null);
@@ -180,7 +180,7 @@ function VideoMotion() {
           disablePictureInPicture
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         >
-          <source src={SRC} type="video/mp4" />
+          <source src={src} type="video/mp4" />
         </video>
 
         {/* Dark tint: video stays visible underneath, lightens on hover */}
@@ -247,7 +247,7 @@ function VideoMotion() {
                     v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
                   }}
                 >
-                  <source src={SRC} type="video/mp4" />
+                  <source src={src} type="video/mp4" />
                 </video>
 
                 <MotionDiv

@@ -18,7 +18,7 @@ function Hero() {
         />
       </div>
       <div className="site-container relative z-10 w-full">
-        <VideoMotion />
+        <VideoMotion src="/assets/video/second_motion.mp4" />
       </div>
     </section>
   );
