@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
@@ -23,7 +23,7 @@ const Note = ({ children, className = "" }) => (
   </span>
 );
 
-function Row({ s, index, reduce }) {
+function Row({ s, index, reduce, isDesktop }) {
   const trackRef = useRef(null);
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
@@ -45,7 +45,7 @@ function Row({ s, index, reduce }) {
       <div
         ref={trackRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0"
+        className="pointer-events-none absolute inset-x-0 hidden md:block"
         style={{
           top: `calc((var(--card-h) + var(--gap)) * ${index + 1})`,
           height: "var(--card-h)",
@@ -53,17 +53,17 @@ function Row({ s, index, reduce }) {
       />
 
       <motion.article
-        className="sticky top-[var(--card-top)] h-[var(--card-h)] will-change-transform"
+        className="relative h-auto will-change-transform md:sticky md:top-[var(--card-top)] md:h-[var(--card-h)]"
         style={{
-          zIndex: index + 1,
-          marginTop: index === 0 ? 0 : "var(--gap)",
+          zIndex: isDesktop ? index + 1 : "auto",
+          marginTop: index === 0 ? 0 : isDesktop ? "var(--gap)" : "2rem",
           transformOrigin: "center center",
-          scale: reduce ? 1 : scale,
-          opacity: reduce ? 1 : opacity,
+          scale: reduce || !isDesktop ? 1 : scale,
+          opacity: reduce || !isDesktop ? 1 : opacity,
         }}
       >
-        <div className="relative grid h-full w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]">
-          <div className="flex flex-col justify-center p-5 sm:p-7 md:px-10 md:py-7 lg:px-12 lg:py-8">
+        <div className="relative grid h-auto w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:h-full md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]">
+          <div className="order-2 flex flex-col justify-center p-5 sm:p-7 md:order-1 md:px-10 md:py-7 lg:px-12 lg:py-8">
             <Note className="text-white/60">
               {String(index + 1).padStart(2, "0")} / {s.note}
             </Note>
@@ -102,7 +102,7 @@ function Row({ s, index, reduce }) {
             </MotionLink>
           </div>
 
-          <div className="relative min-h-[14rem] overflow-hidden bg-black/30 md:min-h-full">
+          <div className="relative order-1 aspect-[4/3] min-h-[14rem] overflow-hidden bg-black/30 md:order-2 md:aspect-auto md:min-h-full">
             <img
               src={s.image}
               alt=""
@@ -125,7 +125,18 @@ function Row({ s, index, reduce }) {
 
 export default function Services() {
   const reduce = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(() =>
+    window.matchMedia("(min-width: 768px)").matches,
+  );
   const headingRef = useRef(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const updateLayout = () => setIsDesktop(mediaQuery.matches);
+    updateLayout();
+    mediaQuery.addEventListener("change", updateLayout);
+    return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
   const { scrollYProgress: headingProgress } = useScroll({
     target: headingRef,
     offset: ["start start", "end start"],
@@ -167,13 +178,14 @@ export default function Services() {
           --card-h = card height, --gap = breathing room between cards */}
       <div className="site-container relative [--card-top:6rem] [--card-h:76vh] [--gap:18vh] md:[--card-h:82vh] md:[--gap:20vh]">
         {serviceList.map((s, index) => (
-          <Row key={s.slug} s={s} index={index} reduce={reduce} />
+          <Row key={s.slug} s={s} index={index} reduce={reduce} isDesktop={isDesktop} />
         ))}
 
         {/* Tail spacer: must equal card height + gap so the last card stays
             pinned while it fades out and the next section rises */}
         <div
           aria-hidden="true"
+          className="hidden md:block"
           style={{ height: "calc(var(--card-h) + var(--gap))" }}
         />
       </div>

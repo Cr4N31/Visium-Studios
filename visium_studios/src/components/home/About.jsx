@@ -28,7 +28,9 @@ function About() {
             </p>
             <div className="mt-5 flex flex-wrap justify-start gap-x-6 text-xs uppercase tracking-wide md:justify-between">
               <span>We deliver</span>
-              <Link to="/studio">Explore the studio →</Link>
+              <Link to="/studio" className="underline underline-offset-4">
+                Explore the studio →
+              </Link>
             </div>
           </div>
         </div>
