@@ -13,17 +13,28 @@ function VisiumText() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 md:gap-5">
-      <span className={`${labelClass} inline-flex items-center gap-2 whitespace-nowrap`}>
+      <span
+        className={`${labelClass} inline-flex items-center gap-2 whitespace-nowrap`}
+      >
         <TextScramble duration={heroLabelScrambleDuration}>
           Hiya, We are Visium!
         </TextScramble>
-        <span aria-hidden="true" className="hero-wave inline-block origin-[70%_70%]">👋</span>
+        <span
+          aria-hidden="true"
+          className="hero-wave inline-block origin-[70%_70%]"
+        >
+          👋
+        </span>
       </span>
 
       <p className="text-[clamp(1.6rem,3.8vw,3.75rem)] font-semibold leading-[0.98] tracking-[-0.055em]">
-        A full-service creative and digital agency{" "}
+        <TextScramble duration={heroLabelScrambleDuration}>
+          A full-service creative and digital agency{" "}
+        </TextScramble>
         <span className="font-normal not-italic tracking-[-0.03em]">
-          building brands and digital experiences.
+          <TextScramble duration={heroLabelScrambleDuration}>
+            building brands and digital experiences.
+          </TextScramble>
         </span>
       </p>
 
