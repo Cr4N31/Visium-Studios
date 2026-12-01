@@ -164,7 +164,7 @@ function VideoMotion({ src = SRC }) {
             openOverlay();
           }
         }}
-        className="relative flex aspect-[3.56/2] md:aspect-[3.17/1] w-full cursor-none items-center justify-center overflow-hidden rounded-lg [@media(hover:none)]:aspect-[2.28/1] [@media(hover:none)]:cursor-pointer"
+        className="relative flex aspect-[4/3] md:aspect-[3.17/1] w-full cursor-none items-center justify-center overflow-hidden rounded-lg [@media(hover:none)]:cursor-pointer"
         data-aos="fade-up"
       >
         <video

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import Hero from "../components/home/Hero";
+import StackedHero from "../shared/StackedHero";
 import FeaturedWork from "../components/home/FeaturedWork";
 import Studio from "../components/home/Studio";
 import StudioNotes from "../components/home/StudioNotes";
@@ -53,7 +54,9 @@ function Home({ onThemeChange }) {
   return (
     <main className="home-page">
       <div className="bg-[#0B0B0B]">
-        <Hero />
+        <StackedHero extraScrollVh={45}>
+          <Hero />
+        </StackedHero>
       </div>
 
       <div className="relative z-10 bg-[#0B0B0B]">

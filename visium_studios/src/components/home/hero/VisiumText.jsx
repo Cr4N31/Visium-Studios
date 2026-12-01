@@ -6,7 +6,7 @@ const variants = [];
 
 // One source of truth for every label so mobile styling stays consistent
 const labelClass =
-  "font-mono text-[10px] font-[800] tracking-widest md:text-[20px] md:font-[600] lg:text-[22px] 2xl:text-[24px]";
+  "font-mono text-[15px] font-[800] tracking-widest md:text-[20px] md:font-[600] lg:text-[22px] 2xl:text-[24px]";
 
 function VisiumText() {
   const heroLabelScrambleDuration = 3200;
@@ -27,7 +27,7 @@ function VisiumText() {
         </span>
       </span>
 
-      <p className="text-[clamp(1.6rem,3.8vw,3.75rem)] font-semibold leading-[0.98] tracking-[-0.055em]">
+      <p className="md:text-[clamp(1.6rem,3.8vw,3.75rem)] text-[clamp(2.4rem,4vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.055em]">
         <TextScramble duration={heroLabelScrambleDuration}>
           A full-service creative and digital agency{" "}
         </TextScramble>
@@ -38,7 +38,7 @@ function VisiumText() {
         </span>
       </p>
 
-      <p className="max-w-[28ch] text-[10px] leading-tight md:max-w-[40ch] md:text-[16px] lg:text-[18px]">
+      <p className="max-w-[28ch] text-[15px] leading-tight md:max-w-[40ch] md:text-[16px] lg:text-[18px]">
         From the brand to the website, the product and everything in between.
       </p>
 
