@@ -7,7 +7,6 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import TextScramble from "../../shared/TextScramble";
-import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 
 const discover =
   "https://images.unsplash.com/photo-1698705486918-9b463adaaae4?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
@@ -167,8 +166,6 @@ function StepCard({ step, index, total, isTop, z, init, register }) {
 
 /* ---------- component ---------- */
 function HowWeWork() {
-  const contactMorph = useMorphPointer();
-  const contactMagnetic = useMagnetic(0.2);
   const reduce = useReducedMotion();
   const deckRef = useRef(null);
   const cardsRef = useRef([]); // motion values per card
@@ -387,16 +384,38 @@ function HowWeWork() {
   return (
     <section
       data-header-theme="light"
-      className="rounded-xl bg-[#F4F4F1] px-4 py-10 text-[#0B0B0B] md:px-6"
+      className="rounded-xl bg-[#F4F4F1] px-[var(--content-gutter)] py-10 text-[#0B0B0B]"
     >
-      <div className="mb-16 flex items-start gap-2 md:mb-24">
-        <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(05)</sup>
-        <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
-          <TextScramble>How We Work</TextScramble>
+      <div className="mb-10 flex items-start gap-2 md:mb-12">
+        <sup className="mt-[0.45em] font-mono text-xs md:text-sm">(05)</sup>
+        <h2 className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
+          <span><TextScramble>How We</TextScramble></span>
+          <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Work</TextScramble></span>
         </h2>
       </div>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <p className={`text-sm font-medium leading-snug text-[#0B0B0B]/85 transition-opacity duration-500 md:order-2 md:text-right ${hinted ? "opacity-0" : "opacity-100"}`}>
+            Hold and drag left to move on. Drag right to bring a step back.
+          </p>
+          <div className="flex items-center justify-between gap-6 md:order-1 md:flex-1">
+            <ol className="flex flex-1 items-center gap-2">
+              {steps.map((s, i) => (
+                <li key={s.id} className="flex-1">
+                  <button type="button" onClick={() => goTo(i)} aria-label={`Go to ${s.name}`} aria-current={i === current ? "step" : undefined} className="group flex w-full flex-col gap-2 text-left">
+                    <span className={`h-1 w-full transition-colors duration-500 ${i <= current ? "bg-[#0B0B0B]" : "bg-[#0B0B0B]/20"}`} />
+                    <span className={`hidden text-sm font-medium transition-opacity duration-300 md:block ${i === current ? "opacity-100" : "opacity-55 group-hover:opacity-90"}`}>{s.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="flex shrink-0 items-center gap-2">
+              <button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous step" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#0B0B0B]/40 text-lg font-semibold transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit">&larr;</button>
+              <button type="button" onClick={() => goTo(current + 1)} disabled={done} aria-label="Next step" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#0B0B0B]/40 text-lg font-semibold transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit">&rarr;</button>
+            </div>
+          </div>
+        </div>
         {/* the deck: left padding leaves room for the swiped cards to peek out */}
         <div
           role="group"
@@ -451,84 +470,6 @@ function HowWeWork() {
           </div>
         </div>
 
-        {/* controls */}
-        <div className="flex items-center justify-between gap-6 pl-8 md:pl-14">
-          <ol className="flex flex-1 items-center gap-2">
-            {steps.map((s, i) => (
-              <li key={s.id} className="flex-1">
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-label={`Go to ${s.name}`}
-                  aria-current={i === current ? "step" : undefined}
-                  className="group flex w-full flex-col gap-2 text-left"
-                >
-                  <span
-                    className={`h-px w-full transition-colors duration-500 ${
-                      i <= current ? "bg-[#0B0B0B]" : "bg-[#0B0B0B]/20"
-                    }`}
-                  />
-                  <span
-                    className={`hidden text-xs transition-opacity duration-300 md:block ${
-                      i === current
-                        ? "opacity-100"
-                        : "opacity-40 group-hover:opacity-80"
-                    }`}
-                  >
-                    {s.name}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => goTo(current - 1)}
-              disabled={current === 0}
-              aria-label="Previous step"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B0B0B]/30 text-sm transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit"
-            >
-              &larr;
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(current + 1)}
-              disabled={done}
-              aria-label="Next step"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0B0B0B]/30 text-sm transition-colors hover:bg-[#0B0B0B] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-inherit"
-            >
-              &rarr;
-            </button>
-          </div>
-        </div>
-
-        <p
-          className={`pl-8 text-xs text-[#0B0B0B]/60 transition-opacity duration-500 md:pl-14 ${
-            hinted ? "opacity-0" : "opacity-100"
-          }`}
-        >
-          Hold and drag left to move on. Drag right to bring a step back.
-        </p>
-
-        {/* inverts once the last step is on top */}
-        <Motion.a
-          href="/contact"
-          data-blob
-          style={{ x: contactMagnetic.x, y: contactMagnetic.y }}
-          onPointerEnter={contactMorph.onPointerEnter}
-          onPointerMove={(e) => { contactMorph.onPointerMove(e); contactMagnetic.onPointerMove(e); }}
-          onPointerLeave={(e) => { contactMorph.onPointerLeave(e); contactMagnetic.onPointerLeave(e); }}
-          className={`group relative isolate flex h-12 items-center justify-center overflow-hidden rounded-md font-mono text-[10px] font-bold uppercase tracking-widest transition-colors duration-500 md:h-16 md:text-sm ${
-            done
-              ? "bg-[#0B0B0B] text-white"
-              : "bg-[#F4F4F1] text-[#0B0B0B] ring-1 ring-[#0B0B0B]/20"
-          }`}
-        >
-          <Motion.span aria-hidden="true" className="cta-morph" style={{ left: contactMorph.left, top: contactMorph.top, scale: contactMorph.scale }} />
-          <span className="relative z-[1] transition-transform duration-300 group-hover:scale-[1.04]">Contact Director</span>
-        </Motion.a>
       </div>
     </section>
   );

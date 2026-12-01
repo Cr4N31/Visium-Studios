@@ -184,7 +184,7 @@ function ClientsCarousel() {
       }}
       className="overflow-hidden py-16 md:py-24"
     >
-      <p className="mb-10 px-8 text-xs uppercase tracking-[0.2em] text-white/40 md:mb-16">
+      <p className="mb-10 px-[var(--content-gutter)] text-xs uppercase tracking-[0.2em] text-white/40 md:mb-16">
         Selected clients
       </p>
 

@@ -21,7 +21,7 @@ const fadeUp = {
 
 function StudioHeader() {
   return (
-    <header className="relative isolate overflow-hidden px-5 pb-16 pt-28 sm:px-8 md:pb-28 md:pt-44">
+    <header className="relative isolate overflow-hidden px-[var(--content-gutter)] pb-16 pt-28 md:pb-28 md:pt-44">
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"

@@ -32,12 +32,12 @@ function EditorialProjectCard({ project, linkState }) {
               alt={project.title}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/15 to-black/55 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
-            <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between border-t border-white/45 pt-2 text-[9px] uppercase tracking-[0.12em] text-white sm:inset-x-6 sm:top-5">
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/15 to-black/55 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between border-t border-white/45 pt-2 text-[9px] uppercase tracking-[0.12em] text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 sm:inset-x-6 sm:top-5">
               <span>{project.title}</span>
               <span>{project.year}</span>
             </div>
-            <div className="pointer-events-none absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-8 md:inset-x-10 md:bottom-10">
+            <div className="pointer-events-none absolute inset-x-5 bottom-5 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 sm:inset-x-8 sm:bottom-8 md:inset-x-10 md:bottom-10">
               <p className="max-w-[25ch] text-left text-[clamp(1.25rem,3vw,2.75rem)] leading-[0.98] tracking-[-0.045em] drop-shadow-md">
                 {project.tagline || project.title}
               </p>

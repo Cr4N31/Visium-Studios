@@ -6,7 +6,7 @@ import { useCurtainNavigate } from "../context/CurtainNavigationContext";
 import { useMagnetic, useMorphPointer } from "./useCtaPointer";
 const header_logo = "/assets/logo/Logo Icon - White.png";
 const header_logo_black = "/assets/logo/visiumSingleLogoBlack.png";
-const falling_logo = header_logo;
+const falling_logo = header_logo_black;
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -331,7 +331,7 @@ const FallingLogos = memo(function FallingLogos() {
     <div
       ref={layerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 overflow-hidden mix-blend-difference"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden mix-blend-difference md:mix-blend-normal"
     >
       {Array.from({ length: LOGO_COUNT }, (_, i) => (
         <img
@@ -342,7 +342,7 @@ const FallingLogos = memo(function FallingLogos() {
           src={falling_logo || undefined}
           alt=""
           draggable={false}
-          className="absolute left-0 top-0 select-none opacity-0 will-change-transform"
+          className="menu-falling-logo absolute left-0 top-0 select-none opacity-0 will-change-transform"
         />
       ))}
     </div>
@@ -516,13 +516,6 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
   const [hoveredHref, setHoveredHref] = useState(null);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  useEffect(() => {
     if (!open) setHoveredHref(null);
   }, [open]);
 
@@ -596,24 +589,28 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-[100] overflow-hidden bg-[#0B0B0B] md:inset-auto md:right-3 md:top-3 md:h-[min(32rem,calc(100dvh-1.5rem))] md:w-[min(24rem,90vw)] md:rounded-[1.75rem] md:border md:border-white/15 md:shadow-2xl"
+          className="fixed inset-0 z-[100] overflow-hidden bg-[#0B0B0B] text-white md:inset-auto md:right-3 md:top-3 md:h-[min(32rem,calc(100dvh-1.5rem))] md:w-[min(24rem,90vw)] md:rounded-[1.75rem] md:border md:border-black/10 md:bg-[#F4F4F1] md:text-[#0B0B0B] md:shadow-2xl"
         >
           {/* Scrolling content (z-10). Falling logos (z-20) sit above it. */}
-          <div className="relative z-10 h-full overflow-y-auto overscroll-contain">
+          <div className="relative z-10 h-full overflow-y-auto overscroll-auto">
             <div className="flex min-h-full flex-col">
               <motion.div
                 variants={linkVariants}
                 className="sticky top-0 z-10 flex shrink-0 items-center justify-between bg-transparent px-8 pb-4 pt-6"
               >
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                  <img src={falling_logo} className="w-10" alt="" />
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-white md:text-[#0B0B0B]">
+                  <img
+                    src={falling_logo}
+                    className="menu-falling-logo w-10"
+                    alt=""
+                  />
                 </span>
                 <button
                   type="button"
                   data-blob
                   onClick={handleClose}
                   aria-label="Close menu"
-                  className="relative z-20 -mr-2 flex items-center gap-1 px-2 py-2 text-xs tracking-[0.2em] text-white/60 transition-colors hover:text-white md:mr-0 md:size-11 md:justify-center md:rounded-full md:border md:border-white/30 md:p-0 md:text-white"
+                  className="relative z-20 -mr-2 flex items-center gap-1 px-2 py-2 text-xs tracking-[0.2em] text-white/60 transition-colors hover:text-white md:mr-0 md:size-11 md:justify-center md:rounded-full md:border md:border-black/30 md:p-0 md:text-black/70 md:hover:text-black"
                 >
                   <span className="md:sr-only">CLOSE</span>
                   <svg
@@ -645,7 +642,7 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
                         onClick={(e) => handleNavClick(e, link.href)}
                         onPointerEnter={() => setHoveredHref(link.href)}
                         onPointerLeave={() => setHoveredHref(null)}
-                        className={`text-center text-[clamp(3.25rem,7vw,5.5rem)] font-medium leading-[1.15] text-white md:text-left md:text-[2.25rem] ${
+                        className={`text-center text-[clamp(3.25rem,7vw,5.5rem)] font-medium leading-[1.15] text-white md:text-left md:text-[2.25rem] md:text-[#0B0B0B] ${
                           link.href === "/" ? "md:hidden" : ""
                         } ${
                           isUnderlined
@@ -664,7 +661,7 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
                   data-blob
                   variants={linkVariants}
                   onClick={(e) => handleNavClick(e, "/contact")}
-                  className="hidden items-center gap-3 rounded-full border border-white/40 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white hover:text-black md:inline-flex"
+                  className="hidden items-center gap-3 rounded-full border border-white/40 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white hover:text-black md:inline-flex md:border-black/40 md:text-black md:hover:bg-black md:hover:text-white"
                 >
                   Start your project
                   <ArrowIcon />
@@ -685,6 +682,7 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
 function Header({ inverted = false }) {
   const [isOpen, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const navigateWithCurtain = useCurtainNavigate();
   const location = useLocation();
   const [activeSection, setActiveSection] = useState("/");
@@ -698,6 +696,7 @@ function Header({ inverted = false }) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
+      setAtTop(window.scrollY <= 2);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -780,7 +779,7 @@ function Header({ inverted = false }) {
             href="/"
             aria-label="Visium Studios home"
             onClick={handleLogoClick}
-            className="relative block size-14 shrink-0"
+            className="relative block size-12 shrink-0"
           >
             <img
               src={inverted ? header_logo_black : header_logo}
@@ -789,16 +788,28 @@ function Header({ inverted = false }) {
             />
           </a>
 
-          <p className="text-[10px] font-medium uppercase leading-none tracking-[0.04em]">
+          <motion.p
+            animate={{
+              opacity: location.pathname === "/" && atTop ? 1 : 0,
+              y: location.pathname === "/" && atTop ? 0 : -4,
+            }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            aria-hidden={location.pathname !== "/" || !atTop}
+            className={`text-[10px] font-medium uppercase leading-none tracking-[0.04em] ${location.pathname === "/" && atTop ? "pointer-events-auto" : "pointer-events-none"}`}
+          >
             Built by humans.{" "}
             <a
               href="/contact"
+              tabIndex={location.pathname === "/" && atTop ? 0 : -1}
               onClick={handleContactClick}
               className="underline decoration-1 underline-offset-[3px] transition-opacity duration-200 hover:opacity-60"
             >
               Talk to one
+              <span aria-hidden="true" className="ml-1 inline-block">
+                →
+              </span>
             </a>
-          </p>
+          </motion.p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -808,17 +819,33 @@ function Header({ inverted = false }) {
             data-blob
             style={{ x: hireMagnetic.x, y: hireMagnetic.y }}
             onPointerEnter={hireMorph.onPointerEnter}
-            onPointerMove={(e) => { hireMorph.onPointerMove(e); hireMagnetic.onPointerMove(e); }}
-            onPointerLeave={(e) => { hireMorph.onPointerLeave(e); hireMagnetic.onPointerLeave(e); }}
+            onPointerMove={(e) => {
+              hireMorph.onPointerMove(e);
+              hireMagnetic.onPointerMove(e);
+            }}
+            onPointerLeave={(e) => {
+              hireMorph.onPointerLeave(e);
+              hireMagnetic.onPointerLeave(e);
+            }}
             className={`group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ease-out ${
               inverted
                 ? "bg-black text-white hover:bg-black/80"
                 : "bg-white text-black hover:bg-white/85"
             }`}
           >
-            <motion.span aria-hidden="true" className="cta-morph" style={{ left: hireMorph.left, top: hireMorph.top, scale: hireMorph.scale }} />
-            <span className="relative z-[1]">Hire us</span>
-            <span className="relative z-[1] transition-transform duration-300 group-hover:translate-x-1"><ArrowIcon /></span>
+            <motion.span
+              aria-hidden="true"
+              className="cta-morph"
+              style={{
+                left: hireMorph.left,
+                top: hireMorph.top,
+                scale: hireMorph.scale,
+              }}
+            />
+            <span className="relative z-[1] font-[600]">Hire us</span>
+            <span className="relative z-[1] transition-transform duration-300 group-hover:translate-x-1">
+              <ArrowIcon />
+            </span>
           </motion.a>
 
           <button
@@ -826,7 +853,7 @@ function Header({ inverted = false }) {
             onClick={handleMenuToggle}
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
-            className="group flex h-10 w-10 flex-col items-end justify-center gap-[7px] pr-1.5"
+            className="group flex h-10 w-10 flex-col items-center justify-center gap-[7px] rounded-full border border-current/50"
           >
             <span className="block h-[2.5px] w-6 bg-current" />
             <span className="block h-[2.5px] w-6 origin-right bg-current transition-transform duration-300 ease-out group-hover:scale-x-[0.65]" />
@@ -834,9 +861,11 @@ function Header({ inverted = false }) {
         </div>
       </div>
 
-      {/* Mobile bar (unchanged) */}
-      <div className="flex h-[72px] items-stretch justify-between md:hidden">
-        <span className="relative ml-6 size-12 self-center">
+      {/* Mobile bar: items-center centers both children on the same axis.
+          The conflicting items-stretch was removed; the button also gets
+          self-center so it stays centered even if the parent changes. */}
+      <div className="flex h-[72px] items-center justify-between px-6 md:hidden">
+        <span className="relative size-10 shrink-0">
           <img
             src={inverted ? header_logo_black : header_logo}
             className="h-full w-full object-contain"
@@ -846,7 +875,7 @@ function Header({ inverted = false }) {
 
         <button
           type="button"
-          className={`custom-menu-trigger${isOpen ? " custom-menu-trigger--open" : ""}`}
+          className={`custom-menu-trigger self-center${isOpen ? " custom-menu-trigger--open" : ""}`}
           onClick={handleMenuToggle}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}

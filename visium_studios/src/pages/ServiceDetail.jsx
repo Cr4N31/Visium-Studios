@@ -15,7 +15,7 @@ function ServiceDetail() {
 
   return (
     <main className="bg-[#F4F4F1] text-black">
-      <article className="mx-auto max-w-[1100px] px-6 pb-20 pt-28 sm:px-10 md:px-12 md:pb-28 md:pt-36">
+      <article className="mx-auto max-w-[1100px] px-[var(--content-gutter)] pb-20 pt-28 md:pb-28 md:pt-36">
         <Link
           to="/#services"
           className="mb-10 inline-flex text-[10px] uppercase tracking-[0.2em] text-black/55 transition-colors hover:text-black"

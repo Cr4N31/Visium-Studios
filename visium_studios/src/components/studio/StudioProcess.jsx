@@ -34,7 +34,7 @@ const stages = [
 
 function StudioProcess() {
   return (
-    <section className="border-t border-white/10 px-8 py-20 md:py-32">
+    <section className="border-t border-white/10 px-[var(--content-gutter)] py-20 md:py-32">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-14 grid gap-8 md:mb-20 md:grid-cols-[1fr_0.7fr] md:items-end">
           <div>

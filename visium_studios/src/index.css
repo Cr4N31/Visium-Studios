@@ -4,7 +4,7 @@
   --site-white: #f4f4f1;
   --site-black: #0b0b0b;
   --content-max: 100rem;
-  --content-gutter: clamp(1.25rem, 4vw, 4rem);
+  --content-gutter: 2rem;
 }
 
 @theme {
@@ -396,11 +396,14 @@ p.font-serif {
 .custom-menu-trigger {
   position: relative;
   display: flex;
-  width: 70px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
   color: inherit;
   background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  border-radius: 9999px;
 }
 
 .custom-menu-trigger span {
@@ -472,27 +475,19 @@ nav a {
   background-color: var(--site-white);
 }
 
-.principles-glow {
-  background:
-    radial-gradient(ellipse at 84% 22%, rgba(67, 117, 170, 0.3), transparent 31%),
-    radial-gradient(ellipse at 68% 86%, rgba(137, 61, 129, 0.27), transparent 35%),
-    radial-gradient(ellipse at 40% 12%, rgba(135, 102, 67, 0.17), transparent 30%);
-  filter: blur(38px) brightness(0.72);
-  background-size: 140% 140%, 150% 150%, 130% 130%;
-  animation: principles-glow-drift 24s ease-in-out infinite alternate;
-  will-change: background-position;
+.hero-wave {
+  display: inline-block;
+  animation: hero-wave 1.8s ease-in-out infinite;
 }
 
-@keyframes principles-glow-drift {
-  0% {
-    background-position: 0% 15%, 100% 100%, 30% 0%;
-  }
-  50% {
-    background-position: 70% 0%, 15% 70%, 100% 35%;
-  }
-  100% {
-    background-position: 100% 70%, 0% 0%, 55% 100%;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .hero-wave { animation: none; }
+}
+
+@keyframes hero-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30%, 50% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-10deg); }
 }
 
 .principle-card {
@@ -502,28 +497,21 @@ nav a {
 
 .principle-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(255,255,255,.42);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .principles-glow {
-    animation: none;
-  }
 }
 
 .principle-cross {
   position: absolute;
   top: 50%;
-  left: calc(33.333333% - 0.4167rem);
+  left: 33.333333%;
   z-index: 2;
   transform: translate(-50%, -50%);
-  font-size: 2.25rem;
-  font-weight: 300;
+  font-size: 3rem;
+  font-weight: 600;
   line-height: 1;
 }
 
 .principle-cross + .principle-cross {
-  left: calc(66.666667% + 0.4167rem);
+  left: 66.666667%;
 }
 
 .service-stack-list {
@@ -552,10 +540,10 @@ nav a {
   margin-inline: auto;
 }
 
-@media (min-width: 1800px) {
-  :root {
-    --content-gutter: 5rem;
-  }
+.menu-falling-logo { filter: none; }
+
+@media (max-width: 767px) {
+  .menu-falling-logo { filter: invert(1); }
 }
 
 .studio-team-carousel {

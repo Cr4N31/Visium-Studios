@@ -6,7 +6,7 @@ const selectedProjects = projects.filter((project) => project.featured).slice(0,
 
 function StudioWork() {
   return (
-    <section id="studio-work" className="border-t border-white/10 px-8 py-20 md:py-32">
+    <section id="studio-work" className="border-t border-white/10 px-[var(--content-gutter)] py-20 md:py-32">
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-14">
           <div>

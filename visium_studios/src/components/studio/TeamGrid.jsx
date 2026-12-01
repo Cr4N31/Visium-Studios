@@ -13,7 +13,7 @@ function TeamGrid() {
           The Team grid.
         </h2>
       </div>
-      <ul className="site-container -mx-6 flex snap-x snap-mandatory gap-x-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-auto md:grid md:snap-none md:grid-cols-3 md:gap-x-6 md:gap-y-12 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-y-16">
+      <ul className="site-container -mx-[var(--content-gutter)] flex snap-x snap-mandatory gap-x-4 overflow-x-auto px-[var(--content-gutter)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-auto md:grid md:snap-none md:grid-cols-3 md:gap-x-6 md:gap-y-12 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-y-16">
         {team.map((member) => (
           <li
             key={member.name}

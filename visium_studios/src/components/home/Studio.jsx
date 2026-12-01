@@ -138,8 +138,9 @@ function Studio() {
       <div className="site-container">
         <div className="flex items-start gap-2 md:gap-3">
           <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(04)</sup>
-          <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
-            <TextScramble>Studio</TextScramble>
+          <h2 className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
+            <span><TextScramble>Our</TextScramble></span>
+            <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Studio</TextScramble></span>
           </h2>
         </div>
 
@@ -172,7 +173,7 @@ function Studio() {
           onPointerMove={dragCarousel}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
-          className="studio-team-carousel flex cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain px-5 pb-3 active:cursor-grabbing sm:gap-4 sm:px-8 md:gap-5"
+          className="studio-team-carousel flex cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain px-[var(--content-gutter)] pb-3 active:cursor-grabbing sm:gap-4 md:gap-5"
         >
           {carouselItems.map(({ person, copy }) => (
             <article
@@ -202,7 +203,7 @@ function Studio() {
           ))}
         </div>
 
-        <div className="mt-6 px-5 flex justify-center items-center sm:px-8 md:px-10">
+        <div className="mt-6 flex items-center justify-center px-[var(--content-gutter)]">
           <ScrollIndicator indicatorRef={indicatorRef} onSeek={seekCarousel} />
         </div>
       </div>

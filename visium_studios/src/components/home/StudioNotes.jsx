@@ -62,13 +62,14 @@ function InsightRow({ article, index }) {
 
 function StudioNotes() {
   return (
-    <section className="bg-[#0B0B0B] px-3 py-8 text-white sm:px-5 md:px-8 md:py-10">
+    <section className="bg-[#0B0B0B] px-[var(--content-gutter)] py-8 text-white md:py-10">
       <div className="mx-auto max-w-[90rem]">
         <header className="mb-8 flex items-center justify-between gap-4 border-b border-black/10 pb-6">
           <div className="flex items-start gap-2 md:gap-3">
             <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(06)</sup>
-            <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[0.9] tracking-[-0.05em]">
-              <TextScramble>Insights</TextScramble>
+            <h2 className="flex flex-col text-[clamp(1.75rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,12vw,11rem)]">
+              <span><TextScramble>Our</TextScramble></span>
+              <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Insights</TextScramble></span>
             </h2>
           </div>
           <Link

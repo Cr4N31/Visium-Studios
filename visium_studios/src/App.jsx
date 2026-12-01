@@ -4,7 +4,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { CurtainNavigationProvider } from "./context/CurtainNavigationContext";
 import Header from "./shared/Header";
 import Footer from "./shared/Footer";
-//import FloatingProjectCta from "./shared/FloatingProjectCta";
+import FloatingProjectCta from "./shared/FloatingProjectCta";
 import Home from "./pages/Home";
 import Work from "./pages/Work";
 import Capabilities from "./pages/Capabilities";
@@ -74,11 +74,9 @@ function App() {
   const isInsightArticlePage = /^\/insights\/[^/]+\/?$/.test(location.pathname);
   const isCaseStudyPage = /^\/work\/[^/]+$/.test(location.pathname);
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
-  {
-    /*const showFloatingProjectCta = !/^\/(contact|startaproject)\/?$/.test(
+  const showFloatingProjectCta = !/^\/(contact|startaproject)\/?$/.test(
     location.pathname,
-  ) */
-  }
+  );
   const cursorInverted = isBrandingPage
     ? false
     : isInsightArticlePage
@@ -100,7 +98,7 @@ function App() {
         {!isInsightArticlePage && !isServiceDetailPage && (
           <Header inverted={headerInverted} />
         )}
-        {/* {showFloatingProjectCta && <FloatingProjectCta />}*/}
+        {showFloatingProjectCta && <FloatingProjectCta />}
         <Routes>
           <Route path="/" element={<Home onThemeChange={setHomeInverted} />} />
           <Route path="/work" element={<Work />} />

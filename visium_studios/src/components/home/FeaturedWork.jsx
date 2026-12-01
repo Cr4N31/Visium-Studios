@@ -19,7 +19,7 @@ function FeaturedWork() {
       data-aos="fade-up"
     >
       <div className="site-container grid min-h-[20rem] grid-cols-1 items-center gap-8 py-12 md:min-h-[28rem] md:grid-cols-2 md:gap-12 md:py-16">
-        <h2 className="flex flex-col text-[clamp(4.5rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
+        <h2 className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
           <span><TextScramble>Our</TextScramble></span>
           <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Work</TextScramble></span>
         </h2>

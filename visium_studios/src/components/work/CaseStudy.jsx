@@ -436,7 +436,7 @@ function CaseStudy() {
 
   return (
     <main className="bg-[#0B0B0B] text-[#F4F4F1]" data-aos="fade-up">
-      <div className="mx-auto max-w-[1200px] px-4 pb-24 pt-24 sm:px-6 md:px-10">
+      <div className="mx-auto w-[min(calc(100%-(var(--content-gutter)*2)),75rem)] pb-24 pt-24">
         {/* ------------------------------ Header ------------------------------ */}
         <Link
           to={{ pathname: backPathname, hash: backHash }}

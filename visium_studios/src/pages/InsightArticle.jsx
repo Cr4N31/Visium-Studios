@@ -100,7 +100,7 @@ function InsightArticle() {
 
       {/* Header: meta + title left, image right */}
       <header className="grid md:min-h-[min(48vw,40rem)] md:grid-cols-2">
-        <div className="flex flex-col justify-center gap-14 px-7 pb-10 pt-20 sm:px-10 sm:pt-24 md:px-[6vw] md:pb-[4vw] md:pt-[7vw]">
+        <div className="flex flex-col justify-center gap-14 px-[var(--content-gutter)] pb-10 pt-20 md:pb-[4vw] md:pt-[7vw]">
           <Motion.h1
             className="max-w-md text-[clamp(2.5rem,4vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.045em]"
             initial={{ opacity: 0, y: 30 }}
@@ -148,7 +148,7 @@ function InsightArticle() {
       </header>
 
       {/* Content: one continuous read */}
-      <div className="px-6 pb-24 pt-16 sm:px-10 md:pb-32 md:pt-24">
+      <div className="px-[var(--content-gutter)] pb-24 pt-16 md:pb-32 md:pt-24">
         {article.body.map((block, i) => (
           <Block key={i} block={block} />
         ))}
@@ -156,7 +156,7 @@ function InsightArticle() {
 
       {/* More from the journal */}
       {more.length > 0 && (
-        <section className="border-t border-black/10 px-6 py-16 sm:px-10 md:px-[6vw] md:py-24">
+        <section className="border-t border-black/10 px-[var(--content-gutter)] py-16 md:py-24">
           <h2 className="mb-10 text-[30px] uppercase tracking-[0.16em] text-black/85 md:mb-14">
             <TextScramble>More from the journal</TextScramble>
           </h2>

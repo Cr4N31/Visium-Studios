@@ -13,7 +13,7 @@ function Work() {
   return (
     <section
       id="work"
-      className="bg-[#0B0B0B] px-5 py-24 text-white sm:px-8 md:py-32"
+      className="bg-[#0B0B0B] py-24 text-white md:py-32"
     >
       <Motion.div
         className="site-container mb-14 md:mb-20"

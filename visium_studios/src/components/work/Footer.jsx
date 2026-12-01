@@ -32,7 +32,7 @@ function Footer() {
         className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-transparent to-black/60"
       />
 
-      <div className="flex min-h-[80svh] flex-col justify-between gap-16 px-6 py-8 md:px-10 md:py-10">
+      <div className="flex min-h-[80svh] flex-col justify-between gap-16 px-[var(--content-gutter)] py-8 md:py-10">
         <p className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-300">
           <span className="block h-2 w-2 rounded-full bg-white" />
           Book a call

@@ -8,9 +8,12 @@ import {
 } from "framer-motion";
 import { serviceList } from "../../data/serviceList";
 import TextScramble from "../../shared/TextScramble";
+import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 
-// Pixel offset where cards pin. Keep in sync with `top-[88px]` on the article.
-const STICKY_TOP = 128;
+const MotionLink = motion(Link);
+
+// Pixel offset where cards pin. Keep in sync with the card-top custom property.
+const STICKY_TOP = 96;
 
 const Note = ({ children, className = "" }) => (
   <span
@@ -22,6 +25,8 @@ const Note = ({ children, className = "" }) => (
 
 function Row({ s, index, reduce }) {
   const trackRef = useRef(null);
+  const morph = useMorphPointer();
+  const magnetic = useMagnetic();
 
   // Progress of the NEXT card travelling from the bottom of the viewport
   // to its pinned position:
@@ -48,7 +53,7 @@ function Row({ s, index, reduce }) {
       />
 
       <motion.article
-        className="sticky top-[88px] h-[var(--card-h)] will-change-transform"
+        className="sticky top-[var(--card-top)] h-[var(--card-h)] will-change-transform"
         style={{
           zIndex: index + 1,
           marginTop: index === 0 ? 0 : "var(--gap)",
@@ -57,7 +62,7 @@ function Row({ s, index, reduce }) {
           opacity: reduce ? 1 : opacity,
         }}
       >
-        <div className="relative grid h-full w-full overflow-hidden rounded-[1.5rem] border border-white/20 bg-[#141414] md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]">
+        <div className="relative grid h-full w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]">
           <div className="flex flex-col justify-center p-5 sm:p-7 md:px-10 md:py-7 lg:px-12 lg:py-8">
             <Note className="text-white/60">
               {String(index + 1).padStart(2, "0")} / {s.note}
@@ -68,12 +73,19 @@ function Row({ s, index, reduce }) {
             <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-white/75 md:text-lg">
               {s.description}
             </p>
-            <Link
+            <MotionLink
               to={`/services/${s.slug}`}
-              className="mt-6 inline-flex w-fit items-center gap-4 rounded-full border border-white/70 px-5 py-3 text-xs uppercase tracking-wide transition-colors hover:bg-white hover:text-black"
+              data-blob
+              style={{ x: magnetic.x, y: magnetic.y }}
+              onPointerEnter={morph.onPointerEnter}
+              onPointerMove={(event) => { morph.onPointerMove(event); magnetic.onPointerMove(event); }}
+              onPointerLeave={(event) => { morph.onPointerLeave(event); magnetic.onPointerLeave(event); }}
+              className="hero-cta group relative isolate mt-6 flex w-fit items-center justify-center gap-5 overflow-hidden rounded-sm bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors"
             >
-              Find out more <span aria-hidden="true">→</span>
-            </Link>
+              <motion.span aria-hidden="true" className="cta-morph" style={{ left: morph.left, top: morph.top, scale: morph.scale }} />
+              <span className="relative z-[1] font-semibold tracking-tight">Find out more</span>
+              <span className="relative z-[1] leading-none font-semibold transition-transform duration-300 group-hover:translate-x-2">→</span>
+            </MotionLink>
           </div>
 
           <div className="relative min-h-[14rem] overflow-hidden bg-black/30 md:min-h-full">
@@ -102,20 +114,23 @@ export default function Services() {
   const headingRef = useRef(null);
   const { scrollYProgress: headingProgress } = useScroll({
     target: headingRef,
-    offset: ["start end", "center center"],
+    offset: ["start start", "end start"],
   });
   const arrowRotation = useTransform(headingProgress, [0, 1], [45, -45]);
+  const headingOpacity = useTransform(headingProgress, [0.55, 1], [1, 0]);
+  const headingY = useTransform(headingProgress, [0.55, 1], [0, -40]);
 
   return (
     <section
       id="services"
       className="relative bg-[#0B0B0B] py-8 text-white md:py-12"
     >
-      <div
+      <motion.div
         ref={headingRef}
-        className="site-container mb-12 grid grid-cols-[1fr_auto] items-end gap-4 md:mb-16"
+        className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-[1fr_auto] items-end gap-2 md:mb-16 md:gap-4"
+        style={{ opacity: headingOpacity, y: headingY }}
       >
-        <h2 className="flex flex-col text-[clamp(4.5rem,14vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
+        <h2 className="flex flex-col text-[clamp(1.9rem,12vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,14vw,12rem)]">
           <span>
             <TextScramble>Our</TextScramble>
           </span>
@@ -128,15 +143,15 @@ export default function Services() {
           viewBox="0 0 100 100"
           fill="none"
           style={{ rotate: reduce ? 45 : arrowRotation }}
-          className="mb-[0.05em] h-[clamp(3.5rem,10vw,8rem)] w-[clamp(3.5rem,10vw,8rem)] stroke-current stroke-[1.15]"
+          className="mb-[0.05em] h-[clamp(1.75rem,8vw,8rem)] w-[clamp(1.75rem,8vw,8rem)] stroke-current stroke-[2.25] md:h-[clamp(3.5rem,10vw,8rem)] md:w-[clamp(3.5rem,10vw,8rem)]"
         >
           <path d="M12 88 88 12M12 88 18 28M12 88 72 82" />
         </motion.svg>
-      </div>
+      </motion.div>
 
       {/* Do NOT add overflow-hidden here or on any ancestor: it breaks sticky.
           --card-h = card height, --gap = breathing room between cards */}
-      <div className="site-container relative [--card-h:36rem] [--gap:14rem] md:[--card-h:68vh] md:[--gap:30vh]">
+      <div className="site-container relative [--card-top:6rem] [--card-h:76vh] [--gap:18vh] md:[--card-h:82vh] md:[--gap:20vh]">
         {serviceList.map((s, index) => (
           <Row key={s.slug} s={s} index={index} reduce={reduce} />
         ))}

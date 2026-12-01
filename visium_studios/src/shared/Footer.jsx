@@ -70,7 +70,7 @@ function Footer() {
 
   return (
     <footer
-      className={`mt-24 overflow-hidden border-t px-8 py-8 ${themeClasses.shell}`}
+      className={`mt-24 overflow-hidden border-t px-[var(--content-gutter)] py-8 ${themeClasses.shell}`}
     >
       {/* ================= ALL COLUMNS, ONE GRID ================= */}
       <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">

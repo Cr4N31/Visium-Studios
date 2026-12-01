@@ -80,7 +80,7 @@ function StudioEnvironment() {
         <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
           <Motion.div
             style={{ opacity: uiOpacity }}
-            className="absolute inset-x-0 top-0 z-20 flex items-end justify-between gap-6 px-8 pt-6"
+            className="absolute inset-x-0 top-0 z-20 flex items-end justify-between gap-6 px-[var(--content-gutter)] pt-6"
           >
             <p className="text-xs uppercase tracking-[0.2em] text-white/40">
               A point of view, built together
@@ -140,7 +140,7 @@ function StudioEnvironment() {
 
             <Motion.figcaption
               style={{ opacity: uiOpacity }}
-              className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-5 pb-5 pt-20 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:pb-8"
+                className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-[var(--content-gutter)] pb-5 pt-20 sm:flex-row sm:items-end sm:justify-between sm:pb-8"
             >
               <span className="max-w-2xl text-xl leading-tight tracking-[-0.03em] text-white sm:text-2xl md:text-4xl">
                 Good work comes from looking at the same problem from different
@@ -151,7 +151,7 @@ function StudioEnvironment() {
         </div>
       </div>
 
-      <div className="px-8 pb-20 md:pb-32">
+      <div className="px-[var(--content-gutter)] pb-20 md:pb-32">
         <div className="mx-auto max-w-[1600px]">
           <div className="grid gap-8 border-b border-white/15 pb-8 md:grid-cols-[1fr_0.7fr] md:gap-16">
             <h2 className="max-w-3xl text-2xl font-normal leading-tight tracking-[-0.04em] md:text-4xl">
