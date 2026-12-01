@@ -53,7 +53,7 @@ function Home({ onThemeChange }) {
 
   return (
     <main className="home-page">
-      <div className="bg-[#F4F4F1]">
+      <div className="bg-[#0B0B0B]">
         <Hero />
       </div>
 

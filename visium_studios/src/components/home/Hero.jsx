@@ -5,11 +5,27 @@ function Hero() {
     <section
       id="home"
       data-header-theme="light"
-      className="home-hero relative rounded-t-[60px] isolate mx-auto flex w-full max-w-[1800px] flex-col justify-start gap-7 overflow-x-clip bg-[#F4F4F1] pb-10 pt-24 text-[#0B0B0B] md:gap-8 md:pb-12 md:pt-28"
+      className="home-hero relative isolate mx-auto flex w-full max-w-[1800px] flex-col justify-start gap-7 overflow-x-clip bg-[#F4F4F1] pb-10 pt-24 text-[#0B0B0B] md:gap-8 md:pb-12 md:pt-28"
     >
-      <div aria-hidden="true" className="hero-color-curve pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[40%]">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full">
-          <path d="M0 0 Q50 76 100 0 V100 H0 Z" fill="#0B0B0B" />
+      <div
+        aria-hidden="true"
+        className="hero-color-curve pointer-events-none absolute inset-x-0 bottom-0 z-0 md:h-[40%] h-[20%]"
+      >
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+        >
+          <path
+            className="md:hidden"
+            d="M0 0 Q50 32 100 0 V100 H0 Z"
+            fill="#0B0B0B"
+          />
+          <path
+            className="hidden md:block"
+            d="M0 0 Q50 76 100 0 V100 H0 Z"
+            fill="#0B0B0B"
+          />
         </svg>
       </div>
       <div className="site-container relative z-10 grid w-full grid-cols-1 items-center gap-8 md:grid-cols-[1fr_0.82fr] md:gap-12">
