@@ -7,7 +7,9 @@ function CustomCursor({ inverted = false }) {
 
   useEffect(() => {
     const cursor = cursorRef.current;
-    if (!cursor) return undefined;
+    if (!cursor || window.matchMedia("(pointer: coarse)").matches) {
+      return undefined;
+    }
 
     const updateCursor = (event) => {
       positionRef.current = { x: event.clientX, y: event.clientY };

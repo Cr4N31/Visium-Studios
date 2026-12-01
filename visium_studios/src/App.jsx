@@ -92,7 +92,7 @@ function App() {
 
   return (
     <CurtainNavigationProvider>
-      <div className="bg-[#0B0B0B] text-white">
+      <div className="overflow-x-clip bg-[#0B0B0B] text-white">
         <ScrollToTop />
         <ScrollToHash />
         <SeoMetadata />
