@@ -79,8 +79,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       const sourcePlatforms = lettersSolid
         ? [{ x: 0, y: height + 30, width, height: 3, absolute: true }]
         : [
-            // Invisible bounding platforms for the two stepped word groups.
-            { x: 0, y: 0, width: sourceWidth * 0.53, height: sourceHeight * 0.48 },
+            // Keep only the lower IUM platform so pills can pass through VIS.
             { x: sourceWidth * 0.25, y: sourceHeight * 0.52, width: sourceWidth * 0.59, height: sourceHeight * 0.47 },
             // A separate floor sits just below the image baseline.
             { x: 0, y: height + 30, width, height: 3, absolute: true },
