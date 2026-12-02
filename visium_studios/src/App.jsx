@@ -1,5 +1,5 @@
 // src/App.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { CurtainNavigationProvider } from "./context/CurtainNavigationContext";
 import Header from "./shared/Header";
@@ -27,6 +27,8 @@ import StartAProject from "./pages/StartAProject";
 import CallPage from "./components/project/CallPage";
 import ProjectBriefForm from "./components/project/ProjectBriefForm";
 import SeoMetadata from "./shared/SeoMetadata";
+import SmoothScroll from "./components/motion/SmoothScroll";
+import Intro from "./components/motion/Intro";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
@@ -60,10 +62,11 @@ function App() {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const [homeInverted, setHomeInverted] = useState(isHomePage);
+  const mainRef = useRef(null);
 
   useEffect(() => {
     AOS.init({
-      duration: 650,
+      duration: 420,
       easing: "ease-out-cubic",
       once: true,
       mirror: false,
@@ -77,6 +80,7 @@ function App() {
   const showFloatingProjectCta = !/^\/(contact|startaproject)\/?$/.test(
     location.pathname,
   );
+  const showFooter = !isCaseStudyPage && !isInsightArticlePage && !isServiceDetailPage;
   const cursorInverted = isBrandingPage
     ? false
     : isInsightArticlePage
@@ -89,49 +93,62 @@ function App() {
       : homeInverted;
 
   return (
-    <CurtainNavigationProvider>
-      <div className="overflow-x-clip bg-[#0B0B0B] text-white">
-        <ScrollToTop />
-        <ScrollToHash />
-        <SeoMetadata />
-        <CustomCursor inverted={cursorInverted} />
-        {!isInsightArticlePage && !isServiceDetailPage && (
-          <Header inverted={headerInverted} />
-        )}
-        {showFloatingProjectCta && <FloatingProjectCta />}
-        <Routes>
-          <Route path="/" element={<Home onThemeChange={setHomeInverted} />} />
-          <Route path="/work" element={<Work />} />
-          <Route path="/studio" element={<Studio />} />
-          <Route path="/capabilities" element={<Capabilities />} />
-          <Route path="/capabilities/:slug" element={<CapabilityDetail />} />
-          <Route path="/services/:slug" element={<ServiceDetail />} />
-          <Route path="/insights" element={<Insights />} />
-          <Route path="/insights/:slug" element={<InsightArticle />} />
-          <Route path="/contact" element={<ContactSection />} />
-          <Route path="/startaproject" element={<StartAProject />} />
-          <Route path="/work/:slug" element={<CaseStudy />} />
+    <SmoothScroll>
+      <CurtainNavigationProvider>
+        <div className="relative overflow-x-clip bg-[#0B0B0B] text-white">
+          <div
+            ref={mainRef}
+            className="relative z-10 bg-[#0B0B0B] text-white"
+          >
+          <Intro />
+          <ScrollToTop />
+          <ScrollToHash />
+          <SeoMetadata />
+          <CustomCursor inverted={cursorInverted} />
+          {!isInsightArticlePage && !isServiceDetailPage && (
+            <Header inverted={headerInverted} />
+          )}
+          {showFloatingProjectCta && <FloatingProjectCta />}
+          <Routes>
+            <Route path="/" element={<Home onThemeChange={setHomeInverted} />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/studio" element={<Studio />} />
+            <Route path="/capabilities" element={<Capabilities />} />
+            <Route path="/capabilities/:slug" element={<CapabilityDetail />} />
+            <Route path="/services/:slug" element={<ServiceDetail />} />
+            <Route path="/insights" element={<Insights />} />
+            <Route path="/insights/:slug" element={<InsightArticle />} />
+            <Route path="/contact" element={<ContactSection />} />
+            <Route path="/startaproject" element={<StartAProject />} />
+            <Route path="/work/:slug" element={<CaseStudy />} />
 
-          {/*Project Component*/}
-          <Route path="/call-page" element={<CallPage />} />
-          <Route path="/projectbriefform" element={<ProjectBriefForm />} />
-          {/*footer components*/}
-          <Route path="/branding" element={<Branding />} />
-          <Route path="/branding/logo-creation" element={<LogoCreation />} />
-          <Route
-            path="/branding/visual-identity"
-            element={<VisualIdentity />}
-          />
-          <Route path="/branding/brand-systems" element={<BrandSystems />} />
-          <Route path="/branding/rebranding" element={<Rebranding />} />
-          <Route path="/branding/art-direction" element={<ArtDirection />} />
-          <Route path="/branding/positioning" element={<Positioning />} />
-        </Routes>
-        {!isCaseStudyPage && !isInsightArticlePage && !isServiceDetailPage && (
-          <Footer inverted={false} />
-        )}
-      </div>
-    </CurtainNavigationProvider>
+            {/*Project Component*/}
+            <Route path="/call-page" element={<CallPage />} />
+            <Route path="/projectbriefform" element={<ProjectBriefForm />} />
+            {/*footer components*/}
+            <Route path="/branding" element={<Branding />} />
+            <Route path="/branding/logo-creation" element={<LogoCreation />} />
+            <Route
+              path="/branding/visual-identity"
+              element={<VisualIdentity />}
+            />
+            <Route path="/branding/brand-systems" element={<BrandSystems />} />
+            <Route path="/branding/rebranding" element={<Rebranding />} />
+            <Route path="/branding/art-direction" element={<ArtDirection />} />
+            <Route path="/branding/positioning" element={<Positioning />} />
+          </Routes>
+          </div>
+          {isHomePage && showFooter && <div aria-hidden="true" className="h-[100dvh]" />}
+          {showFooter && (
+            <Footer
+              inverted={false}
+              fixed={isHomePage}
+              revealRef={isHomePage ? mainRef : null}
+            />
+          )}
+        </div>
+      </CurtainNavigationProvider>
+    </SmoothScroll>
   );
 }
 

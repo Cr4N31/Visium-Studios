@@ -4,13 +4,17 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
+  useScroll,
+  useTransform,
 } from "framer-motion";
+import { useLenis } from "../components/motion/lenisContext";
+import { DUR, EASE } from "../lib/motion";
 
 const SRC = "/assets/video/final_motion.mp4";
 const CURSOR_WIDTH = 160;
 const CURSOR_HEIGHT = 48;
-const EASE = [0.76, 0, 0.24, 1];
 const MotionDiv = motion.div;
 const MotionButton = motion.button;
 const MotionSpan = motion.span;
@@ -51,6 +55,30 @@ function VideoMotion({ src = SRC }) {
   const [playing, setPlaying] = useState(true);
   const [overUI, setOverUI] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const [isTouch, setIsTouch] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(hover: none)").matches,
+  );
+  const lenis = useLenis();
+
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start end", "start center"],
+  });
+  const frameScale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
+  const frameRadius = useTransform(scrollYProgress, [0, 1], [48, 8]);
+  const frameClipPath = useTransform(
+    frameRadius,
+    (value) => `inset(0 round ${value}px)`,
+  );
+  const coverScale = useTransform(scrollYProgress, [0, 1], [1.35, 1]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(hover: none)");
+    const updateTouch = (event) => setIsTouch(event.matches);
+    mediaQuery.addEventListener("change", updateTouch);
+    return () => mediaQuery.removeEventListener("change", updateTouch);
+  }, []);
 
   const mx = useMotionValue(-200);
   const my = useMotionValue(-200);
@@ -125,12 +153,14 @@ function VideoMotion({ src = SRC }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.body.classList.add("video-expanded");
+    lenis?.stop();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("video-expanded");
+      lenis?.start();
     };
-  }, [open]);
+  }, [lenis, open]);
 
   // Keep the cover video playing, but pause it while the full overlay is open
   useEffect(() => {
@@ -164,8 +194,11 @@ function VideoMotion({ src = SRC }) {
             openOverlay();
           }
         }}
-        className="relative flex aspect-[4/3] md:aspect-[3.17/1] w-full cursor-none items-center justify-center overflow-hidden rounded-lg [@media(hover:none)]:cursor-pointer"
-        data-aos="fade-up"
+        className="relative flex aspect-[4/3] md:aspect-[3.17/1] w-full cursor-none items-center justify-center [@media(hover:none)]:cursor-pointer"
+        style={{
+          scale: reduceMotion || isTouch ? 1 : frameScale,
+          clipPath: reduceMotion || isTouch ? "inset(0 round 8px)" : frameClipPath,
+        }}
       >
         <video
           ref={coverRef}
@@ -179,6 +212,7 @@ function VideoMotion({ src = SRC }) {
           tabIndex={-1}
           disablePictureInPicture
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style={{ scale: reduceMotion || isTouch ? 1 : coverScale }}
         >
           <source src={src} type="video/mp4" />
         </video>
@@ -214,7 +248,7 @@ function VideoMotion({ src = SRC }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: DUR.s, ease: EASE }}
               onPointerMove={moveCursor}
             >
               <MotionButton
@@ -228,7 +262,7 @@ function VideoMotion({ src = SRC }) {
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.3, ease: EASE }}
+                transition={{ duration: DUR.s, ease: EASE }}
               >
                 <video
                   ref={bigRef}
@@ -255,8 +289,8 @@ function VideoMotion({ src = SRC }) {
                 <MotionDiv
                   className="absolute left-1/2 top-3 z-20 -translate-x-1/2"
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 1, transition: { delay: 0.2 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  animate={{ opacity: 1, transition: { delay: 0.2, duration: DUR.s, ease: EASE } }}
+                  exit={{ opacity: 0, transition: { duration: DUR.s, ease: EASE } }}
                 >
                   <SoundToggle
                     muted={muted}
@@ -275,8 +309,8 @@ function VideoMotion({ src = SRC }) {
                   }}
                   {...uiHover}
                   initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1, transition: { delay: 0.2 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  animate={{ opacity: 1, scale: 1, transition: { delay: 0.2, duration: DUR.s, ease: EASE } }}
+                  exit={{ opacity: 0, transition: { duration: DUR.s, ease: EASE } }}
                   className="absolute right-3 top-3 z-20 flex h-10 w-10 cursor-none items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
                 >
                   <svg
@@ -311,7 +345,7 @@ function VideoMotion({ src = SRC }) {
               initial={{ scale: 0 }}
               animate={{ scale: overUI ? 0.14 : 1 }}
               exit={{ scale: 0 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
+              transition={{ duration: DUR.s, ease: EASE }}
             >
               <MotionSpan animate={{ opacity: overUI ? 0 : 1 }}>
                 {open ? labelFor(playing) : "Click to expand"}

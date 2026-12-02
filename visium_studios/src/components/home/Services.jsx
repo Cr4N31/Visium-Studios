@@ -9,8 +9,13 @@ import {
 import { serviceList } from "../../data/serviceList";
 import TextScramble from "../../shared/TextScramble";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
+import { DUR, EASE } from "../../lib/motion";
+import Marquee from "../motion/Marquee";
+import useTouch from "../motion/useTouch";
 
 const MotionLink = motion(Link);
+const MotionDiv = motion.div;
+const serviceNames = serviceList.map((service) => service.title);
 
 // Pixel offset where cards pin. Keep in sync with the card-top custom property.
 const STICKY_TOP = 96;
@@ -27,6 +32,7 @@ function Row({ s, index, reduce, isDesktop }) {
   const trackRef = useRef(null);
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
+  const isTouch = useTouch();
 
   // Progress of the NEXT card travelling from the bottom of the viewport
   // to its pinned position:
@@ -58,11 +64,15 @@ function Row({ s, index, reduce, isDesktop }) {
           zIndex: isDesktop ? index + 1 : "auto",
           marginTop: index === 0 ? 0 : isDesktop ? "var(--gap)" : "2rem",
           transformOrigin: "center center",
-          scale: reduce || !isDesktop ? 1 : scale,
-          opacity: reduce || !isDesktop ? 1 : opacity,
+          scale: reduce || !isDesktop || isTouch ? 1 : scale,
+          opacity: reduce || !isDesktop || isTouch ? 1 : opacity,
         }}
       >
-        <div className="relative grid h-auto w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:h-full md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]">
+        <MotionDiv
+          className="relative grid h-auto w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:h-full md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]"
+          whileHover={reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }}
+          transition={{ duration: DUR.s, ease: EASE }}
+        >
           <div className="order-2 flex flex-col justify-center p-5 sm:p-7 md:order-1 md:px-10 md:py-7 lg:px-12 lg:py-8">
             <Note className="text-white/60">
               {String(index + 1).padStart(2, "0")} / {s.note}
@@ -117,7 +127,7 @@ function Row({ s, index, reduce, isDesktop }) {
               ↗
             </span>
           </div>
-        </div>
+        </MotionDiv>
       </motion.article>
     </>
   );
@@ -142,18 +152,16 @@ export default function Services() {
     offset: ["start start", "end start"],
   });
   const arrowRotation = useTransform(headingProgress, [0, 1], [45, -45]);
-  const headingOpacity = useTransform(headingProgress, [0.55, 1], [1, 0]);
-  const headingY = useTransform(headingProgress, [0.55, 1], [0, -40]);
 
   return (
     <section
       id="services"
       className="relative bg-[#0B0B0B] py-8 text-white md:py-12"
     >
+      <Marquee items={serviceNames} className="mb-12 md:mb-16" />
       <motion.div
         ref={headingRef}
         className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-[1fr_auto] items-end gap-2 md:mb-16 md:gap-4"
-        style={{ opacity: headingOpacity, y: headingY }}
       >
         <h2 className="flex flex-col text-[clamp(1.9rem,12vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,14vw,12rem)]">
           <span>

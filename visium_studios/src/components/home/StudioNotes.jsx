@@ -1,37 +1,28 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { sortedInsights } from "../../data/insights";
 import TextScramble from "../../shared/TextScramble";
-
-const MotionArticle = motion.article;
+import RevealImage from "../motion/RevealImage";
 
 function InsightRow({ article, index }) {
   const imageFirst = index % 2 === 0;
 
   return (
-    <MotionArticle
-      className="grid grid-cols-[minmax(0,1fr)_3rem] overflow-hidden rounded-md md:grid-cols-[minmax(0,1fr)_3.75rem]"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <article className="grid grid-cols-[minmax(0,1fr)_3rem] overflow-hidden rounded-md md:grid-cols-[minmax(0,1fr)_3.75rem]">
       <Link
         to={`/insights/${article.slug}`}
         className="group col-start-1 row-start-1 grid min-w-0 overflow-hidden border border-gray-500/20 md:min-h-28 md:grid-cols-2"
       >
-        <div
-          className={`relative aspect-[16/7] overflow-hidden md:aspect-auto md:min-h-28 ${
+        <RevealImage
+          src={article.image}
+          alt={article.title}
+          loading="lazy"
+          className={`aspect-[16/7] md:aspect-auto md:min-h-28 ${
             imageFirst ? "md:order-1" : "md:order-2"
           }`}
-        >
-          <img
-            src={article.image}
-            alt={article.title}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          />
-        </div>
+          imageWrapperClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          imageClassName="absolute inset-0 h-full w-full object-cover"
+          delay={index * 0.08}
+        />
 
         <div
           className={`flex min-w-0 flex-col justify-center px-5 py-5 md:px-7 md:py-4 ${
@@ -56,7 +47,7 @@ function InsightRow({ article, index }) {
           Read more
         </span>
       </Link>
-    </MotionArticle>
+    </article>
   );
 }
 

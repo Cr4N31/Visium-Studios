@@ -6,8 +6,9 @@ import {
 } from "framer-motion";
 import { Link } from "react-router-dom";
 import team from "../../data/team";
-import TextScramble from "../../shared/TextScramble";
 import ScrollIndicator from "../../shared/ScrollIndicator"; // adjust path
+import SplitHeading from "../motion/SplitHeading";
+import RevealImage from "../motion/RevealImage";
 
 const AUTO_SPEED = 36;
 const LOOP_COPIES = 2;
@@ -89,13 +90,6 @@ function Studio() {
     if (c && loopWidth) c.scrollLeft = t * loopWidth;
   };
 
-  const moveCarousel = (direction) => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
-    const distance = Math.min(carousel.clientWidth * 0.75, 420) * direction;
-    carousel.scrollBy({ left: distance, behavior: "smooth" });
-  };
-
   const startDrag = (event) => {
     if (event.pointerType !== "mouse") return;
     const carousel = carouselRef.current;
@@ -138,10 +132,11 @@ function Studio() {
       <div className="site-container">
         <div className="flex items-start gap-2 md:gap-3">
           <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(04)</sup>
-          <h2 className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]">
-            <span><TextScramble>Our</TextScramble></span>
-            <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Studio</TextScramble></span>
-          </h2>
+          <SplitHeading
+            as="h2"
+            text={"Our\nStudio"}
+            className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em]"
+          />
         </div>
 
         <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-[1.15fr_0.85fr] md:items-end md:gap-12">
@@ -181,18 +176,17 @@ function Studio() {
               aria-hidden={copy > 0}
               className="w-[68vw] max-w-[18rem] shrink-0 sm:w-[42vw] md:w-[28vw] md:max-w-[22rem] lg:w-[23vw]"
             >
-              <div className="aspect-[4/5] overflow-hidden bg-white/10">
-                <img
-                  src={person.image}
-                  srcSet={teamImageSet(person.image)}
-                  sizes="(max-width: 640px) 68vw, (max-width: 1024px) 42vw, 23vw"
-                  alt={copy > 0 ? "" : person.name}
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <RevealImage
+                src={person.image}
+                srcSet={teamImageSet(person.image)}
+                sizes="(max-width: 640px) 68vw, (max-width: 1024px) 42vw, 23vw"
+                alt={copy > 0 ? "" : person.name}
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                className="aspect-[4/5] bg-white/10"
+                imageClassName="absolute inset-0 h-full w-full object-cover"
+              />
               <div className="mt-3 border-t border-white/15 pt-2.5">
                 <p className="text-sm">{person.name}</p>
                 <p className="mt-1 text-[10px] leading-relaxed text-white/50 md:text-xs">

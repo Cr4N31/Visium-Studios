@@ -1,8 +1,12 @@
 import wordmark from "/assets/logo/vs wordmark display.svg";
 import TextScramble from "../../../shared/TextScramble";
 import WordmarkReveal from "./WordmarkReveal";
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { DUR, EASE } from "../../../lib/motion";
 
 const variants = [];
+const MotionDiv = motion.div;
 
 // One source of truth for every label so mobile styling stays consistent
 const labelClass =
@@ -10,9 +14,27 @@ const labelClass =
 
 function VisiumText() {
   const heroLabelScrambleDuration = 3200;
+  const [introReady, setIntroReady] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("visium-intro-played") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const handleIntroReady = () => setIntroReady(true);
+    window.addEventListener("visium-intro-ready", handleIntroReady);
+    return () => window.removeEventListener("visium-intro-ready", handleIntroReady);
+  }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 md:gap-5">
+    <MotionDiv
+      className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 md:gap-5"
+      initial={false}
+      animate={{ clipPath: introReady ? "inset(0% 0% 0% 0%)" : "inset(0% 100% 0% 0%)" }}
+      transition={{ duration: DUR.m, ease: EASE }}
+    >
       <span
         className={`${labelClass} inline-flex items-center gap-2 whitespace-nowrap`}
       >
@@ -50,7 +72,7 @@ function VisiumText() {
           className="w-full"
         />
       </div>
-    </div>
+    </MotionDiv>
   );
 }
 

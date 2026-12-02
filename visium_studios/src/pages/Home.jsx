@@ -12,6 +12,7 @@ import Principles from "../components/home/Principles";
 
 function Home({ onThemeChange }) {
   const themeRef = useRef(null);
+  const nextSectionRef = useRef(null);
 
   useLayoutEffect(() => {
     const updateTheme = () => {
@@ -54,12 +55,12 @@ function Home({ onThemeChange }) {
   return (
     <main className="home-page">
       <div className="bg-[#0B0B0B]">
-        <StackedHero extraScrollVh={45}>
+        <StackedHero extraScrollVh={45} nextRef={nextSectionRef}>
           <Hero />
         </StackedHero>
       </div>
 
-      <div className="relative z-10 bg-[#0B0B0B]">
+      <div ref={nextSectionRef} className="relative z-10 bg-[#0B0B0B]">
         <div className="flex flex-col gap-12 py-8">
           <About />
           <Principles />

@@ -7,13 +7,13 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
 
-function EditorialProjectCard({ project, linkState }) {
+function EditorialProjectCard({ project, linkState, animateEntrance = true }) {
   const imageSrc = project.coverImage ?? project.thumbnail;
 
   return (
     <Motion.div
-      initial="hidden"
-      whileInView="show"
+      initial={animateEntrance ? "hidden" : false}
+      whileInView={animateEntrance ? "show" : undefined}
       viewport={{ once: true, amount: 0.3 }}
       variants={fadeUp}
       className="group"
