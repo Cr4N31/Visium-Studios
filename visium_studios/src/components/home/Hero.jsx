@@ -1,6 +1,10 @@
 import VisiumText from "./hero/VisiumText";
 import VideoMotion from "../../shared/VideoMotion";
+import { useRef, useState } from "react";
+import WordmarkPills from "./hero/WordmarkPills";
 function Hero() {
+  const [lettersSolid, setLettersSolid] = useState(false);
+  const wordmarkRef = useRef(null);
   return (
     <section
       id="home"
@@ -32,11 +36,25 @@ function Hero() {
         <div className="order-1 min-w-0 md:order-1">
           <VisiumText />
         </div>
-        <img
-          className="order-2 mx-auto w-[min(100%,25rem)] object-contain md:order-2 md:w-full"
-          src="/assets/logo/visium hero logo.png"
-          alt="Visium"
-        />
+        <div className="order-2 mx-auto w-[min(100%,25rem)] md:order-2 md:w-full">
+          <div className="relative isolate" ref={wordmarkRef}>
+            <img
+              className="relative z-0 block w-full object-contain"
+              src="/assets/logo/visium hero logo.png"
+              alt="Visium"
+            />
+            <WordmarkPills wordmarkRef={wordmarkRef} lettersSolid={lettersSolid} />
+          </div>
+          <label className="mt-3 flex cursor-pointer items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#0B0B0B]/65">
+            <input
+              type="checkbox"
+              checked={lettersSolid}
+              onChange={(event) => setLettersSolid(event.target.checked)}
+              className="accent-[#0B0B0B]"
+            />
+            Letters solid
+          </label>
+        </div>
       </div>
       <div className="site-container relative z-10 w-full">
         <VideoMotion src="/assets/video/second_motion.mp4" />
