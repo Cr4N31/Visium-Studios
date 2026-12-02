@@ -401,6 +401,10 @@ p.font-serif {
   opacity: 0;
 }
 
+.wordmark-liquid-glass > div[style*="grid"] {
+  display: none !important;
+}
+
 .wordmark-pills-cursor {
   position: fixed;
   top: -7px;

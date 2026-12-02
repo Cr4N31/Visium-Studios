@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+
+const LiquidGlassPills = lazy(() => import("./LiquidGlassPills"));
 
 const MAX_PILLS = 20;
 const PILL_W = 58;
@@ -35,14 +37,39 @@ function resolveCollision(pill, box, restitution = 0.22) {
   }
 }
 
+function createGlassSignal(initialValue) {
+  let value = initialValue;
+  const listeners = new Set();
+  return {
+    get: () => value,
+    set: (nextValue) => {
+      value = nextValue;
+      listeners.forEach((listener) => listener(value));
+    },
+    on: (_event, listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
 function WordmarkPills({ wordmarkRef, lettersSolid }) {
-  const layerRef = useRef(null);
+  const labelLayerRef = useRef(null);
   const cursorRef = useRef(null);
   const pillsRef = useRef([]);
   const activeRef = useRef(false);
+  const [visible, setVisible] = useState(false);
+  const [lenses, setLenses] = useState([]);
+  const paintLogo = useCallback((context) => {
+    const image = wordmarkRef.current?.querySelector("img");
+    if (!image?.complete || !image.naturalWidth) return;
+    const imageHeight = context.canvas.width * image.naturalHeight / image.naturalWidth;
+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+    context.drawImage(image, 0, 0, context.canvas.width, imageHeight);
+  }, [wordmarkRef]);
 
   useEffect(() => {
-    const layer = layerRef.current;
+    const layer = labelLayerRef.current;
     const wordmark = wordmarkRef.current;
     if (
       !layer ||
@@ -55,7 +82,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     const cursor = cursorRef.current;
     let width = 0;
     let height = 0;
-    let logoImage = null;
     let shelves = [];
     let lastTime = 0;
     let spawnElapsed = 0;
@@ -73,7 +99,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       layer.style.height = `${height + 40}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const img = wordmark.querySelector("img");
-      logoImage = img;
       const sourceWidth = img?.naturalWidth || 1;
       const sourceHeight = img?.naturalHeight || 1;
       const scaleX = width / sourceWidth;
@@ -109,7 +134,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       const left = width * 0.04;
       const span = Math.max(width * 0.92 - PILL_W, 1);
       const id = (pillsRef.current.at(-1)?.id ?? 0) + 1;
-      pillsRef.current.push({
+      const pill = {
         id,
         x: left + Math.random() * span + PILL_W / 2,
         y: -PILL_H,
@@ -120,62 +145,25 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][
           Math.floor(Math.random() * 5)
         ],
-      });
+      };
+      pill.glassX = createGlassSignal(pill.x / Math.max(width, 1));
+      pill.glassY = createGlassSignal(pill.y / Math.max(height + 40, 1));
+      pillsRef.current.push(pill);
+      setLenses(
+        pillsRef.current.map((item) => ({
+          x: item.glassX,
+          y: item.glassY,
+          w: PILL_W,
+          h: PILL_H,
+          radius: PILL_H / 2,
+        })),
+      );
     };
 
-    const drawPill = (pill) => {
+    const drawLabel = (pill) => {
       context.save();
       context.translate(pill.x, pill.y);
       context.rotate(pill.angle);
-      const radius = PILL_H / 2;
-      context.beginPath();
-      context.roundRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H, radius);
-      context.shadowColor = "rgba(11,11,11,.1)";
-      context.shadowBlur = 7;
-      context.shadowOffsetY = 2;
-      context.fillStyle = "rgba(244,244,241,.1)";
-      context.fill();
-      context.shadowColor = "transparent";
-      context.shadowBlur = 0;
-      context.shadowOffsetY = 0;
-      context.save();
-      context.clip();
-      if (logoImage?.complete && logoImage.naturalWidth) {
-        context.filter = "blur(50px)";
-        const scaleX = width / logoImage.naturalWidth;
-        const scaleY = height / logoImage.naturalHeight;
-        const sourceCenterX = pill.x / scaleX;
-        const sourceCenterY = pill.y / scaleY;
-        const sourceW = PILL_W / (scaleX * 1.08);
-        const sourceH = PILL_H / (scaleY * 1.08);
-        const slices = 7;
-        const sliceW = PILL_W / slices;
-        for (let i = 0; i < slices; i += 1) {
-          const progress = (i + 0.5) / slices;
-          const wave =
-            Math.sin(progress * Math.PI * 2 + pill.angle * 1.8) *
-            (2.2 / scaleY);
-          const sx = sourceCenterX - sourceW / 2 + (i * sourceW) / slices;
-          const sy = sourceCenterY - sourceH / 2 + wave;
-          context.drawImage(
-            logoImage,
-            sx,
-            sy,
-            sourceW / slices,
-            sourceH,
-            -PILL_W / 2 + i * sliceW,
-            -PILL_H / 2,
-            sliceW + 0.5,
-            PILL_H,
-          );
-        }
-        context.filter = "none";
-      }
-      // Slightly soften the refracted image inside the glass while keeping
-      // the pill edge and label crisp.
-      context.fillStyle = "rgba(110,110,110,.22)";
-      context.fillRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H);
-      context.restore();
       context.font = "500 8px 'DM Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -236,7 +224,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           pill.x = width - PILL_W / 2;
           pill.vx = -Math.abs(pill.vx) * 0.2;
         }
-        drawPill(pill);
       }
       // Rounded collision keeps the pills tumbling and stacking like small
       // objects instead of passing through one another on the letter ledges.
@@ -274,13 +261,31 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           );
         }
       }
+      const surfaceHeight = height + 40;
+      for (const pill of pillsRef.current) drawLabel(pill);
+      for (const pill of pillsRef.current) {
+        pill.glassX.set(Math.max(0, Math.min(1, pill.x / Math.max(width, 1))));
+        pill.glassY.set(Math.max(0, Math.min(1, pill.y / surfaceHeight)));
+      }
       if (pointer) {
         pointer.vx *= 0.88;
         pointer.vy *= 0.88;
       }
+      const beforeCull = pillsRef.current.length;
       pillsRef.current = pillsRef.current.filter(
         (pill) => pill.y < height + 40 + PILL_H * 2,
       );
+      if (pillsRef.current.length !== beforeCull) {
+        setLenses(
+          pillsRef.current.map((pill) => ({
+            x: pill.glassX,
+            y: pill.glassY,
+            w: PILL_W,
+            h: PILL_H,
+            radius: PILL_H / 2,
+          })),
+        );
+      }
       frame = requestAnimationFrame(tick);
     };
 
@@ -335,8 +340,17 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     observer.observe(wordmark);
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || activeRef.current) return;
+        if (!entry.isIntersecting) {
+          setVisible(false);
+          if (frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+          }
+          lastTime = 0;
+          return;
+        }
         activeRef.current = true;
+        setVisible(true);
         start();
       },
       { threshold: 0.1 },
@@ -370,10 +384,19 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
 
   return (
     <>
+      {visible && (
+        <Suspense fallback={null}>
+          <LiquidGlassPills
+            lenses={lenses}
+            paintLogo={paintLogo}
+            logoRef={wordmarkRef}
+          />
+        </Suspense>
+      )}
       <canvas
-        ref={layerRef}
+        ref={labelLayerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20"
       />
       <div
         ref={cursorRef}
