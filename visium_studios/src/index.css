@@ -411,8 +411,8 @@ p.font-serif {
   border: 1px solid #0b0b0b;
   border-radius: 999px;
   background: rgba(244, 244, 241, 0.14);
-  backdrop-filter: blur(3px) saturate(1.08);
-  -webkit-backdrop-filter: blur(3px) saturate(1.08);
+  backdrop-filter: blur(3.3px) saturate(1.08);
+  -webkit-backdrop-filter: blur(3.3px) saturate(1.08);
   opacity: 0;
   pointer-events: none;
   user-select: none;

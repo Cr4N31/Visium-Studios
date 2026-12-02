@@ -12,7 +12,8 @@ function resolveCollision(pill, box, restitution = 0.22) {
   const right = box.x + box.width + halfW;
   const top = box.y - halfH;
   const bottom = box.y + box.height + halfH;
-  if (pill.x < left || pill.x > right || pill.y < top || pill.y > bottom) return;
+  if (pill.x < left || pill.x > right || pill.y < top || pill.y > bottom)
+    return;
 
   const dx = pill.x - (box.x + box.width / 2);
   const dy = pill.y - (box.y + box.height / 2);
@@ -43,7 +44,12 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
   useEffect(() => {
     const layer = layerRef.current;
     const wordmark = wordmarkRef.current;
-    if (!layer || !wordmark || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !layer ||
+      !wordmark ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
 
     const context = layer.getContext("2d");
     const cursor = cursorRef.current;
@@ -80,7 +86,12 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         ? [{ x: 0, y: height + 30, width, height: 3, absolute: true }]
         : [
             // Keep only the lower IUM platform so pills can pass through VIS.
-            { x: sourceWidth * 0.25, y: sourceHeight * 0.52, width: sourceWidth * 0.59, height: sourceHeight * 0.47 },
+            {
+              x: sourceWidth * 0.25,
+              y: sourceHeight * 0.52,
+              width: sourceWidth * 0.59,
+              height: sourceHeight * 0.47,
+            },
             // A separate floor sits just below the image baseline.
             { x: 0, y: height + 30, width, height: 3, absolute: true },
           ];
@@ -106,7 +117,9 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         vy: 20 + Math.random() * 35,
         angle: (Math.random() - 0.5) * 0.18,
         spin: (Math.random() - 0.5) * 0.8,
-        label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][Math.floor(Math.random() * 5)],
+        label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][
+          Math.floor(Math.random() * 5)
+        ],
       });
     };
 
@@ -128,6 +141,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       context.save();
       context.clip();
       if (logoImage?.complete && logoImage.naturalWidth) {
+        context.filter = "blur(50px)";
         const scaleX = width / logoImage.naturalWidth;
         const scaleY = height / logoImage.naturalHeight;
         const sourceCenterX = pill.x / scaleX;
@@ -138,8 +152,10 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         const sliceW = PILL_W / slices;
         for (let i = 0; i < slices; i += 1) {
           const progress = (i + 0.5) / slices;
-          const wave = Math.sin(progress * Math.PI * 2 + pill.angle * 1.8) * (2.2 / scaleY);
-          const sx = sourceCenterX - sourceW / 2 + i * sourceW / slices;
+          const wave =
+            Math.sin(progress * Math.PI * 2 + pill.angle * 1.8) *
+            (2.2 / scaleY);
+          const sx = sourceCenterX - sourceW / 2 + (i * sourceW) / slices;
           const sy = sourceCenterY - sourceH / 2 + wave;
           context.drawImage(
             logoImage,
@@ -153,30 +169,13 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
             PILL_H,
           );
         }
+        context.filter = "none";
       }
-      context.fillStyle = "rgba(244,244,241,.12)";
-      context.fillRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H);
-      const gloss = context.createLinearGradient(0, -PILL_H / 2, 0, PILL_H / 2);
-      gloss.addColorStop(0, "rgba(255,255,255,.48)");
-      gloss.addColorStop(0.32, "rgba(255,255,255,.08)");
-      gloss.addColorStop(1, "rgba(210,220,230,.1)");
-      context.fillStyle = gloss;
+      // Slightly soften the refracted image inside the glass while keeping
+      // the pill edge and label crisp.
+      context.fillStyle = "rgba(110,110,110,.22)";
       context.fillRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H);
       context.restore();
-      context.strokeStyle = "rgba(11,11,11,.86)";
-      context.lineWidth = 1.45;
-      context.stroke();
-      context.beginPath();
-      context.roundRect(-PILL_W / 2 + 1.2, -PILL_H / 2 + 1.2, PILL_W - 2.4, PILL_H - 2.4, radius);
-      context.strokeStyle = "rgba(255,255,255,.52)";
-      context.lineWidth = 0.65;
-      context.stroke();
-      context.beginPath();
-      context.moveTo(-PILL_W * 0.3, -PILL_H * 0.26);
-      context.quadraticCurveTo(0, -PILL_H * 0.42, PILL_W * 0.3, -PILL_H * 0.26);
-      context.strokeStyle = "rgba(255,255,255,.96)";
-      context.lineWidth = 1.15;
-      context.stroke();
       context.font = "500 8px 'DM Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -214,8 +213,8 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           const radius = 104;
           if (distance < radius) {
             const strength = (1 - distance / radius) * 1750;
-            pill.vx += (dx / distance * strength + pointer.vx * 0.28) * dt;
-            pill.vy += (dy / distance * strength + pointer.vy * 0.18) * dt;
+            pill.vx += ((dx / distance) * strength + pointer.vx * 0.28) * dt;
+            pill.vy += ((dy / distance) * strength + pointer.vy * 0.18) * dt;
             pill.spin += (pointer.vx * dy - pointer.vy * dx) * 0.000035;
           }
         }
@@ -229,8 +228,14 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           resolveCollision(pill, shelf, shelf.restitution);
         }
 
-        if (pill.x < PILL_W / 2) { pill.x = PILL_W / 2; pill.vx = Math.abs(pill.vx) * 0.2; }
-        if (pill.x > width - PILL_W / 2) { pill.x = width - PILL_W / 2; pill.vx = -Math.abs(pill.vx) * 0.2; }
+        if (pill.x < PILL_W / 2) {
+          pill.x = PILL_W / 2;
+          pill.vx = Math.abs(pill.vx) * 0.2;
+        }
+        if (pill.x > width - PILL_W / 2) {
+          pill.x = width - PILL_W / 2;
+          pill.vx = -Math.abs(pill.vx) * 0.2;
+        }
         drawPill(pill);
       }
       // Rounded collision keeps the pills tumbling and stacking like small
@@ -259,15 +264,23 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
             b.vx += impulse * nx;
             b.vy += impulse * ny;
           }
-          a.spin = Math.max(-2.2, Math.min(2.2, a.spin - relativeNormal * 0.002));
-          b.spin = Math.max(-2.2, Math.min(2.2, b.spin + relativeNormal * 0.002));
+          a.spin = Math.max(
+            -2.2,
+            Math.min(2.2, a.spin - relativeNormal * 0.002),
+          );
+          b.spin = Math.max(
+            -2.2,
+            Math.min(2.2, b.spin + relativeNormal * 0.002),
+          );
         }
       }
       if (pointer) {
         pointer.vx *= 0.88;
         pointer.vy *= 0.88;
       }
-      pillsRef.current = pillsRef.current.filter((pill) => pill.y < height + 40 + PILL_H * 2);
+      pillsRef.current = pillsRef.current.filter(
+        (pill) => pill.y < height + 40 + PILL_H * 2,
+      );
       frame = requestAnimationFrame(tick);
     };
 
@@ -320,17 +333,22 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     image?.addEventListener("load", measure);
     const observer = new ResizeObserver(measure);
     observer.observe(wordmark);
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || activeRef.current) return;
-      activeRef.current = true;
-      start();
-    }, { threshold: 0.1 });
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || activeRef.current) return;
+        activeRef.current = true;
+        start();
+      },
+      { threshold: 0.1 },
+    );
     visibilityObserver.observe(wordmark);
     window.addEventListener("resize", measure);
     wordmark.addEventListener("pointerenter", onEnter);
     wordmark.addEventListener("pointerleave", onLeave);
     wordmark.addEventListener("pointerdown", onEnter);
-    window.addEventListener("pointermove", onGlobalPointerMove, { passive: true });
+    window.addEventListener("pointermove", onGlobalPointerMove, {
+      passive: true,
+    });
     window.addEventListener("pointerup", onPointerUp);
 
     return () => {
@@ -352,8 +370,16 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
 
   return (
     <>
-      <canvas ref={layerRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" />
-      <div ref={cursorRef} aria-hidden="true" className="wordmark-pills-cursor" />
+      <canvas
+        ref={layerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10"
+      />
+      <div
+        ref={cursorRef}
+        aria-hidden="true"
+        className="wordmark-pills-cursor"
+      />
     </>
   );
 }
