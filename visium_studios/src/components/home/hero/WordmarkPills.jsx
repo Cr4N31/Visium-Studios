@@ -4,7 +4,6 @@ const MAX_PILLS = 20;
 const PILL_W = 58;
 const PILL_H = 22;
 const GRAVITY = 1500;
-const DRAIN_DELAY = 1500;
 
 function resolveCollision(pill, box, restitution = 0.22) {
   const halfW = PILL_W / 2;
@@ -40,7 +39,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
   const cursorRef = useRef(null);
   const pillsRef = useRef([]);
   const activeRef = useRef(false);
-  const drainAtRef = useRef(0);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -51,6 +49,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     const cursor = cursorRef.current;
     let width = 0;
     let height = 0;
+    let logoImage = null;
     let shelves = [];
     let lastTime = 0;
     let spawnElapsed = 0;
@@ -68,6 +67,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       layer.style.height = `${height + 40}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const img = wordmark.querySelector("img");
+      logoImage = img;
       const sourceWidth = img?.naturalWidth || 1;
       const sourceHeight = img?.naturalHeight || 1;
       const scaleX = width / sourceWidth;
@@ -106,7 +106,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         vy: 20 + Math.random() * 35,
         angle: (Math.random() - 0.5) * 0.18,
         spin: (Math.random() - 0.5) * 0.8,
-        shade: pillsRef.current.length % 2 ? "dark" : "light",
         label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][Math.floor(Math.random() * 5)],
       });
     };
@@ -118,22 +117,76 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       const radius = PILL_H / 2;
       context.beginPath();
       context.roundRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H, radius);
-      context.shadowColor = "rgba(11,11,11,.16)";
-      context.shadowBlur = 5;
+      context.shadowColor = "rgba(11,11,11,.1)";
+      context.shadowBlur = 7;
       context.shadowOffsetY = 2;
-      context.fillStyle = pill.shade === "light" ? "#F4F4F1" : "#0B0B0B";
+      context.fillStyle = "rgba(244,244,241,.1)";
       context.fill();
       context.shadowColor = "transparent";
       context.shadowBlur = 0;
       context.shadowOffsetY = 0;
-      context.strokeStyle = pill.shade === "light" ? "rgba(11,11,11,.34)" : "rgba(244,244,241,.72)";
-      context.lineWidth = 1;
+      context.save();
+      context.clip();
+      if (logoImage?.complete && logoImage.naturalWidth) {
+        const scaleX = width / logoImage.naturalWidth;
+        const scaleY = height / logoImage.naturalHeight;
+        const sourceCenterX = pill.x / scaleX;
+        const sourceCenterY = pill.y / scaleY;
+        const sourceW = PILL_W / (scaleX * 1.08);
+        const sourceH = PILL_H / (scaleY * 1.08);
+        const slices = 7;
+        const sliceW = PILL_W / slices;
+        for (let i = 0; i < slices; i += 1) {
+          const progress = (i + 0.5) / slices;
+          const wave = Math.sin(progress * Math.PI * 2 + pill.angle * 1.8) * (2.2 / scaleY);
+          const sx = sourceCenterX - sourceW / 2 + i * sourceW / slices;
+          const sy = sourceCenterY - sourceH / 2 + wave;
+          context.drawImage(
+            logoImage,
+            sx,
+            sy,
+            sourceW / slices,
+            sourceH,
+            -PILL_W / 2 + i * sliceW,
+            -PILL_H / 2,
+            sliceW + 0.5,
+            PILL_H,
+          );
+        }
+      }
+      context.fillStyle = "rgba(244,244,241,.12)";
+      context.fillRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H);
+      const gloss = context.createLinearGradient(0, -PILL_H / 2, 0, PILL_H / 2);
+      gloss.addColorStop(0, "rgba(255,255,255,.48)");
+      gloss.addColorStop(0.32, "rgba(255,255,255,.08)");
+      gloss.addColorStop(1, "rgba(210,220,230,.1)");
+      context.fillStyle = gloss;
+      context.fillRect(-PILL_W / 2, -PILL_H / 2, PILL_W, PILL_H);
+      context.restore();
+      context.strokeStyle = "rgba(11,11,11,.86)";
+      context.lineWidth = 1.45;
       context.stroke();
-      context.fillStyle = pill.shade === "light" ? "#0B0B0B" : "#F4F4F1";
+      context.beginPath();
+      context.roundRect(-PILL_W / 2 + 1.2, -PILL_H / 2 + 1.2, PILL_W - 2.4, PILL_H - 2.4, radius);
+      context.strokeStyle = "rgba(255,255,255,.52)";
+      context.lineWidth = 0.65;
+      context.stroke();
+      context.beginPath();
+      context.moveTo(-PILL_W * 0.3, -PILL_H * 0.26);
+      context.quadraticCurveTo(0, -PILL_H * 0.42, PILL_W * 0.3, -PILL_H * 0.26);
+      context.strokeStyle = "rgba(255,255,255,.96)";
+      context.lineWidth = 1.15;
+      context.stroke();
       context.font = "500 8px 'DM Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "middle";
+      context.lineJoin = "round";
+      context.fillStyle = "#0B0B0B";
+      context.shadowColor = "rgba(244,244,241,.88)";
+      context.shadowBlur = 1.5;
       context.fillText(pill.label, 0, 0.5);
+      context.shadowColor = "transparent";
+      context.shadowBlur = 0;
       context.restore();
     };
 
@@ -150,12 +203,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         }
       }
 
-      const draining = !activeRef.current && drainAtRef.current > 0 && now >= drainAtRef.current;
-      // Keep the measured platform set intact; draining only opens it for this
-      // frame sequence, so the next hover restores every collider immediately.
-      const activeShelves = draining
-        ? [{ x: -width, y: height + PILL_H, width: 0, height: 0 }]
-        : shelves;
+      const activeShelves = shelves;
 
       context.clearRect(0, 0, width, height + 40);
       for (const pill of pillsRef.current) {
@@ -181,10 +229,8 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           resolveCollision(pill, shelf, shelf.restitution);
         }
 
-        if (!draining) {
-          if (pill.x < PILL_W / 2) { pill.x = PILL_W / 2; pill.vx = Math.abs(pill.vx) * 0.2; }
-          if (pill.x > width - PILL_W / 2) { pill.x = width - PILL_W / 2; pill.vx = -Math.abs(pill.vx) * 0.2; }
-        }
+        if (pill.x < PILL_W / 2) { pill.x = PILL_W / 2; pill.vx = Math.abs(pill.vx) * 0.2; }
+        if (pill.x > width - PILL_W / 2) { pill.x = width - PILL_W / 2; pill.vx = -Math.abs(pill.vx) * 0.2; }
         drawPill(pill);
       }
       // Rounded collision keeps the pills tumbling and stacking like small
@@ -222,11 +268,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         pointer.vy *= 0.88;
       }
       pillsRef.current = pillsRef.current.filter((pill) => pill.y < height + 40 + PILL_H * 2);
-      if (draining && pillsRef.current.length === 0) {
-        drainAtRef.current = 0;
-        frame = 0;
-        return;
-      }
       frame = requestAnimationFrame(tick);
     };
 
@@ -237,21 +278,15 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       }
     };
     const onEnter = () => {
-      activeRef.current = true;
-      drainAtRef.current = 0;
       wordmark.classList.add("wordmark-pills-active");
       document.body.classList.add("wordmark-pills-hovering");
       cursor?.classList.add("wordmark-pills-cursor--visible");
-      start();
     };
     const onLeave = () => {
-      activeRef.current = false;
       if (pointer) pointer.active = false;
       wordmark.classList.remove("wordmark-pills-active");
       document.body.classList.remove("wordmark-pills-hovering");
       cursor?.classList.remove("wordmark-pills-cursor--visible");
-      drainAtRef.current = performance.now() + DRAIN_DELAY;
-      start();
     };
     const onPointerUp = (event) => {
       if (event.pointerType === "touch") onLeave();
@@ -285,6 +320,12 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     image?.addEventListener("load", measure);
     const observer = new ResizeObserver(measure);
     observer.observe(wordmark);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || activeRef.current) return;
+      activeRef.current = true;
+      start();
+    }, { threshold: 0.1 });
+    visibilityObserver.observe(wordmark);
     window.addEventListener("resize", measure);
     wordmark.addEventListener("pointerenter", onEnter);
     wordmark.addEventListener("pointerleave", onLeave);
@@ -294,6 +335,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
 
     return () => {
       observer.disconnect();
+      visibilityObserver.disconnect();
       wordmark.classList.remove("wordmark-pills-active");
       document.body.classList.remove("wordmark-pills-hovering");
       cursor?.classList.remove("wordmark-pills-cursor--visible");
