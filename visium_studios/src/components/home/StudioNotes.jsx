@@ -3,51 +3,42 @@ import { sortedInsights } from "../../data/insights";
 import TextScramble from "../../shared/TextScramble";
 import RevealImage from "../motion/RevealImage";
 
-function InsightRow({ article, index }) {
-  const imageFirst = index % 2 === 0;
+// Category line shown above the title. Reads `tags` (array) or `category` /
+// `tag` (string) from the article, whichever your data uses.
+function getTags(article) {
+  if (Array.isArray(article.tags)) return article.tags.join(", ");
+  return article.category ?? article.tag ?? "";
+}
+
+function InsightCard({ article, index }) {
+  const tags = getTags(article);
 
   return (
-    <article className="grid grid-cols-[minmax(0,1fr)_3rem] overflow-hidden rounded-md md:grid-cols-[minmax(0,1fr)_3.75rem]">
-      <Link
-        to={`/insights/${article.slug}`}
-        className="group col-start-1 row-start-1 grid min-w-0 overflow-hidden border border-gray-500/20 md:min-h-28 md:grid-cols-2"
-      >
-        <RevealImage
-          src={article.image}
-          alt={article.title}
-          loading="lazy"
-          className={`aspect-[16/7] md:aspect-auto md:min-h-28 ${
-            imageFirst ? "md:order-1" : "md:order-2"
-          }`}
-          imageWrapperClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          imageClassName="absolute inset-0 h-full w-full object-cover"
-          delay={index * 0.08}
-        />
+    <Link
+      to={`/insights/${article.slug}`}
+      className="group flex min-w-0 rounded-t-2xl flex-col overflow-hidden bg-[#F4F4F1] text-[#0B0B0B]"
+    >
+      <RevealImage
+        src={article.image}
+        alt={article.title}
+        loading="lazy"
+        className="aspect-[350/185] w-full"
+        imageWrapperClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        imageClassName="absolute inset-0 h-full w-full object-cover"
+        delay={index * 0.08}
+      />
 
-        <div
-          className={`flex min-w-0 flex-col justify-center px-5 py-5 md:px-7 md:py-4 ${
-            imageFirst ? "md:order-2 md:border-l" : "md:order-1 md:border-r"
-          }`}
-        >
-          <h3 className="font-mono text-lg uppercase leading-tight tracking-[-0.04em] md:text-xl">
-            {article.title}
-          </h3>
-          <p className="mt-3 max-w-2xl text-xs leading-relaxed text-white/70 md:text-[11px]">
-            {article.excerpt}
+      <div className="flex min-h-[9.5rem] flex-1 flex-col gap-3 p-5 md:min-h-[10.5rem]">
+        {tags && (
+          <p className="text-[11px] uppercase leading-none tracking-[0.01em] text-[#0B0B0B]/80">
+            {tags}
           </p>
-        </div>
-      </Link>
-
-      <Link
-        to={`/insights/${article.slug}`}
-        aria-label={`Read more: ${article.title}`}
-        className="group col-start-2 row-start-1 text-black flex items-center justify-center border border-gray-500/20 bg-[#F4F4F1] transition-colors hover:bg-[#0B0B0B] hover:text-white"
-      >
-        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] [writing-mode:vertical-rl] rotate-180">
-          Read more
-        </span>
-      </Link>
-    </article>
+        )}
+        <h3 className="max-w-[26ch] text-[clamp(1.05rem,1.6vw,1.375rem)] font-normal leading-[1.22] tracking-[-0.015em] decoration-[#0B0B0B]/40 underline-offset-4 group-hover:underline">
+          {article.title}
+        </h3>
+      </div>
+    </Link>
   );
 }
 
@@ -59,8 +50,12 @@ function StudioNotes() {
           <div className="flex items-start gap-2 md:gap-3">
             <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(06)</sup>
             <h2 className="flex flex-col text-[clamp(1.75rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,12vw,11rem)]">
-              <span><TextScramble>Our</TextScramble></span>
-              <span className="ml-[0.2em] mt-[0.08em]"><TextScramble>Insights</TextScramble></span>
+              <span>
+                <TextScramble>Our</TextScramble>
+              </span>
+              <span className="ml-[0.2em] mt-[0.08em]">
+                <TextScramble>Insights</TextScramble>
+              </span>
             </h2>
           </div>
           <Link
@@ -71,9 +66,9 @@ function StudioNotes() {
           </Link>
         </header>
 
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-6 lg:gap-9">
           {sortedInsights.slice(0, 3).map((article, index) => (
-            <InsightRow key={article.id} article={article} index={index} />
+            <InsightCard key={article.id} article={article} index={index} />
           ))}
         </div>
       </div>
