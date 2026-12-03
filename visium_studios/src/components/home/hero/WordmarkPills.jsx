@@ -9,14 +9,31 @@ import {
 
 const LiquidGlassPills = lazy(() => import("./LiquidGlassPills"));
 
-const MAX_PILLS = 20;
-const PILL_W = 58;
-const PILL_H = 22;
+// Exactly this many pills drop, once per page load. After that the spawner
+// stays off, so the drop only plays again after a refresh.
+const MAX_PILLS = 15;
 const GRAVITY = 1500;
 
-function resolveCollision(pill, box, restitution = 0.22) {
-  const halfW = PILL_W / 2;
-  const halfH = PILL_H / 2;
+// Pill size follows the wordmark width, so it grows on large screens and
+// shrinks on small ones. Tune these three numbers to taste.
+const PILL_WIDTH_RATIO = 0.13; // pill width as a share of the wordmark width
+const PILL_MIN_W = 52; // never smaller than this (px)
+const PILL_MAX_W = 96; // never larger than this (px)
+const PILL_ASPECT = 22 / 58; // height / width, keeps the capsule shape
+
+function getPillSize(wordmarkWidth) {
+  const w = Math.round(
+    Math.min(
+      PILL_MAX_W,
+      Math.max(PILL_MIN_W, wordmarkWidth * PILL_WIDTH_RATIO),
+    ),
+  );
+  return { w, h: Math.round(w * PILL_ASPECT) };
+}
+
+function resolveCollision(pill, box, size, restitution = 0.22) {
+  const halfW = size.w / 2;
+  const halfH = size.h / 2;
   const left = box.x - halfW;
   const right = box.x + box.width + halfW;
   const top = box.y - halfH;
@@ -63,6 +80,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
   const labelLayerRef = useRef(null);
   const cursorRef = useRef(null);
   const pillsRef = useRef([]);
+  const spawnedRef = useRef(0);
   const activeRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [lenses, setLenses] = useState([]);
@@ -92,17 +110,33 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     const cursor = cursorRef.current;
     let width = 0;
     let height = 0;
+    let size = getPillSize(0);
     let shelves = [];
     let lastTime = 0;
     let spawnElapsed = 0;
     let frame = 0;
     let pointer = null;
 
+    // Lens sizes always match the current pill size, including after a resize.
+    const syncLenses = () => {
+      setLenses(
+        pillsRef.current.map((item) => ({
+          x: item.glassX,
+          y: item.glassY,
+          w: size.w,
+          h: size.h,
+          radius: size.h / 2,
+        })),
+      );
+    };
+
     const measure = () => {
       const bounds = wordmark.getBoundingClientRect();
       const ratio = window.devicePixelRatio || 1;
       width = bounds.width;
       height = bounds.height;
+      const previous = size;
+      size = getPillSize(width);
       layer.width = Math.round(width * ratio);
       layer.height = Math.round((height + 40) * ratio);
       layer.style.width = `${width}px`;
@@ -137,17 +171,21 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         height: Math.max(box.height * scaleY, 2),
         restitution: box.absolute ? 0.04 : 0.2,
       }));
+      if (
+        pillsRef.current.length &&
+        (previous.w !== size.w || previous.h !== size.h)
+      )
+        syncLenses();
     };
 
     const addPill = () => {
-      if (pillsRef.current.length >= MAX_PILLS) pillsRef.current.shift();
       const left = width * 0.04;
-      const span = Math.max(width * 0.92 - PILL_W, 1);
+      const span = Math.max(width * 0.92 - size.w, 1);
       const id = (pillsRef.current.at(-1)?.id ?? 0) + 1;
       const pill = {
         id,
-        x: left + Math.random() * span + PILL_W / 2,
-        y: -PILL_H,
+        x: left + Math.random() * span + size.w / 2,
+        y: -size.h,
         vx: (Math.random() - 0.5) * 65,
         vy: 20 + Math.random() * 35,
         label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][
@@ -157,15 +195,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       pill.glassX = createGlassSignal(pill.x / Math.max(width, 1));
       pill.glassY = createGlassSignal(pill.y / Math.max(height + 40, 1));
       pillsRef.current.push(pill);
-      setLenses(
-        pillsRef.current.map((item) => ({
-          x: item.glassX,
-          y: item.glassY,
-          w: PILL_W,
-          h: PILL_H,
-          radius: PILL_H / 2,
-        })),
-      );
+      syncLenses();
     };
 
     // Labels are always drawn level. The pills slide and stack but never tilt,
@@ -173,14 +203,14 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     const drawLabel = (pill) => {
       context.save();
       context.translate(pill.x, pill.y);
-      context.font = "500 8px 'DM Mono', monospace";
+      context.font = `500 ${Math.round(size.h * 0.37)}px 'DM Mono', monospace`;
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.lineJoin = "round";
       context.fillStyle = "#0B0B0B";
       context.shadowColor = "rgba(244,244,241,.88)";
       context.shadowBlur = 1.5;
-      context.fillText(pill.label, 0, 0.5);
+      context.fillText(pill.label, 0, size.h * 0.025);
       context.shadowColor = "transparent";
       context.shadowBlur = 0;
       context.restore();
@@ -191,10 +221,11 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       const dt = Math.min((now - lastTime) / 1000, 1 / 30);
       lastTime = now;
 
-      if (activeRef.current) {
+      if (activeRef.current && spawnedRef.current < MAX_PILLS) {
         spawnElapsed += dt;
         if (spawnElapsed >= 0.34) {
           spawnElapsed = 0;
+          spawnedRef.current += 1;
           addPill();
         }
       }
@@ -207,7 +238,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           const dx = pill.x - pointer.x;
           const dy = pill.y - pointer.y;
           const distance = Math.hypot(dx, dy) || 0.001;
-          const radius = 104;
+          const radius = 104 * (size.w / 58);
           if (distance < radius) {
             const strength = (1 - distance / radius) * 1750;
             pill.vx += ((dx / distance) * strength + pointer.vx * 0.28) * dt;
@@ -219,43 +250,70 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         pill.x += pill.vx * dt;
         pill.y += pill.vy * dt;
         for (const shelf of activeShelves) {
-          resolveCollision(pill, shelf, shelf.restitution);
+          resolveCollision(pill, shelf, size, shelf.restitution);
         }
 
-        if (pill.x < PILL_W / 2) {
-          pill.x = PILL_W / 2;
+        if (pill.x < size.w / 2) {
+          pill.x = size.w / 2;
           pill.vx = Math.abs(pill.vx) * 0.2;
         }
-        if (pill.x > width - PILL_W / 2) {
-          pill.x = width - PILL_W / 2;
+        if (pill.x > width - size.w / 2) {
+          pill.x = width - size.w / 2;
           pill.vx = -Math.abs(pill.vx) * 0.2;
         }
       }
-      // Rounded collision keeps the pills stacking like small objects instead
-      // of passing through one another on the letter ledges.
-      for (let i = 0; i < pillsRef.current.length; i += 1) {
-        const a = pillsRef.current[i];
-        for (let j = i + 1; j < pillsRef.current.length; j += 1) {
-          const b = pillsRef.current[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const distance = Math.hypot(dx, dy) || 0.001;
-          const minimum = PILL_H * 0.88;
-          if (distance >= minimum) continue;
-          const nx = dx / distance;
-          const ny = dy / distance;
-          const overlap = minimum - distance;
-          a.x -= nx * overlap * 0.5;
-          a.y -= ny * overlap * 0.5;
-          b.x += nx * overlap * 0.5;
-          b.y += ny * overlap * 0.5;
-          const relativeNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-          if (relativeNormal < 0) {
-            const impulse = -relativeNormal * 0.34;
-            a.vx -= impulse * nx;
-            a.vy -= impulse * ny;
-            b.vx += impulse * nx;
-            b.vy += impulse * ny;
+      // Capsule collision. Pills are much wider than they are tall, so a plain
+      // circle test lets neighbours overlap side by side and their labels
+      // pile up. Each pill is a horizontal capsule: a line (the spine) with
+      // rounded ends. Three passes per frame keep stacks from sinking together.
+      const spine = Math.max(size.w - size.h, 0);
+      const touch = size.h * 0.98;
+      for (let pass = 0; pass < 3; pass += 1) {
+        for (let i = 0; i < pillsRef.current.length; i += 1) {
+          const a = pillsRef.current[i];
+          for (let j = i + 1; j < pillsRef.current.length; j += 1) {
+            const b = pillsRef.current[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const gapX = Math.max(Math.abs(dx) - spine, 0);
+            const distance = Math.hypot(gapX, dy);
+            if (distance >= touch) continue;
+
+            let nx;
+            let ny;
+            let overlap;
+            if (gapX > 0) {
+              // Rounded ends touching: push apart along the line between them.
+              nx = (Math.sign(dx) * gapX) / distance;
+              ny = dy / distance;
+              overlap = touch - distance;
+            } else {
+              // Flat parts overlap: separate along whichever axis is cheaper,
+              // sideways for pills lying side by side, up for a pill on top.
+              const pushV = touch - Math.abs(dy);
+              const pushH = spine + touch - Math.abs(dx);
+              if (pushH < pushV * 1.2) {
+                nx = dx >= 0 ? 1 : -1;
+                ny = 0;
+                overlap = pushH;
+              } else {
+                nx = 0;
+                ny = dy >= 0 ? 1 : -1;
+                overlap = pushV;
+              }
+            }
+            a.x -= nx * overlap * 0.5;
+            a.y -= ny * overlap * 0.5;
+            b.x += nx * overlap * 0.5;
+            b.y += ny * overlap * 0.5;
+            const relativeNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (relativeNormal < 0) {
+              const impulse = -relativeNormal * 0.34;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
           }
         }
       }
@@ -271,19 +329,9 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       }
       const beforeCull = pillsRef.current.length;
       pillsRef.current = pillsRef.current.filter(
-        (pill) => pill.y < height + 40 + PILL_H * 2,
+        (pill) => pill.y < height + 40 + size.h * 2,
       );
-      if (pillsRef.current.length !== beforeCull) {
-        setLenses(
-          pillsRef.current.map((pill) => ({
-            x: pill.glassX,
-            y: pill.glassY,
-            w: PILL_W,
-            h: PILL_H,
-            radius: PILL_H / 2,
-          })),
-        );
-      }
+      if (pillsRef.current.length !== beforeCull) syncLenses();
       frame = requestAnimationFrame(tick);
     };
 
