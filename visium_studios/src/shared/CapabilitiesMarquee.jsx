@@ -20,7 +20,9 @@ function Group({ hidden, groupRef }) {
           key={item.title}
           className="flex shrink-0 items-center gap-[0.3em]"
         >
-          <span className="whitespace-nowrap">{item.title}</span>
+          <span className="whitespace-nowrap text-2xl md:text-6xl">
+            {item.title}
+          </span>
           <img
             src={item.src}
             alt={hidden ? "" : item.title}

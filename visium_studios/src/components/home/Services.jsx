@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
@@ -10,12 +10,10 @@ import { serviceList } from "../../data/serviceList";
 import TextScramble from "../../shared/TextScramble";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 import { DUR, EASE } from "../../lib/motion";
-import Marquee from "../motion/Marquee";
 import useTouch from "../motion/useTouch";
 
 const MotionLink = motion(Link);
 const MotionDiv = motion.div;
-const serviceNames = serviceList.map((service) => service.title);
 
 // Pixel offset where cards pin. Keep in sync with the card-top custom property.
 const STICKY_TOP = 96;
@@ -28,7 +26,7 @@ const Note = ({ children, className = "" }) => (
   </span>
 );
 
-function Row({ s, index, reduce, isDesktop }) {
+function Row({ s, index, reduce }) {
   const trackRef = useRef(null);
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
@@ -51,7 +49,7 @@ function Row({ s, index, reduce, isDesktop }) {
       <div
         ref={trackRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 hidden md:block"
+        className="pointer-events-none absolute inset-x-0"
         style={{
           top: `calc((var(--card-h) + var(--gap)) * ${index + 1})`,
           height: "var(--card-h)",
@@ -59,18 +57,20 @@ function Row({ s, index, reduce, isDesktop }) {
       />
 
       <motion.article
-        className="relative h-auto will-change-transform md:sticky md:top-[var(--card-top)] md:h-[var(--card-h)]"
+        className="sticky top-[var(--card-top)] h-[var(--card-h)] will-change-transform"
         style={{
-          zIndex: isDesktop ? index + 1 : "auto",
-          marginTop: index === 0 ? 0 : isDesktop ? "var(--gap)" : "2rem",
+          zIndex: index + 1,
+          marginTop: index === 0 ? 0 : "var(--gap)",
           transformOrigin: "center center",
-          scale: reduce || !isDesktop || isTouch ? 1 : scale,
-          opacity: reduce || !isDesktop || isTouch ? 1 : opacity,
+          scale: reduce ? 1 : scale,
+          opacity: reduce ? 1 : opacity,
         }}
       >
         <MotionDiv
-          className="relative grid h-auto w-full overflow-hidden rounded-[1.5rem] bg-[#141414] md:h-full md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]"
-          whileHover={reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }}
+          className="relative grid h-full w-full grid-rows-[0.36fr_0.64fr] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]"
+          whileHover={
+            reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }
+          }
           transition={{ duration: DUR.s, ease: EASE }}
         >
           <div className="order-2 flex flex-col justify-center p-5 sm:p-7 md:order-1 md:px-10 md:py-7 lg:px-12 lg:py-8">
@@ -96,7 +96,7 @@ function Row({ s, index, reduce, isDesktop }) {
                 morph.onPointerLeave(event);
                 magnetic.onPointerLeave(event);
               }}
-              className="hero-cta group relative isolate mt-6 flex w-fit items-center justify-center gap-5 overflow-hidden rounded-sm bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors"
+              className="hero-cta group relative isolate mt-6 flex w-fit items-center justify-center gap-5 overflow-hidden rounded-full bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors"
             >
               <motion.span
                 aria-hidden="true"
@@ -112,7 +112,7 @@ function Row({ s, index, reduce, isDesktop }) {
             </MotionLink>
           </div>
 
-          <div className="relative order-1 aspect-[4/3] min-h-[14rem] overflow-hidden bg-black/30 md:order-2 md:aspect-auto md:min-h-full">
+          <div className="relative order-1 min-h-0 overflow-hidden bg-black/30 md:order-2 md:aspect-auto md:min-h-full">
             <img
               src={s.image}
               alt=""
@@ -135,18 +135,8 @@ function Row({ s, index, reduce, isDesktop }) {
 
 export default function Services() {
   const reduce = useReducedMotion();
-  const [isDesktop, setIsDesktop] = useState(() =>
-    window.matchMedia("(min-width: 768px)").matches,
-  );
   const headingRef = useRef(null);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    const updateLayout = () => setIsDesktop(mediaQuery.matches);
-    updateLayout();
-    mediaQuery.addEventListener("change", updateLayout);
-    return () => mediaQuery.removeEventListener("change", updateLayout);
-  }, []);
   const { scrollYProgress: headingProgress } = useScroll({
     target: headingRef,
     offset: ["start start", "end start"],
@@ -158,7 +148,6 @@ export default function Services() {
       id="services"
       className="relative bg-[#0B0B0B] py-8 text-white md:py-12"
     >
-      <Marquee items={serviceNames} className="mb-12 md:mb-16" />
       <motion.div
         ref={headingRef}
         className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-[1fr_auto] items-end gap-2 md:mb-16 md:gap-4"
@@ -184,16 +173,16 @@ export default function Services() {
 
       {/* Do NOT add overflow-hidden here or on any ancestor: it breaks sticky.
           --card-h = card height, --gap = breathing room between cards */}
-      <div className="site-container relative [--card-top:6rem] [--card-h:76vh] [--gap:18vh] md:[--card-h:82vh] md:[--gap:20vh]">
+      <div className="site-container relative [--card-top:6rem] [--card-h:90vh] [--gap:12vh] md:[--card-h:82vh] md:[--gap:20vh]">
         {serviceList.map((s, index) => (
-          <Row key={s.slug} s={s} index={index} reduce={reduce} isDesktop={isDesktop} />
+          <Row key={s.slug} s={s} index={index} reduce={reduce} />
         ))}
 
         {/* Tail spacer: must equal card height + gap so the last card stays
             pinned while it fades out and the next section rises */}
         <div
           aria-hidden="true"
-          className="hidden md:block"
+          className="pointer-events-none"
           style={{ height: "calc(var(--card-h) + var(--gap))" }}
         />
       </div>

@@ -94,7 +94,7 @@ function LiquidGlassPills({ lenses, paintLogo, logoRef, backdrop = BACKDROP }) {
       );
       const shade = e.createLinearGradient(0, 0, 0, bh);
       shade.addColorStop(0, "rgba(255,255,255,.35)");
-      shade.addColorStop(0.5, "rgba(255,255,255,0)");
+      shade.addColorStop(0.5, "rgba(255, 255, 255, 0.9)");
       shade.addColorStop(1, "rgba(20,40,60,.22)");
       e.fillStyle = shade;
       e.fillRect(0, 0, bw, bh);
