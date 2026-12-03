@@ -1,5 +1,11 @@
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { motion as Motion } from "framer-motion";
 import TextScramble from "../shared/TextScramble";
 import {
@@ -63,6 +69,21 @@ function Block({ block }) {
 function InsightArticle() {
   const { slug } = useParams();
   const article = getInsight(slug);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // True when this visit started from a page inside the site (the blog list,
+  // the home page studio notes, ...). A fresh load or a shared link has no
+  // earlier page of ours to return to, so Back falls back to /insights.
+  // The flag is carried through the "More from the journal" links below.
+  const canGoBack =
+    location.key !== "default" || Boolean(location.state?.canGoBack);
+
+  const handleBack = (event) => {
+    if (!canGoBack) return; // let the link go to /insights
+    event.preventDefault();
+    navigate(-1);
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -92,10 +113,11 @@ function InsightArticle() {
     <article className="bg-[#F4F4F1] text-[#0B0B0B]">
       <Link
         to="/insights"
+        onClick={handleBack}
         className="fixed left-6 top-6 z-40 text-[10px] uppercase tracking-[0.14em] text-black/70 transition-colors hover:text-black sm:left-10 md:left-[6vw]"
-        aria-label="Back to insights"
+        aria-label="Go back"
       >
-        ← Back to insights
+        ← Back
       </Link>
 
       {/* Header: meta + title left, image right */}
@@ -166,6 +188,11 @@ function InsightArticle() {
               <Link
                 key={item.id}
                 to={`/insights/${item.slug}`}
+                // Replace, don't stack: hopping between articles keeps a single
+                // history entry, so Back still returns to where the visitor
+                // started (blog list or studio notes), not the previous article.
+                replace
+                state={{ canGoBack }}
                 className="group flex flex-col gap-3"
               >
                 <div className="aspect-square overflow-hidden bg-[#0B0B0B]">

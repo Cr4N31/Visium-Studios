@@ -9,10 +9,12 @@ import Services from "../components/home/Services";
 import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
 import Principles from "../components/home/Principles";
+import useScrollMemory from "../hooks/useScrollMemory";
 
 function Home({ onThemeChange }) {
   const themeRef = useRef(null);
   const nextSectionRef = useRef(null);
+  useScrollMemory();
 
   useLayoutEffect(() => {
     const updateTheme = () => {
