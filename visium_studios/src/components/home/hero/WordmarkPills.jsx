@@ -1,4 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const LiquidGlassPills = lazy(() => import("./LiquidGlassPills"));
 
@@ -28,7 +35,6 @@ function resolveCollision(pill, box, restitution = 0.22) {
     pill.y += normal * overlapY;
     if (pill.vy * normal < 0) {
       pill.vy = Math.abs(pill.vy) < 55 ? 0 : -pill.vy * restitution;
-      pill.spin = Math.max(-2.2, Math.min(2.2, pill.spin));
     }
   } else {
     const normal = dx < 0 ? -1 : 1;
@@ -60,13 +66,17 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
   const activeRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [lenses, setLenses] = useState([]);
-  const paintLogo = useCallback((context) => {
-    const image = wordmarkRef.current?.querySelector("img");
-    if (!image?.complete || !image.naturalWidth) return;
-    const imageHeight = context.canvas.width * image.naturalHeight / image.naturalWidth;
-    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-    context.drawImage(image, 0, 0, context.canvas.width, imageHeight);
-  }, [wordmarkRef]);
+  const paintLogo = useCallback(
+    (context) => {
+      const image = wordmarkRef.current?.querySelector("img");
+      if (!image?.complete || !image.naturalWidth) return;
+      const imageHeight =
+        (context.canvas.width * image.naturalHeight) / image.naturalWidth;
+      context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+      context.drawImage(image, 0, 0, context.canvas.width, imageHeight);
+    },
+    [wordmarkRef],
+  );
 
   useEffect(() => {
     const layer = labelLayerRef.current;
@@ -140,8 +150,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         y: -PILL_H,
         vx: (Math.random() - 0.5) * 65,
         vy: 20 + Math.random() * 35,
-        angle: (Math.random() - 0.5) * 0.18,
-        spin: (Math.random() - 0.5) * 0.8,
         label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][
           Math.floor(Math.random() * 5)
         ],
@@ -160,10 +168,11 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       );
     };
 
+    // Labels are always drawn level. The pills slide and stack but never tilt,
+    // so the text stays horizontal and lines up with the glass underneath.
     const drawLabel = (pill) => {
       context.save();
       context.translate(pill.x, pill.y);
-      context.rotate(pill.angle);
       context.font = "500 8px 'DM Mono', monospace";
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -203,15 +212,12 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
             const strength = (1 - distance / radius) * 1750;
             pill.vx += ((dx / distance) * strength + pointer.vx * 0.28) * dt;
             pill.vy += ((dy / distance) * strength + pointer.vy * 0.18) * dt;
-            pill.spin += (pointer.vx * dy - pointer.vy * dx) * 0.000035;
           }
         }
         pill.vx *= 0.995;
         pill.vy += GRAVITY * dt;
         pill.x += pill.vx * dt;
         pill.y += pill.vy * dt;
-        pill.spin *= Math.exp(-5 * dt);
-        pill.angle += pill.spin * dt;
         for (const shelf of activeShelves) {
           resolveCollision(pill, shelf, shelf.restitution);
         }
@@ -225,8 +231,8 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
           pill.vx = -Math.abs(pill.vx) * 0.2;
         }
       }
-      // Rounded collision keeps the pills tumbling and stacking like small
-      // objects instead of passing through one another on the letter ledges.
+      // Rounded collision keeps the pills stacking like small objects instead
+      // of passing through one another on the letter ledges.
       for (let i = 0; i < pillsRef.current.length; i += 1) {
         const a = pillsRef.current[i];
         for (let j = i + 1; j < pillsRef.current.length; j += 1) {
@@ -251,14 +257,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
             b.vx += impulse * nx;
             b.vy += impulse * ny;
           }
-          a.spin = Math.max(
-            -2.2,
-            Math.min(2.2, a.spin - relativeNormal * 0.002),
-          );
-          b.spin = Math.max(
-            -2.2,
-            Math.min(2.2, b.spin + relativeNormal * 0.002),
-          );
         }
       }
       const surfaceHeight = height + 40;

@@ -42,7 +42,7 @@ export default function Principles() {
             {principles.map((principle) => (
               <article
                 key={principle.number}
-                className="principle-card relative mx-auto flex min-h-[14.5rem] w-full flex-col justify-between overflow-hidden rounded-tl-2xl rounded-tr-[3.5rem] bg-white/[0.12] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] sm:min-h-[15.5rem] sm:p-6 md:min-h-[17.5rem] md:w-[90%] md:p-7"
+                className="principle-card relative mx-auto flex min-h-[14.5rem] w-full flex-col justify-between overflow-hidden rounded-tl-2xl rounded-tr-[3.5rem] bg-white/[0.12] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] sm:min-h-[15.5rem] sm:p-6 md:min-h-[17.5rem] md:w-[70%] md:p-7"
               >
                 <div className="font-mono text-sm font-medium">
                   <SplitHeading as="span" className="inline-block">
