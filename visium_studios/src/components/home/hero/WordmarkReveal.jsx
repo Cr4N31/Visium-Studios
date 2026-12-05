@@ -12,7 +12,7 @@ import { useEffect, useId, useRef, useState } from "react";
  *  - variants    array of image urls, same aspect ratio as the wordmark.
  *                Leave empty to use the built-in fallback: the wordmark itself,
  *                inverted, sitting on the blob.
- *  - blobColor   fill behind the variant image (default Visium black)
+ *  - blobColor   fill behind the variant image (default Visiūm black)
  *  - invert      only used by the fallback. Set false if your wordmark is
  *                already light and the blob is dark.
  *  - size        blob radius as a fraction of the wordmark width
@@ -48,7 +48,7 @@ export default function WordmarkReveal({
   invert = true,
   size = 0.17,
   className = "w-[100vw]",
-  alt = "Visium Studios",
+  alt = "Visiūm Studios",
 }) {
   const clipId = "wr" + useId().replace(/:/g, "");
   const list = variants.length ? variants : [null]; // null = inverted fallback

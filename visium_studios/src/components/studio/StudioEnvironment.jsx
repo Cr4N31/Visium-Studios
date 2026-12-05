@@ -86,7 +86,7 @@ function StudioEnvironment() {
               A point of view, built together
             </p>
             <span className="hidden text-[10px] uppercase tracking-[0.18em] text-white/30 sm:block">
-              Visium / The studio
+              Visiūm / The studio
             </span>
           </Motion.div>
 
@@ -125,7 +125,7 @@ function StudioEnvironment() {
                 playsInline
                 preload="none"
                 poster="/assets/img/room.webp"
-                aria-label="Visium motion work playing on the studio screen"
+                aria-label="Visiūm motion work playing on the studio screen"
                 className="block h-full w-full object-cover"
               >
                 <source src="/assets/video/final_motion.mp4" type="video/mp4" />

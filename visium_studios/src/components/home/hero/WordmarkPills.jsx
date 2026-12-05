@@ -188,7 +188,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         y: -size.h,
         vx: (Math.random() - 0.5) * 65,
         vy: 20 + Math.random() * 35,
-        label: ["STUDIO", "VISIUM", "DESIGN", "DIGITAL", "BRAND"][
+        label: ["STUDIO", "VISIŪM", "DESIGN", "DIGITAL", "BRAND"][
           Math.floor(Math.random() * 5)
         ],
       };

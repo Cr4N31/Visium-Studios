@@ -53,7 +53,7 @@ function CapabilitiesHero() {
 
       <div>
         <p className="text-sm leading-relaxed text-white/60 md:text-base">
-          Visium brings brand, digital, product, motion and development together
+          Visiūm brings brand, digital, product, motion and development together
           under one visual direction.
         </p>
       </div>

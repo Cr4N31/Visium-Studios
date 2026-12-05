@@ -53,7 +53,7 @@ const projects = [
 
 const faqs = [
   {
-    q: "What does a branding project with Visium include?",
+    q: "What does a branding project with Visiūm include?",
     a: "Strategy and positioning first, then identity, then the brand book that keeps it all consistent as your team grows.",
   },
   {
@@ -140,7 +140,7 @@ function Branding() {
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">
           Branding means the complete system through which your business is
           recognized: strategy, visual name, logo, colors, typography, and the
-          rules that hold them together. At Visium Studios, we focus on
+          rules that hold them together. At Visiūm Studios, we focus on
           strategy, positioning, identity, and art direction.
         </p>
       </section>
@@ -161,7 +161,7 @@ function Branding() {
             websites, fliers, banners etc, so first-time visitors and customers
             don't quickly understand what the company does or what the product
             is about — this causes high cognitive overload and low conversion
-            rates. At Visium we strictly believe in a clarity-first,
+            rates. At Visiūm we strictly believe in a clarity-first,
             design-second approach, where we communicate and tell the story of
             your product to your customers, providing clarity, advertising the
             purpose of your product and strengthening the trust of customers in
@@ -179,7 +179,7 @@ function Branding() {
             rates.
           </p>
           <p>
-            At Visium we strictly believe in a clarity-first, design-second
+            At Visiūm we strictly believe in a clarity-first, design-second
             approach, where we communicate and tell the story of your product to
             your customers, providing clarity, advertising the purpose of your
             product and strengthening the trust of customers in your product.

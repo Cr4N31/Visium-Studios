@@ -409,7 +409,7 @@ function VisiumApproach() {
 
       <div className="flex flex-col px-8 py-24 md:py-32">
         <p>
-          <span className="text-xl">The Visium Approach</span>
+          <span className="text-xl">The Visiūm Approach</span>
         </p>
         <div className="mt-2 flex flex-col justify-start">
           <h1 className="mb-4">

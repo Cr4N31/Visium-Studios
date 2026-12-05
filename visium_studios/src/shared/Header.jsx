@@ -777,13 +777,13 @@ function Header({ inverted = false }) {
         <div className="flex items-center gap-5">
           <a
             href="/"
-            aria-label="Visium Studios home"
+            aria-label="Visiūm Studios home"
             onClick={handleLogoClick}
             className="relative block size-12 shrink-0"
           >
             <img
               src={inverted ? header_logo_black : header_logo}
-              alt="Visium Studios"
+              alt="Visiūm Studios"
               className="h-full w-full object-contain"
             />
           </a>
@@ -869,7 +869,7 @@ function Header({ inverted = false }) {
           <img
             src={inverted ? header_logo_black : header_logo}
             className="h-full w-full object-contain"
-            alt="Visium Studios"
+            alt="Visiūm Studios"
           />
         </span>
 

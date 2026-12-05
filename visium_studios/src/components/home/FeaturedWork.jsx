@@ -1,52 +1,20 @@
-import { createRef, useMemo } from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import projects from "../../data/projects";
 import EditorialProjectCard from "../work/EditorialProjectCard";
 import TextScramble from "../../shared/TextScramble";
-import useCover from "../motion/useCover";
-import useTouch from "../motion/useTouch";
-
-const MotionDiv = motion.div;
 
 const gridProjects = projects.filter((p) => p.featured).slice(0, 3);
 
-function FeaturedProject({ project, linkState, index, sectionRef, nextRef }) {
-  const { scale, overlayOpacity, reduceMotion } = useCover(nextRef);
-  const isTouch = useTouch();
-
+function FeaturedProject({ project, linkState, index }) {
   return (
-    <div
-      ref={sectionRef}
-      className="sticky top-24 z-10 grid min-h-[calc(100svh-6rem)] items-center"
-    >
-      <MotionDiv
-        className="relative"
-        style={{
-          scale: reduceMotion || isTouch ? 1 : scale,
-          transformOrigin: "center bottom",
-        }}
-      >
-        <EditorialProjectCard project={project} linkState={linkState} animateEntrance={false} />
-        <MotionDiv
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-lg bg-[#0B0B0B]"
-          style={{
-            opacity: reduceMotion ? 0 : overlayOpacity,
-          }}
-        />
-      </MotionDiv>
+    <div className="relative mb-8 md:mb-12">
+      <EditorialProjectCard project={project} linkState={linkState} animateEntrance={false} />
       <span className="sr-only">Project {index + 1} of {gridProjects.length}</span>
     </div>
   );
 }
 
 function FeaturedWork() {
-  const sectionRefs = useMemo(
-    () => Array.from({ length: gridProjects.length + 1 }, () => createRef()),
-    [],
-  );
-
   return (
     <section
       id="featured"
@@ -78,12 +46,9 @@ function FeaturedWork() {
               key={project.id}
               project={project}
               index={index}
-              sectionRef={sectionRefs[index]}
-              nextRef={sectionRefs[index + 1]}
               linkState={{ from: "/", hash: "#featured" }}
             />
           ))}
-          <div ref={sectionRefs[gridProjects.length]} className="h-[100svh]" />
         </div>
       )}
 

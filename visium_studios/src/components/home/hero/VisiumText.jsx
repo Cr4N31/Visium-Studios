@@ -25,21 +25,24 @@ function VisiumText() {
   useEffect(() => {
     const handleIntroReady = () => setIntroReady(true);
     window.addEventListener("visium-intro-ready", handleIntroReady);
-    return () => window.removeEventListener("visium-intro-ready", handleIntroReady);
+    return () =>
+      window.removeEventListener("visium-intro-ready", handleIntroReady);
   }, []);
 
   return (
     <MotionDiv
       className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 md:gap-5"
       initial={false}
-      animate={{ clipPath: introReady ? "inset(0% 0% 0% 0%)" : "inset(0% 100% 0% 0%)" }}
+      animate={{
+        clipPath: introReady ? "inset(0% 0% 0% 0%)" : "inset(0% 100% 0% 0%)",
+      }}
       transition={{ duration: DUR.m, ease: EASE }}
     >
       <span
         className={`${labelClass} inline-flex items-center gap-2 whitespace-nowrap`}
       >
         <TextScramble duration={heroLabelScrambleDuration}>
-          Hiya, We are Visium!
+          Hiya, We are Visiūm!
         </TextScramble>
         <span
           aria-hidden="true"

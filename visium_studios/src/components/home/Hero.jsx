@@ -41,22 +41,16 @@ function Hero() {
             <img
               className="relative z-0 block w-full object-contain"
               src="/assets/logo/visium hero logo.png"
-              alt="Visium"
+              alt="Visiūm"
             />
-            <WordmarkPills wordmarkRef={wordmarkRef} lettersSolid={lettersSolid} />
+            <WordmarkPills
+              wordmarkRef={wordmarkRef}
+              lettersSolid={lettersSolid}
+            />
           </div>
-          <label className="mt-3 flex cursor-pointer items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#0B0B0B]/65">
-            <input
-              type="checkbox"
-              checked={lettersSolid}
-              onChange={(event) => setLettersSolid(event.target.checked)}
-              className="accent-[#0B0B0B]"
-            />
-            Letters solid
-          </label>
         </div>
       </div>
-      <div className="site-container relative z-10 w-full">
+      <div className="site-container  relative z-10 w-full">
         <VideoMotion src="/assets/video/second_motion.mp4" />
       </div>
     </section>

@@ -66,7 +66,7 @@ function StudioHeader() {
             variants={fadeUp}
             className="max-w-4xl text-lg leading-snug text-white sm:text-xl md:text-3xl"
           >
-            Visium brings strategy, identity, digital and motion into one
+            Visiūm brings strategy, identity, digital and motion into one
             connected practice—so every expression of a brand feels like it
             belongs to the same ambition.
           </Motion.p>

@@ -7,7 +7,7 @@ export const insights = [
     excerpt:
       "A strong brand isn't built by constantly producing more. It's built by creating a system that makes every piece of communication feel connected.",
     date: "2026-09-18",
-    author: "Visium Studios",
+    author: "Visiūm Studios",
     image: "/assets/portfolio_images/Rallow/I - P39.png",
     featured: true,
     body: [
@@ -55,7 +55,7 @@ export const insights = [
     excerpt:
       "A visual identity has to work beyond the presentation deck. That's what makes a system flexible enough to grow with a brand.",
     date: "2026-09-11",
-    author: "Visium Studios",
+    author: "Visiūm Studios",
     image: "/assets/portfolio_images/Rallow/J - P10.png",
     body: [
       {
@@ -91,7 +91,7 @@ export const insights = [
     excerpt:
       "Your website isn't simply where your brand lives online. It is one of the most important expressions of the brand itself.",
     date: "2026-09-04",
-    author: "Visium Studios",
+    author: "Visiūm Studios",
     image: "/assets/portfolio_images/Rallow/J - P30.png",
     body: [
       {

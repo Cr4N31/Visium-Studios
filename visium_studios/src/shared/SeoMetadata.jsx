@@ -43,7 +43,7 @@ function SeoMetadata() {
     const article = slug ? getInsight(slug) : null;
     const page = article
       ? {
-          title: `${article.title} | Visium Studios`,
+          title: `${article.title} | Visiūm Studios`,
           description: article.excerpt,
           image: article.image,
         }
@@ -58,7 +58,7 @@ function SeoMetadata() {
     upsertMeta("name", "description", page.description);
     upsertMeta("name", "robots", "index, follow");
     upsertMeta("property", "og:type", article ? "article" : "website");
-    upsertMeta("property", "og:site_name", "Visium Studios");
+    upsertMeta("property", "og:site_name", "Visiūm Studios");
     upsertMeta("property", "og:title", page.title);
     upsertMeta("property", "og:description", page.description);
     upsertMeta("property", "og:url", canonicalUrl);
@@ -71,7 +71,7 @@ function SeoMetadata() {
 
     const organization = {
       "@type": "Organization",
-      name: "Visium Studios",
+      name: "Visiūm Studios",
       url: SITE_URL,
       logo: new URL("/assets/logo/visiumSingleLogoBlack.png", SITE_URL).href,
       description: DEFAULT_SEO.description,
@@ -79,7 +79,7 @@ function SeoMetadata() {
     const schemas = [
       {
         "@type": "WebSite",
-        name: "Visium Studios",
+        name: "Visiūm Studios",
         url: SITE_URL,
       },
       organization,

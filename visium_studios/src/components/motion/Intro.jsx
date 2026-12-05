@@ -61,7 +61,7 @@ function Intro() {
 
   return (
     <MotionDiv
-      aria-label="Visium Studios"
+      aria-label="Visiūm Studios"
       aria-live="polite"
       className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0B0B0B]"
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
@@ -75,7 +75,7 @@ function Intro() {
     >
       <img
         src="/assets/logo/visium hero logo.png"
-        alt="Visium"
+        alt="Visiūm"
         className="w-[min(38vw,13rem)] object-contain"
         style={{ filter: "invert(1)" }}
       />

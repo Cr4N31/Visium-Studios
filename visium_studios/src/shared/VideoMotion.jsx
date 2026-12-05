@@ -56,8 +56,10 @@ function VideoMotion({ src = SRC }) {
   const [overUI, setOverUI] = useState(false);
   const [hovering, setHovering] = useState(false);
   const reduceMotion = useReducedMotion();
-  const [isTouch, setIsTouch] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(hover: none)").matches,
+  const [isTouch, setIsTouch] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: none)").matches,
   );
   const lenis = useLenis();
 
@@ -194,10 +196,11 @@ function VideoMotion({ src = SRC }) {
             openOverlay();
           }
         }}
-        className="relative flex aspect-[4/3] md:aspect-[3.17/1] w-full cursor-none items-center justify-center [@media(hover:none)]:cursor-pointer"
+        className="relative flex aspect-[4/3] md:aspect-[3.17/1] rounded-3xl w-full cursor-none items-center justify-center [@media(hover:none)]:cursor-pointer"
         style={{
           scale: reduceMotion || isTouch ? 1 : frameScale,
-          clipPath: reduceMotion || isTouch ? "inset(0 round 8px)" : frameClipPath,
+          clipPath:
+            reduceMotion || isTouch ? "inset(0 round 8px)" : frameClipPath,
         }}
       >
         <video
@@ -211,7 +214,7 @@ function VideoMotion({ src = SRC }) {
           aria-hidden="true"
           tabIndex={-1}
           disablePictureInPicture
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 rounded-3xl h-full w-full object-cover"
           style={{ scale: reduceMotion || isTouch ? 1 : coverScale }}
         >
           <source src={src} type="video/mp4" />
@@ -220,7 +223,7 @@ function VideoMotion({ src = SRC }) {
         {/* Dark tint: video stays visible underneath, lightens on hover */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-10 bg-[#0B0B0B] transition-opacity duration-300 ${
+          className={`pointer-events-none absolute rounded-3xl inset-0 z-10 bg-[#0B0B0B] transition-opacity duration-300 ${
             hovering ? "opacity-35" : "opacity-55"
           }`}
         />
@@ -289,8 +292,14 @@ function VideoMotion({ src = SRC }) {
                 <MotionDiv
                   className="absolute left-1/2 top-3 z-20 -translate-x-1/2"
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 1, transition: { delay: 0.2, duration: DUR.s, ease: EASE } }}
-                  exit={{ opacity: 0, transition: { duration: DUR.s, ease: EASE } }}
+                  animate={{
+                    opacity: 1,
+                    transition: { delay: 0.2, duration: DUR.s, ease: EASE },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: DUR.s, ease: EASE },
+                  }}
                 >
                   <SoundToggle
                     muted={muted}
@@ -309,8 +318,15 @@ function VideoMotion({ src = SRC }) {
                   }}
                   {...uiHover}
                   initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1, transition: { delay: 0.2, duration: DUR.s, ease: EASE } }}
-                  exit={{ opacity: 0, transition: { duration: DUR.s, ease: EASE } }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    transition: { delay: 0.2, duration: DUR.s, ease: EASE },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: DUR.s, ease: EASE },
+                  }}
                   className="absolute right-3 top-3 z-20 flex h-10 w-10 cursor-none items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
                 >
                   <svg

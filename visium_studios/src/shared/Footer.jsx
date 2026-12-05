@@ -512,10 +512,10 @@ function Footer({ fixed = false, revealRef = null }) {
           <p
             className={`text-2xl leading-none tracking-tight ${themeClasses.primary}`}
           >
-            Visium Studios
+            Visiūm Studios
           </p>
           <p className={`mt-2 text-sm ${themeClasses.muted}`}>
-            © {new Date().getFullYear()} Visium Studios™
+            © {new Date().getFullYear()} Visiūm Studios™
           </p>
           <a
             href="#"
@@ -547,7 +547,7 @@ function Footer({ fixed = false, revealRef = null }) {
         <img
           src={footer_img}
           className="mt-16 w-full max-w-[500px]"
-          alt="Visium Studios"
+          alt="Visiūm Studios"
         />
       </div>
       <FallingFooterLogos fixed={fixed} revealProgress={scrollYProgress} />

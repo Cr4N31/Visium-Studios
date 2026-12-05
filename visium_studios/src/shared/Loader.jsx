@@ -69,7 +69,7 @@ function Loader({ visible = true, onCoverComplete, onRevealComplete }) {
       >
         <div
           className="visium-loader-scene"
-          aria-label="Loading Visium Studios"
+          aria-label="Loading Visiūm Studios"
         ></div>
       </motion.div>
     </div>

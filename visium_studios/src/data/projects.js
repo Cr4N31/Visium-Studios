@@ -34,10 +34,10 @@ const asset = (folder, name) => `${ASSETS}/${folder}/${name}`;
 const media = (src, type = "image", alt = "") => ({ src, type, alt });
 
 const DEFAULT_CREDITS = [
-  { role: "Creative Direction", name: "Visium Studios" },
-  { role: "Motion", name: "Visium Studios" },
-  { role: "Photography", name: "Visium Studios" },
-  { role: "Development", name: "Visium Studios" },
+  { role: "Creative Direction", name: "Visiūm Studios" },
+  { role: "Motion", name: "Visiūm Studios" },
+  { role: "Photography", name: "Visiūm Studios" },
+  { role: "Development", name: "Visiūm Studios" },
 ];
 
 /** One numbered story section. callout is the optional banner under the text. */
