@@ -31,7 +31,7 @@ function VisiumText() {
 
   return (
     <MotionDiv
-      className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 md:gap-5"
+      className="mx-auto px-0 md:px-12 flex w-full max-w-[1600px] flex-col gap-3 md:gap-5"
       initial={false}
       animate={{
         clipPath: introReady ? "inset(0% 0% 0% 0%)" : "inset(0% 100% 0% 0%)",

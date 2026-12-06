@@ -8,7 +8,6 @@ import StudioNotes from "../components/home/StudioNotes";
 import Services from "../components/home/Services";
 import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
-import Principles from "../components/home/Principles";
 import useScrollMemory from "../hooks/useScrollMemory";
 
 function Home({ onThemeChange }) {
@@ -65,7 +64,6 @@ function Home({ onThemeChange }) {
       <div ref={nextSectionRef} className="relative z-10 bg-[#0B0B0B]">
         <div className="flex flex-col gap-12 py-8">
           <About />
-          <Principles />
           <Services />
           <div id="work-preview">
             <FeaturedWork />
