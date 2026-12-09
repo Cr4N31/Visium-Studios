@@ -78,7 +78,6 @@ function createGlassSignal(initialValue) {
 
 function WordmarkPills({ wordmarkRef, lettersSolid }) {
   const labelLayerRef = useRef(null);
-  const cursorRef = useRef(null);
   const pillsRef = useRef([]);
   const spawnedRef = useRef(0);
   const activeRef = useRef(false);
@@ -107,7 +106,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       return;
 
     const context = layer.getContext("2d");
-    const cursor = cursorRef.current;
     let width = 0;
     let height = 0;
     let size = getPillSize(0);
@@ -343,31 +341,18 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     };
     const onEnter = () => {
       wordmark.classList.add("wordmark-pills-active");
-      document.body.classList.add("wordmark-pills-hovering");
-      cursor?.classList.add("wordmark-pills-cursor--visible");
     };
     const onLeave = () => {
       if (pointer) pointer.active = false;
       wordmark.classList.remove("wordmark-pills-active");
-      document.body.classList.remove("wordmark-pills-hovering");
-      cursor?.classList.remove("wordmark-pills-cursor--visible");
     };
     const onPointerUp = (event) => {
       if (event.pointerType === "touch") onLeave();
     };
-    const onGlobalPointerMove = (event) => {
+    const onPointerMove = (event) => {
       const bounds = wordmark.getBoundingClientRect();
       const x = event.clientX - bounds.left;
       const y = event.clientY - bounds.top;
-      if (x < -28 || x > width + 28 || y < -28 || y > height + 28) {
-        if (pointer) pointer.active = false;
-        cursor?.classList.remove("wordmark-pills-cursor--visible");
-        return;
-      }
-      if (cursor) {
-        cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-        cursor.classList.add("wordmark-pills-cursor--visible");
-      }
       if (!pointer) pointer = { x, y, vx: 0, vy: 0, active: true };
       else {
         pointer.vx = (x - pointer.x) * 12;
@@ -406,7 +391,7 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
     wordmark.addEventListener("pointerenter", onEnter);
     wordmark.addEventListener("pointerleave", onLeave);
     wordmark.addEventListener("pointerdown", onEnter);
-    window.addEventListener("pointermove", onGlobalPointerMove, {
+    wordmark.addEventListener("pointermove", onPointerMove, {
       passive: true,
     });
     window.addEventListener("pointerup", onPointerUp);
@@ -415,14 +400,12 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
       observer.disconnect();
       visibilityObserver.disconnect();
       wordmark.classList.remove("wordmark-pills-active");
-      document.body.classList.remove("wordmark-pills-hovering");
-      cursor?.classList.remove("wordmark-pills-cursor--visible");
       image?.removeEventListener("load", measure);
       window.removeEventListener("resize", measure);
       wordmark.removeEventListener("pointerenter", onEnter);
       wordmark.removeEventListener("pointerleave", onLeave);
       wordmark.removeEventListener("pointerdown", onEnter);
-      window.removeEventListener("pointermove", onGlobalPointerMove);
+      wordmark.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       if (frame) cancelAnimationFrame(frame);
     };
@@ -443,11 +426,6 @@ function WordmarkPills({ wordmarkRef, lettersSolid }) {
         ref={labelLayerRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-20"
-      />
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        className="wordmark-pills-cursor"
       />
     </>
   );

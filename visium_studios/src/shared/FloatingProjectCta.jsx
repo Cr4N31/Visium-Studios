@@ -5,7 +5,7 @@ import { useMagnetic, useMorphPointer } from "./useCtaPointer";
 
 const MotionLink = motion(Link);
 
-function FloatingProjectCta() {
+function FloatingProjectCta({ hideOnMobile = false }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === "/";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHomePage);
@@ -31,18 +31,19 @@ function FloatingProjectCta() {
     <MotionLink
       to="/startaproject"
       aria-label="Start a project"
-      aria-hidden={isHomePage && homeHeroVisible}
-      tabIndex={isHomePage && homeHeroVisible ? -1 : undefined}
+      aria-hidden={(isHomePage && homeHeroVisible) || hideOnMobile}
+      tabIndex={(isHomePage && homeHeroVisible) || hideOnMobile ? -1 : undefined}
       data-blob
       className={`hero-cta group fixed bottom-4 right-4 z-[60] inline-flex h-14 w-14 isolate items-center overflow-hidden rounded-sm bg-white px-3 text-black tracking-tight transition-[width,opacity,visibility] duration-300 ease-out hover:w-52 focus-visible:w-52 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-6 sm:right-6 motion-reduce:transition-none ${
         isHomePage && homeHeroVisible
           ? "pointer-events-none invisible opacity-0"
           : "visible opacity-100"
-      }`}
+      } ${hideOnMobile ? "max-md:hidden" : ""}`}
       style={{
         x: magnetic.x,
         y: magnetic.y,
-        pointerEvents: isHomePage && homeHeroVisible ? "none" : undefined,
+        pointerEvents:
+          (isHomePage && homeHeroVisible) || hideOnMobile ? "none" : undefined,
       }}
       onPointerEnter={morph.onPointerEnter}
       onPointerLeave={(event) => {

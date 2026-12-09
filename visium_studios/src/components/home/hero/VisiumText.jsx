@@ -1,11 +1,18 @@
 import wordmark from "/assets/logo/vs wordmark display.svg";
 import TextScramble from "../../../shared/TextScramble";
+import Typewriter from "../../../shared/Typewriter";
 import WordmarkReveal from "./WordmarkReveal";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { DUR, EASE } from "../../../lib/motion";
 
 const variants = [];
+
+const FIXED_INTRO = "An integrated creative and digital";
+const SECOND = [
+  "partner for scale-ups and established businesses.",
+  "agency building brands and digital experiences.",
+];
 const MotionDiv = motion.div;
 
 // One source of truth for every label so mobile styling stays consistent
@@ -21,6 +28,30 @@ function VisiumText() {
       return false;
     }
   });
+  // 0 type ending -> 1 hold -> 2 delete ending -> 3 pause and swap copy
+  const [step, setStep] = useState(-1);
+  const [variant, setVariant] = useState(0); // 0 = new copy, 1 = original
+  const HOLD_MS = 2600;
+  const PAUSE_MS = 500;
+
+  useEffect(() => {
+    if (!introReady) return;
+    if (step === -1) {
+      const t = setTimeout(() => setStep(0), 400);
+      return () => clearTimeout(t);
+    }
+    if (step === 1 || step === 3) {
+      const t = setTimeout(
+        () => {
+          if (step === 1) return setStep(2);
+          setVariant((v) => 1 - v);
+          setStep(0);
+        },
+        step === 1 ? HOLD_MS : PAUSE_MS,
+      );
+      return () => clearTimeout(t);
+    }
+  }, [introReady, step]);
 
   useEffect(() => {
     const handleIntroReady = () => setIntroReady(true);
@@ -38,28 +69,16 @@ function VisiumText() {
       }}
       transition={{ duration: DUR.m, ease: EASE }}
     >
-      <span
-        className={`${labelClass} inline-flex items-center gap-2 whitespace-nowrap`}
-      >
-        <TextScramble duration={heroLabelScrambleDuration}>
-          Hiya, We are Visiūm!
-        </TextScramble>
-        <span
-          aria-hidden="true"
-          className="hero-wave inline-block origin-[70%_70%]"
-        >
-          👋
-        </span>
-      </span>
-
       <p className="md:text-[clamp(1.6rem,3.8vw,3.75rem)] text-[clamp(2.4rem,4vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.055em]">
-        <TextScramble duration={heroLabelScrambleDuration}>
-          A full-service creative and digital agency{" "}
-        </TextScramble>
+        {FIXED_INTRO}{" "}
         <span className="font-normal not-italic tracking-[-0.03em]">
-          <TextScramble duration={heroLabelScrambleDuration}>
-            building brands and digital experiences.
-          </TextScramble>
+          <Typewriter
+            text={SECOND[variant]}
+            direction={step === 0 ? "type" : step === 2 ? "delete" : null}
+            holdCaret={step === 1}
+            delay={150}
+            onDone={() => setStep(step === 0 ? 1 : 3)}
+          />
         </span>
       </p>
 

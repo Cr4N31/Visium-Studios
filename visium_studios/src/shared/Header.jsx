@@ -3,10 +3,10 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { useCurtainNavigate } from "../context/CurtainNavigationContext";
-import { useMagnetic, useMorphPointer } from "./useCtaPointer";
-const header_logo = "/assets/logo/Logo Icon - White.png";
-const header_logo_black = "/assets/logo/visiumSingleLogoBlack.png";
-const falling_logo = header_logo_black;
+const header_logo = "/assets/logo/fullWhite.png";
+const header_logo_black = "/assets/logo/Full Logo, Black - VISIŪM™.png";
+const header_logo_white = "/assets/logo/visiumSingleLogoBlack.png";
+const falling_logo = header_logo_white;
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -568,20 +568,6 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
 
   return createPortal(
     <AnimatePresence>
-      {/* Desktop only: click outside the mini panel to close */}
-      {open && (
-        <motion.div
-          key="menu-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          onClick={onClose}
-          aria-hidden="true"
-          className="fixed inset-0 z-[99] hidden bg-black/25 md:block"
-        />
-      )}
-
       {open && (
         <motion.div
           key="menu-overlay"
@@ -589,7 +575,7 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-[100] overflow-hidden bg-[#0B0B0B] text-white md:inset-auto md:right-3 md:top-3 md:h-[min(32rem,calc(100dvh-1.5rem))] md:w-[min(24rem,90vw)] md:rounded-[1.75rem] md:border md:border-black/10 md:bg-[#F4F4F1] md:text-[#0B0B0B] md:shadow-2xl"
+          className="fixed inset-0 z-[101] overflow-hidden bg-[#0B0B0B] text-white md:hidden"
         >
           {/* Scrolling content (z-10). Falling logos (z-20) sit above it. */}
           <div className="relative z-10 h-full overflow-y-auto overscroll-auto">
@@ -688,8 +674,6 @@ function Header({ inverted = false }) {
   const [activeSection, setActiveSection] = useState("/");
   const observerRef = useRef(null);
   const menuOriginRef = useRef(null);
-  const hireMorph = useMorphPointer();
-  const hireMagnetic = useMagnetic();
 
   // Tracks scroll position so the desktop bar can compact slightly.
   // Height only, never an abrupt jump.
@@ -743,12 +727,23 @@ function Header({ inverted = false }) {
     [navigateWithCurtain],
   );
 
-  const handleContactClick = useCallback(
-    (e) => {
+  const handleDesktopNavClick = useCallback(
+    (e, href) => {
       e.preventDefault();
-      navigateWithCurtain("/contact");
+      if (href.startsWith("/")) {
+        navigateWithCurtain(href);
+        return;
+      }
+
+      if (location.pathname !== "/") {
+        navigateWithCurtain("/", {
+          onNavigated: () => waitForElementAndScroll(href),
+        });
+      } else {
+        waitForElementAndScroll(href);
+      }
     },
-    [navigateWithCurtain],
+    [location.pathname, navigateWithCurtain],
   );
 
   const handleMenuToggle = useCallback(
@@ -768,18 +763,18 @@ function Header({ inverted = false }) {
         inverted ? "text-black" : "text-white"
       }`}
     >
-      {/* Desktop bar: logo + tagline left, Hire us pill + hamburger right */}
+      {/* Desktop bar with inline text navigation. */}
       <div
         className={`hidden items-center justify-between px-6 transition-[height] duration-500 ease-out md:flex ${
           scrolled ? "h-[56px]" : "h-[72px]"
         }`}
       >
-        <div className="flex items-center gap-5">
+        <div className="flex items-center">
           <a
             href="/"
             aria-label="Visiūm Studios home"
             onClick={handleLogoClick}
-            className="relative block size-12 shrink-0"
+            className="relative block size-36 shrink-0"
           >
             <img
               src={inverted ? header_logo_black : header_logo}
@@ -787,85 +782,31 @@ function Header({ inverted = false }) {
               className="h-full w-full object-contain"
             />
           </a>
-
-          <motion.p
-            animate={{
-              opacity: location.pathname === "/" && atTop ? 1 : 0,
-              y: location.pathname === "/" && atTop ? 0 : -4,
-            }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            aria-hidden={location.pathname !== "/" || !atTop}
-            className={`text-[10px] font-medium uppercase leading-none tracking-[0.04em] ${location.pathname === "/" && atTop ? "pointer-events-auto" : "pointer-events-none"}`}
-          >
-            Built by humans.{" "}
-            <a
-              href="/contact"
-              tabIndex={location.pathname === "/" && atTop ? 0 : -1}
-              onClick={handleContactClick}
-              className="underline decoration-1 underline-offset-[3px] transition-opacity duration-200 hover:opacity-60"
-            >
-              Talk to one
-              <span aria-hidden="true" className="ml-1 inline-block">
-                →
-              </span>
-            </a>
-          </motion.p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <motion.a
-            href="/contact"
-            onClick={handleContactClick}
-            data-blob
-            style={{ x: hireMagnetic.x, y: hireMagnetic.y }}
-            onPointerEnter={hireMorph.onPointerEnter}
-            onPointerMove={(e) => {
-              hireMorph.onPointerMove(e);
-              hireMagnetic.onPointerMove(e);
-            }}
-            onPointerLeave={(e) => {
-              hireMorph.onPointerLeave(e);
-              hireMagnetic.onPointerLeave(e);
-            }}
-            className={`group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ease-out ${
-              inverted
-                ? "bg-black text-white hover:bg-black/80"
-                : "bg-white text-black hover:bg-white/85"
-            }`}
-          >
-            <motion.span
-              aria-hidden="true"
-              className="cta-morph"
-              style={{
-                left: hireMorph.left,
-                top: hireMorph.top,
-                scale: hireMorph.scale,
-              }}
-            />
-            <span className="relative z-[1] font-[600]">Hire us</span>
-            <span className="relative z-[1] transition-transform duration-300 group-hover:translate-x-1">
-              <ArrowIcon />
-            </span>
-          </motion.a>
-
-          <button
-            type="button"
-            onClick={handleMenuToggle}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-            className="group flex h-10 w-10 flex-col items-center justify-center gap-[7px] rounded-full border border-current/50"
-          >
-            <span className="block h-[2.5px] w-6 bg-current" />
-            <span className="block h-[2.5px] w-6 origin-right bg-current transition-transform duration-300 ease-out group-hover:scale-x-[0.65]" />
-          </button>
-        </div>
+        <nav aria-label="Primary" className="flex items-center gap-7">
+          {navLinks
+            .filter((link) => link.href !== "/")
+            .map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => handleDesktopNavClick(e, link.href)}
+                aria-current={link.href === activeHref ? "page" : undefined}
+                className={`desktop-nav-link text-[13px] font-light tracking-[0.1em] transition-opacity duration-200 hover:opacity-60 ${
+                  link.href === activeHref ? "opacity-100" : "opacity-75"
+                }`}
+              >
+                {link.name}
+              </a>
+            ))}
+        </nav>
       </div>
 
       {/* Mobile bar: items-center centers both children on the same axis.
           The conflicting items-stretch was removed; the button also gets
           self-center so it stays centered even if the parent changes. */}
       <div className="flex h-[72px] items-center justify-between px-6 md:hidden">
-        <span className="relative size-10 shrink-0">
+        <span className="relative size-36 shrink-0">
           <img
             src={inverted ? header_logo_black : header_logo}
             className="h-full w-full object-contain"

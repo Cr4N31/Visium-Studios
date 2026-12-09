@@ -13,6 +13,7 @@ function Hero() {
     >
       <div
         aria-hidden="true"
+        data-cursor-theme="dark"
         className="hero-color-curve pointer-events-none absolute inset-x-0 bottom-0 z-0 md:h-[40%] h-[20%]"
       >
         <svg
@@ -21,12 +22,12 @@ function Hero() {
           className="h-full w-full"
         >
           <path
-            className="md:hidden"
+            className="pointer-events-auto md:hidden"
             d="M0 0 Q50 32 100 0 V100 H0 Z"
             fill="#0B0B0B"
           />
           <path
-            className="hidden md:block"
+            className="pointer-events-auto hidden md:block"
             d="M0 0 Q50 76 100 0 V100 H0 Z"
             fill="#0B0B0B"
           />

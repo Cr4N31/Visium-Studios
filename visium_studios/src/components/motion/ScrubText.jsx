@@ -1,49 +1,65 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { createElement, useRef } from "react";
-import useTouch from "./useTouch";
+import { useRef } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
 
-const MotionSpan = motion.span;
+function Word({ children, progress, range, dimmed }) {
+  const opacity = useTransform(progress, range, [dimmed, 1]);
+  return (
+    <motion.span
+      style={{ opacity }}
+      className="inline-block will-change-[opacity]"
+    >
+      {children}
+    </motion.span>
+  );
+}
 
-// Drive one word through its own viewport opacity range.
-function ScrubWord({ word, isTouch, reduceMotion }) {
+export default function ScrubText({
+  as = "p",
+  children,
+  className = "",
+  dimmed = 0.2,
+  // [when reveal starts, when it finishes], as "element edge viewport edge"
+  offset = ["start 0.85", "end 0.45"],
+}) {
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 0.85", "start 0.35"],
-  });
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.15, 1]);
+  const reduceMotion = useReducedMotion();
+  const Tag = motion[as] ?? motion.p;
+
+  const text = typeof children === "string" ? children : String(children);
+  const words = text.replace(/\s+/g, " ").trim().split(" ");
+
+  const { scrollYProgress } = useScroll({ target: ref, offset });
+
+  if (reduceMotion) {
+    return <Tag className={className}>{text}</Tag>;
+  }
 
   return (
-    <MotionSpan
-      ref={ref}
-      style={{ opacity: reduceMotion || isTouch ? 1 : opacity }}
-    >
-      {word}
-    </MotionSpan>
-  );
-}
-
-// Scrub each word from muted to full opacity as it moves through the viewport.
-function ScrubText({ children, text, as: Tag = "span", className = "" }) {
-  const content = String(text ?? children ?? "");
-  const words = content.trim().split(/\s+/).filter(Boolean);
-  const reduceMotion = useReducedMotion();
-  const isTouch = useTouch();
-
-  return createElement(
-    Tag,
-    { className },
-    words.map((word, index) => (
-      <span key={`${index}-${word}`}>
-        <ScrubWord
-          word={word}
-          isTouch={isTouch}
-          reduceMotion={reduceMotion}
-        />
-        {index < words.length - 1 ? " " : ""}
+    <Tag ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((word, i) => {
+          const start = i / words.length;
+          const end = (i + 1) / words.length;
+          return (
+            <span key={i}>
+              <Word
+                progress={scrollYProgress}
+                range={[start, end]}
+                dimmed={dimmed}
+              >
+                {word}
+              </Word>
+              {i < words.length - 1 ? " " : null}
+            </span>
+          );
+        })}
       </span>
-    )),
+    </Tag>
   );
 }
-
-export default ScrubText;

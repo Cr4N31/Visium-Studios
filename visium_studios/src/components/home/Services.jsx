@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
+  useInView,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -18,6 +20,28 @@ const MotionDiv = motion.div;
 // Pixel offset where cards pin. Keep in sync with the card-top custom property.
 const STICKY_TOP = 96;
 
+// ---- Conversion copy: edit here ------------------------------------------
+const CONTACT_PATH = "/contact"; // reads ?service=<slug> to pre-select a service
+const CTA_PRIMARY = "Book a free 20-min call";
+const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
+const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
+const TESTIMONIAL = null; // e.g. { quote: "…", name: "Name, Company" }
+const HOME_SERVICE_DESCRIPTIONS = {
+  "visual-systems":
+    "We create coherent visual systems that keep your brand recognizable across every touchpoint.",
+  "brand-identity":
+    "We define a distinctive identity grounded in your position, audience and ambition.",
+  "web-design":
+    "We design clear digital experiences that express your brand and guide people to the right next step.",
+  "web-development":
+    "We build reliable websites and flexible systems that support your business as it develops.",
+  "motion-3d":
+    "We use motion and 3D with purpose: to communicate character, clarify ideas and bring products to life.",
+  "product-design":
+    "We shape digital products around real user needs, with clear journeys and room to develop.",
+};
+// ---------------------------------------------------------------------------
+
 const Note = ({ children, className = "" }) => (
   <span
     className={`shrink-0 font-mono text-[11px] uppercase tracking-wide md:text-[13px] ${className}`}
@@ -26,10 +50,44 @@ const Note = ({ children, className = "" }) => (
   </span>
 );
 
-function Row({ s, index, reduce }) {
-  const trackRef = useRef(null);
+// Pill button with the magnetic + morph pointer effects. Reused for every CTA.
+function CtaButton({ to, children, className = "" }) {
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
+
+  return (
+    <MotionLink
+      to={to}
+      data-blob
+      style={{ x: magnetic.x, y: magnetic.y }}
+      onPointerEnter={morph.onPointerEnter}
+      onPointerMove={(event) => {
+        morph.onPointerMove(event);
+        magnetic.onPointerMove(event);
+      }}
+      onPointerLeave={(event) => {
+        morph.onPointerLeave(event);
+        magnetic.onPointerLeave(event);
+      }}
+      className={`hero-cta group relative isolate flex w-fit items-center justify-center gap-5 overflow-hidden rounded-full bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors ${className}`}
+    >
+      <motion.span
+        aria-hidden="true"
+        className="cta-morph"
+        style={{ left: morph.left, top: morph.top, scale: morph.scale }}
+      />
+      <span className="relative z-[1] font-semibold tracking-tight">
+        {children}
+      </span>
+      <span className="relative z-[1] leading-none font-semibold transition-transform duration-300 group-hover:translate-x-2">
+        →
+      </span>
+    </MotionLink>
+  );
+}
+
+function Row({ s, index, reduce }) {
+  const trackRef = useRef(null);
   const isTouch = useTouch();
 
   // Progress of the NEXT card travelling from the bottom of the viewport
@@ -67,7 +125,7 @@ function Row({ s, index, reduce }) {
         }}
       >
         <MotionDiv
-          className="relative grid h-full w-full grid-rows-[0.36fr_0.64fr] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.05fr_0.95fr] md:rounded-[2.25rem]"
+          className="relative grid h-full w-full grid-rows-[0.32fr_0.68fr] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.1fr_0.9fr] md:rounded-[2.25rem]"
           whileHover={
             reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }
           }
@@ -77,39 +135,47 @@ function Row({ s, index, reduce }) {
             <Note className="text-white/60">
               {String(index + 1).padStart(2, "0")} / {s.note}
             </Note>
-            <h3 className="mt-5 max-w-[11ch] text-[clamp(2.6rem,6.2vw,6rem)] leading-[0.88] tracking-[-0.065em]">
+            <h3 className="mt-4 max-w-[11ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88] tracking-[-0.065em]">
               {s.title}
             </h3>
-            <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-white/75 md:text-lg">
-              {s.description}
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
+              {HOME_SERVICE_DESCRIPTIONS[s.slug] ?? s.description}
             </p>
-            <MotionLink
-              to={`/services/${s.slug}`}
-              data-blob
-              style={{ x: magnetic.x, y: magnetic.y }}
-              onPointerEnter={morph.onPointerEnter}
-              onPointerMove={(event) => {
-                morph.onPointerMove(event);
-                magnetic.onPointerMove(event);
-              }}
-              onPointerLeave={(event) => {
-                morph.onPointerLeave(event);
-                magnetic.onPointerLeave(event);
-              }}
-              className="hero-cta group relative isolate mt-6 flex w-fit items-center justify-center gap-5 overflow-hidden rounded-full bg-white px-4 py-3 text-sm font-semibold uppercase tracking-tight text-black transition-colors"
-            >
-              <motion.span
-                aria-hidden="true"
-                className="cta-morph"
-                style={{ left: morph.left, top: morph.top, scale: morph.scale }}
-              />
-              <span className="relative z-[1] font-semibold tracking-tight">
+
+            {/* Result the visitor wants: add `outcome` to each serviceList item */}
+            {s.outcome && (
+              <p className="mt-4 max-w-[46ch] border-l-2 border-white/70 pl-3 text-sm leading-snug text-white/90 md:text-base">
+                Outcome: {s.outcome}
+              </p>
+            )}
+
+            {/* Optional anchors that pre-qualify leads: `timeline`, `price` */}
+            {(s.timeline || s.price) && (
+              <ul className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wide md:text-xs">
+                {[s.timeline, s.price].filter(Boolean).map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-full border border-white/25 px-3 py-1"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* One primary CTA per card (pre-tagged with the service),
+                one quiet secondary link */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <CtaButton to={`${CONTACT_PATH}?service=${s.slug}`}>
+                Book a call about this
+              </CtaButton>
+              <Link
+                to={`/services/${s.slug}`}
+                className="text-sm text-white/60 underline underline-offset-4 transition-colors hover:text-white"
+              >
                 Find out more
-              </span>
-              <span className="relative z-[1] leading-none font-semibold transition-transform duration-300 group-hover:translate-x-2">
-                →
-              </span>
-            </MotionLink>
+              </Link>
+            </div>
           </div>
 
           <div className="relative order-1 min-h-0 overflow-hidden bg-black/30 md:order-2 md:aspect-auto md:min-h-full">
@@ -133,25 +199,106 @@ function Row({ s, index, reduce }) {
   );
 }
 
-export default function Services() {
-  const reduce = useReducedMotion();
-  const headingRef = useRef(null);
+// Closing card: the stack ends on the conversion step. It sits in the slot
+// right after the last service, so the last service card's tracker fades it
+// out as this one arrives. It never fades itself.
+function FinalCard({ index, innerRef }) {
+  return (
+    <article
+      ref={innerRef}
+      id="book"
+      className="sticky top-[var(--card-top)] h-[var(--card-h)]"
+      style={{ zIndex: index + 1, marginTop: "var(--gap)" }}
+    >
+      <div className="grid h-full w-full grid-rows-[auto_1fr] overflow-hidden rounded-[1.5rem] border border-white/40 bg-[#141414] md:grid-rows-1 md:grid-cols-[1.1fr_0.9fr] md:rounded-[2.25rem]">
+        <div className="flex flex-col justify-center p-5 sm:p-7 md:px-10 md:py-7 lg:px-12 lg:py-8">
+          <Note className="text-white/60">Last step</Note>
+          <h3 className="mt-4 max-w-[12ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88] tracking-[-0.065em]">
+            Tell us what you need
+          </h3>
+          <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
+            A focused conversation about your objectives, the expertise
+            required, and a practical next step.
+          </p>
+          <div className="mt-6">
+            <CtaButton to={CONTACT_PATH}>Book my free call</CtaButton>
+          </div>
+          {TESTIMONIAL && (
+            <figure className="mt-6 max-w-[46ch] text-sm text-white/70">
+              <blockquote>“{TESTIMONIAL.quote}”</blockquote>
+              <figcaption className="mt-1 text-white/50">
+                {TESTIMONIAL.name}
+              </figcaption>
+            </figure>
+          )}
+        </div>
 
-  const { scrollYProgress: headingProgress } = useScroll({
-    target: headingRef,
-    offset: ["start start", "end start"],
+        {/* Intent carry-over: each chip opens the contact page pre-filled */}
+        <div className="flex flex-col justify-center gap-4 bg-[#1c1c1c] p-5 sm:p-7 md:px-10 lg:px-12">
+          <Note className="text-white/60">I’m interested in</Note>
+          <ul className="flex flex-wrap gap-2">
+            {serviceList.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  to={`${CONTACT_PATH}?service=${s.slug}`}
+                  className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
+                >
+                  {s.title}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                to={CONTACT_PATH}
+                className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
+              >
+                Not sure
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Services({ onFloatingCtaVisibilityChange }) {
+  const reduce = useReducedMotion();
+  const containerRef = useRef(null);
+  const finalRef = useRef(null);
+
+  // Floating "book a call" bar: on once the stack starts, off while the
+  // closing card is on screen and after the stack ends.
+  const { scrollYProgress: stackProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 30%", "end end"],
   });
-  const arrowRotation = useTransform(headingProgress, [0, 1], [45, -45]);
+  const [stackActive, setStackActive] = useState(false);
+  useMotionValueEvent(stackProgress, "change", (v) =>
+    setStackActive(v > 0 && v < 1),
+  );
+  const finalInView = useInView(finalRef, { amount: 0.4 });
+  const showBar = stackActive && !finalInView;
+
+  useEffect(() => {
+    onFloatingCtaVisibilityChange?.(showBar);
+  }, [onFloatingCtaVisibilityChange, showBar]);
+
+  useEffect(
+    () => () => onFloatingCtaVisibilityChange?.(false),
+    [onFloatingCtaVisibilityChange],
+  );
 
   return (
+    // The rounded, lit top edge and upward shadow make this section read as
+    // a sheet sliding over the one before it (see StackUnder in Home).
     <section
       id="services"
-      className="relative bg-[#0B0B0B] py-8 text-white md:py-12"
+      className="relative rounded-t-[2rem] border-t border-white/10 bg-[#0B0B0B] py-8 text-white shadow-[0_-40px_80px_rgba(0,0,0,0.7)] md:rounded-t-[3rem] md:py-12"
     >
-      <motion.div
-        ref={headingRef}
-        className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-[1fr_auto] items-end gap-2 md:mb-16 md:gap-4"
-      >
+      {/* Header: same pattern as the other sections.
+          Big left title, supporting text on the right. */}
+      <div className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-1 items-start gap-6 md:mb-16 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-x-10 lg:gap-x-16">
         <h2 className="flex flex-col text-[clamp(1.9rem,12vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,14vw,12rem)]">
           <span>
             <TextScramble>Our</TextScramble>
@@ -160,32 +307,69 @@ export default function Services() {
             <TextScramble>Services</TextScramble>
           </span>
         </h2>
-        <motion.svg
-          aria-hidden="true"
-          viewBox="0 0 100 100"
-          fill="none"
-          style={{ rotate: reduce ? 45 : arrowRotation }}
-          className="mb-[0.05em] h-[clamp(1.75rem,8vw,8rem)] w-[clamp(1.75rem,8vw,8rem)] stroke-current stroke-[7.25] md:h-[clamp(3.5rem,10vw,8rem)] md:w-[clamp(3.5rem,10vw,8rem)]"
-        >
-          <path d="M12 88 88 12M12 88 18 28M12 88 72 82" />
-        </motion.svg>
-      </motion.div>
+        <div className="min-w-0">
+          <h3 className="max-w-[12ch] text-[clamp(1.6rem,2.8vw,3rem)] leading-[1.05] tracking-[-0.03em]">
+            Expertise, brought together.
+          </h3>
+          <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/70 md:text-base">
+            We coordinate strategy, creative, digital and technology
+            capabilities around your business and the work ahead.
+          </p>
+        </div>
+      </div>
 
       {/* Do NOT add overflow-hidden here or on any ancestor: it breaks sticky.
           --card-h = card height, --gap = breathing room between cards */}
-      <div className="site-container relative [--card-top:6rem] [--card-h:90vh] [--gap:12vh] md:[--card-h:82vh] md:[--gap:20vh]">
-        {serviceList.map((s, index) => (
-          <Row key={s.slug} s={s} index={index} reduce={reduce} />
-        ))}
+      <div
+        ref={containerRef}
+        className="site-container relative [--card-top:6rem] [--card-h:90vh] [--gap:12vh] md:[--card-h:82vh] md:[--gap:20vh] lg:grid lg:grid-cols-[16rem_1fr] lg:gap-10"
+      >
+        {/* Sticky rail (desktop only): keeps the CTA in view for the whole stack */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-[var(--card-top)] flex flex-col gap-4 rounded-[1.5rem] border border-white/15 bg-[#141414] p-5">
+            <p className="text-sm leading-snug text-white/70">{RAIL_LABEL}</p>
+            <CtaButton to={CONTACT_PATH}>{CTA_PRIMARY}</CtaButton>
+            <Note className="text-white/50">{TRUST_LINE}</Note>
+          </div>
+        </aside>
 
-        {/* Tail spacer: must equal card height + gap so the last card stays
-            pinned while it fades out and the next section rises */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none"
-          style={{ height: "calc(var(--card-h) + var(--gap))" }}
-        />
+        <div className="relative">
+          {serviceList.map((s, index) => (
+            <Row key={s.slug} s={s} index={index} reduce={reduce} />
+          ))}
+
+          <FinalCard index={serviceList.length} innerRef={finalRef} />
+
+          {/* Short tail so the closing card stays pinned a moment before the
+              next section arrives */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none"
+            style={{ height: "8vh" }}
+          />
+        </div>
       </div>
+
+      {/* Floating CTA bar (all screen sizes, essential on mobile where the
+          rail is hidden) */}
+      <motion.div
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+        initial={false}
+        animate={{ y: showBar ? 0 : 140, opacity: showBar ? 1 : 0 }}
+        transition={{ duration: reduce ? 0 : DUR.s, ease: EASE }}
+        aria-hidden={!showBar}
+      >
+        <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-white py-2 pl-5 pr-2 text-sm text-black">
+          <span>Looking for the right expertise? Talk with our team.</span>
+          <Link
+            to={CONTACT_PATH}
+            tabIndex={showBar ? 0 : -1}
+            className="rounded-full bg-black px-4 py-2 font-semibold uppercase tracking-tight text-white"
+          >
+            Book a call
+          </Link>
+        </div>
+      </motion.div>
     </section>
   );
 }

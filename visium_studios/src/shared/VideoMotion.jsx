@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -13,13 +17,23 @@ import { useLenis } from "../components/motion/lenisContext";
 import { DUR, EASE } from "../lib/motion";
 
 const SRC = "/assets/video/final_motion.mp4";
-const CURSOR_WIDTH = 160;
-const CURSOR_HEIGHT = 48;
 const MotionDiv = motion.div;
 const MotionButton = motion.button;
-const MotionSpan = motion.span;
 
-const labelFor = (playing) => (playing ? "Pause" : "Play");
+// --- Scroll choreography (all distances are fractions of viewport height) ---
+const GROW = 0.9; // max scroll distance the growth is spread over
+const INSET = 0.9; // panel starts at 90% of the viewport width (5% padding each side)
+const MIN_GROW_END = 0.35; // growth never finishes sooner than this
+const HOLD = 0.7; // scroll distance the frame stays pinned, full screen
+const RELEASE = 1.0; // scroll distance it takes to shrink and leave
+const PANEL_RADIUS = 8; // px, matches the reference panel corners
+const COVER_BLEED = 1.08; // overscale so no edge gaps show while pinned
+
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+const smooth = (t) => {
+  const c = clamp01(t);
+  return c * c * (3 - 2 * c);
+};
 
 function SoundToggle({ muted, onToggle, className = "", ...rest }) {
   return (
@@ -45,89 +59,126 @@ function SoundToggle({ muted, onToggle, className = "", ...rest }) {
 }
 
 function VideoMotion({ src = SRC }) {
+  // wrapRef is the untransformed layout box. It keeps the original size and
+  // position, so the page structure never changes. Only the inner frame moves.
   const wrapRef = useRef(null);
   const coverRef = useRef(null);
   const bigRef = useRef(null);
   const resume = useRef({ time: 0, playing: true });
+  const geo = useRef({ ready: false, start: 0, base: 1, scale: 1, vh: 800 });
 
   const [muted, setMuted] = useState(true);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(true);
-  const [overUI, setOverUI] = useState(false);
   const [hovering, setHovering] = useState(false);
   const reduceMotion = useReducedMotion();
-  const [isTouch, setIsTouch] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(hover: none)").matches,
-  );
   const lenis = useLenis();
 
-  const { scrollYProgress } = useScroll({
-    target: wrapRef,
-    offset: ["start end", "start center"],
+  const { scrollY } = useScroll();
+
+  // Measure where the panel sits in the document and how far it must scale
+  // to cover the screen.
+  const measure = useCallback(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const centreInPage = rect.top + window.scrollY + rect.height / 2;
+    geo.current = {
+      ready: true,
+      // scrollY at which the panel's centre sits at the viewport centre
+      start: centreInPage - vh / 2,
+      // resting size: inset from the screen edges like the reference
+      base: Math.min(1, (vw * INSET) / rect.width),
+      // size that covers the whole screen
+      scale: Math.max(vw / rect.width, vh / rect.height) * COVER_BLEED,
+      vh,
+    };
+    scrollY.set(window.scrollY); // refresh derived values
+  }, [scrollY]);
+
+  useLayoutEffect(() => {
+    measure();
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
+    ro?.observe(document.body);
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    const late = setTimeout(measure, 600); // after images and fonts settle
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
+      clearTimeout(late);
+    };
+  }, [measure]);
+
+  // Key scroll positions. Growth starts at the very first scroll (never
+  // before), so the page loads with the inset panel exactly at rest.
+  const windows = () => {
+    const { start, vh } = geo.current;
+    const growEnd = Math.max(start, MIN_GROW_END * vh);
+    const growStart = Math.max(0, growEnd - GROW * vh);
+    const pinEnd = growEnd + HOLD * vh;
+    const releaseEnd = pinEnd + RELEASE * vh;
+    return { start, growStart, growEnd, pinEnd, releaseEnd };
+  };
+
+  // 0 = resting inset panel, 1 = covering the screen
+  const expansion = useTransform(scrollY, (y) => {
+    if (!geo.current.ready) return 0;
+    const w = windows();
+    if (y <= w.growStart) return 0;
+    if (y < w.growEnd) return (y - w.growStart) / (w.growEnd - w.growStart);
+    if (y <= w.pinEnd) return 1;
+    if (y < w.releaseEnd) {
+      return 1 - smooth((y - w.pinEnd) / (w.releaseEnd - w.pinEnd));
+    }
+    return 0;
   });
-  const frameScale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
-  const frameRadius = useTransform(scrollYProgress, [0, 1], [48, 8]);
+
+  // Once the panel is centred, offset it by the scroll distance so it stays
+  // put on screen. On release the offset eases back to zero.
+  const frameY = useTransform(scrollY, (y) => {
+    if (!geo.current.ready) return 0;
+    const w = windows();
+    if (y <= w.start) return 0;
+    if (y <= w.pinEnd) return y - w.start;
+    if (y < w.releaseEnd) {
+      return (
+        (w.pinEnd - w.start) *
+        (1 - smooth((y - w.pinEnd) / (w.releaseEnd - w.pinEnd)))
+      );
+    }
+    return 0;
+  });
+
+  const frameScale = useTransform(expansion, (e) => {
+    const { base, scale } = geo.current;
+    return base + (scale - base) * e;
+  });
+  const frameRadius = useTransform(expansion, (e) => PANEL_RADIUS * (1 - e));
   const frameClipPath = useTransform(
     frameRadius,
-    (value) => `inset(0 round ${value}px)`,
+    (r) => `inset(0 round ${r}px)`,
   );
-  const coverScale = useTransform(scrollYProgress, [0, 1], [1.35, 1]);
+  // The dark tint fades as the video fills the screen
+  const tintFade = useTransform(expansion, [0, 1], [1, 0.35]);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(hover: none)");
-    const updateTouch = (event) => setIsTouch(event.matches);
-    mediaQuery.addEventListener("change", updateTouch);
-    return () => mediaQuery.removeEventListener("change", updateTouch);
-  }, []);
-
-  const mx = useMotionValue(-200);
-  const my = useMotionValue(-200);
-  const sx = useSpring(mx, { stiffness: 600, damping: 40, mass: 0.4 });
-  const sy = useSpring(my, { stiffness: 600, damping: 40, mass: 0.4 });
-
-  const moveCursor = (e) => {
-    mx.set(e.clientX - CURSOR_WIDTH / 2);
-    my.set(e.clientY - CURSOR_HEIGHT / 2);
-  };
-
-  // Hovering over the cover only drives the cursor; clicking opens the video.
-  const handleEnter = (e) => {
-    if (e.pointerType !== "mouse") return;
-    const x = e.clientX - CURSOR_WIDTH / 2;
-    const y = e.clientY - CURSOR_HEIGHT / 2;
-    mx.jump(x);
-    my.jump(y);
-    sx.jump(x);
-    sy.jump(y);
-    setHovering(true);
-  };
-
-  const handleMove = (e) => {
-    if (e.pointerType !== "mouse") return;
-    moveCursor(e);
-    if (!hovering && !open) setHovering(true);
-  };
-
-  const handleLeave = () => {
-    setHovering(false);
-    setOverUI(false);
-  };
-
-  // Click is what expands the video.
   const openOverlay = () => {
     if (open) return;
     resume.current.playing = true;
     setPlaying(true);
-    setOverUI(false);
     setOpen(true);
   };
 
   const closeOverlay = () => {
     const big = bigRef.current;
     if (big) resume.current = { time: big.currentTime, playing: !big.paused };
-    setOverUI(false);
     setHovering(false);
     setOpen(false);
   };
@@ -145,7 +196,12 @@ function VideoMotion({ src = SRC }) {
     setMuted(next);
   };
 
-  // Escape to close, lock page scroll, hide the site's custom cursor while open
+  const handleCoverEnter = (event) => {
+    if (event.pointerType === "mouse") setHovering(true);
+  };
+  const handleCoverLeave = () => setHovering(false);
+
+  // Escape to close and lock page scroll while the overlay is open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -172,73 +228,68 @@ function VideoMotion({ src = SRC }) {
     else v.play().catch(() => {});
   }, [open]);
 
-  const uiHover = {
-    onPointerEnter: () => setOverUI(true),
-    onPointerLeave: () => setOverUI(false),
-  };
-
-  const showCursor = hovering || open;
-
   return (
     <>
+      {/* Layout box: identical size and position to the original panel */}
       <div
         ref={wrapRef}
-        role="button"
-        tabIndex={0}
-        aria-label="Play show reel"
-        onPointerEnter={handleEnter}
-        onPointerMove={handleMove}
-        onPointerLeave={handleLeave}
-        onClick={openOverlay}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openOverlay();
-          }
-        }}
-        className="relative flex aspect-[4/3] md:aspect-[3.17/1] rounded-3xl w-full cursor-none items-center justify-center [@media(hover:none)]:cursor-pointer"
-        style={{
-          scale: reduceMotion || isTouch ? 1 : frameScale,
-          clipPath:
-            reduceMotion || isTouch ? "inset(0 round 8px)" : frameClipPath,
-        }}
+        className="relative aspect-[4/3] w-full md:aspect-[3.17/1]"
       >
-        <video
-          ref={coverRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg"
-          aria-hidden="true"
-          tabIndex={-1}
-          disablePictureInPicture
-          className="pointer-events-none absolute inset-0 rounded-3xl h-full w-full object-cover"
-          style={{ scale: reduceMotion || isTouch ? 1 : coverScale }}
+        <MotionDiv
+          data-cursor="play"
+          role="button"
+          tabIndex={0}
+          aria-label="Play show reel"
+          onPointerEnter={handleCoverEnter}
+          onPointerLeave={handleCoverLeave}
+          onClick={openOverlay}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openOverlay();
+            }
+          }}
+          className="absolute inset-0 flex items-center justify-center rounded-lg [@media(hover:none)]:cursor-pointer"
+          style={
+            reduceMotion
+              ? { clipPath: `inset(0 round ${PANEL_RADIUS}px)` }
+              : {
+                  scale: frameScale,
+                  y: frameY,
+                  clipPath: frameClipPath,
+                  willChange: "transform, clip-path",
+                }
+          }
         >
-          <source src={src} type="video/mp4" />
-        </video>
+          <video
+            ref={coverRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg"
+            aria-hidden="true"
+            tabIndex={-1}
+            disablePictureInPicture
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          >
+            <source src={src} type="video/mp4" />
+          </video>
 
-        {/* Dark tint: video stays visible underneath, lightens on hover */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute rounded-3xl inset-0 z-10 bg-[#0B0B0B] transition-opacity duration-300 ${
-            hovering ? "opacity-35" : "opacity-55"
-          }`}
-        />
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex items-end justify-between gap-2 sm:inset-x-5 sm:bottom-5"
-        >
-          <span className="max-w-[65%] text-[8px] font-medium uppercase leading-tight tracking-[0.12em] text-white sm:text-[10px] sm:tracking-[0.16em]">
-            [ REEL - BRAND WORK IN MOTION ]
-          </span>
-          <span className="flex h-8 shrink-0 items-center justify-center border border-[#F4F4F1]/70 bg-[#F4F4F1] px-3 text-[9px] font-medium uppercase tracking-[0.1em] text-[#0B0B0B] backdrop-blur-sm sm:h-10 sm:px-4 sm:text-xs">
-            [Expand]
-          </span>
-        </div>
+          {/* Dark tint: video stays visible underneath, lightens on hover */}
+          <MotionDiv
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={{ opacity: reduceMotion ? 1 : tintFade }}
+          >
+            <div
+              className={`h-full w-full bg-[#0B0B0B] transition-opacity duration-300 ${
+                hovering ? "opacity-35" : "opacity-55"
+              }`}
+            />
+          </MotionDiv>
+        </MotionDiv>
       </div>
 
       {createPortal(
@@ -247,18 +298,18 @@ function VideoMotion({ src = SRC }) {
             <MotionDiv
               key="overlay"
               data-video-overlay
-              className="fixed inset-0 z-[150] flex cursor-none items-center justify-center p-3 sm:p-6"
+              data-cursor-theme="dark"
+              className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: DUR.s, ease: EASE }}
-              onPointerMove={moveCursor}
             >
               <MotionButton
                 type="button"
                 aria-label="Close video"
                 onClick={closeOverlay}
-                className="absolute inset-0 cursor-none bg-[#0B0B0B]/55 backdrop-blur-md"
+                className="absolute inset-0 bg-[#0B0B0B]/55 backdrop-blur-md"
               />
               <MotionDiv
                 className="relative z-10 flex max-h-[84dvh] max-w-[94vw] items-center justify-center overflow-hidden bg-[#F4F4F1]"
@@ -301,12 +352,7 @@ function VideoMotion({ src = SRC }) {
                     transition: { duration: DUR.s, ease: EASE },
                   }}
                 >
-                  <SoundToggle
-                    muted={muted}
-                    onToggle={toggleSound}
-                    className="cursor-none"
-                    {...uiHover}
-                  />
+                  <SoundToggle muted={muted} onToggle={toggleSound} />
                 </MotionDiv>
 
                 <MotionButton
@@ -316,7 +362,6 @@ function VideoMotion({ src = SRC }) {
                     e.stopPropagation();
                     closeOverlay();
                   }}
-                  {...uiHover}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{
                     opacity: 1,
@@ -327,7 +372,7 @@ function VideoMotion({ src = SRC }) {
                     opacity: 0,
                     transition: { duration: DUR.s, ease: EASE },
                   }}
-                  className="absolute right-3 top-3 z-20 flex h-10 w-10 cursor-none items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
+                  className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-[#0B0B0B]/80 text-white"
                 >
                   <svg
                     width="16"
@@ -342,30 +387,6 @@ function VideoMotion({ src = SRC }) {
                   </svg>
                 </MotionButton>
               </MotionDiv>
-            </MotionDiv>
-          )}
-
-          {/* One white circle cursor: "Show reel" over the small video,
-              Play/Pause inside the expanded overlay. */}
-          {showCursor && (
-            <MotionDiv
-              key="cursor"
-              aria-hidden
-              className="pointer-events-none fixed left-0 top-0 z-[210] flex items-center justify-center whitespace-nowrap rounded-full bg-white px-4 text-[10px] font-medium uppercase tracking-[0.1em] text-black [@media(hover:none)]:hidden"
-              style={{
-                x: sx,
-                y: sy,
-                width: CURSOR_WIDTH,
-                height: CURSOR_HEIGHT,
-              }}
-              initial={{ scale: 0 }}
-              animate={{ scale: overUI ? 0.14 : 1 }}
-              exit={{ scale: 0 }}
-              transition={{ duration: DUR.s, ease: EASE }}
-            >
-              <MotionSpan animate={{ opacity: overUI ? 0 : 1 }}>
-                {open ? labelFor(playing) : "Click to expand"}
-              </MotionSpan>
             </MotionDiv>
           )}
         </AnimatePresence>,

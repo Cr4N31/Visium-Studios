@@ -1,42 +1,31 @@
 import { useRef } from "react";
-import { useAnimationFrame, useInView, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "framer-motion";
 import { toolLogos } from "../data/toolLogos";
 
-const SPIN_SPEED = 7; // degrees per second, so a full turn takes about 51s
-const PER_RING = 24; // slots per ring, filled by cycling through the logos
-const TILT = -4; // degrees; negative drops the near side, as if looking down on the ring
+const IDLE_SPEED = 1 / 70; // standalone: one full loop of the row every 70s
+const LINKED_IDLE_SPEED = 1 / 400; // linked to a progress value: only a faint drift
+const PROGRESS_TRAVEL = 0.6; // fraction of one loop the row travels over the whole pinned scroll
+const PER_SET = 16; // tiles in one loop, filled by cycling through the logos
+const COPIES = 4; // loops laid end to end so the row never runs out on wide screens
+const MotionDiv = motion.div;
 
 // Fade the left and right edges out
 const EDGE_MASK =
   "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)";
 
-const ringTransform = (angle) =>
-  `translateZ(calc(var(--r) * -1)) rotateX(${TILT}deg) rotateY(${angle}deg)`;
+const SET = Array.from(
+  { length: PER_SET },
+  (_, i) => toolLogos[i % toolLogos.length],
+);
 
-// `phase` shifts the ring by a fraction of one step so the two rows stagger
-function buildRing(logoOffset, phase) {
-  return Array.from({ length: PER_RING }, (_, i) => ({
-    logo: toolLogos[(i + logoOffset) % toolLogos.length],
-    angle: (360 / PER_RING) * (i + phase),
-  }));
-}
-
-const RINGS = [
-  {
-    id: "outer",
-    items: buildRing(0, 0),
-    top: "22%",
-    radius: "var(--ring-r)",
-    size: "var(--badge)",
-  },
-  {
-    id: "inner",
-    items: buildRing(5, 0.5),
-    top: "52%",
-    radius: "calc(var(--ring-r) * 0.86)",
-    size: "calc(var(--badge) * 0.78)",
-  },
-];
+const wrap = (n) => ((n % 1) + 1) % 1;
 
 function LogoMark({ logo }) {
   // Placeholder: no SVG yet, show the initials instead
@@ -47,7 +36,7 @@ function LogoMark({ logo }) {
       .join("")
       .slice(0, 2);
     return (
-      <span className="font-mono uppercase tracking-wide text-white/50">
+      <span className="font-mono text-[calc(var(--tile)*0.26)] uppercase tracking-wide">
         {initials}
       </span>
     );
@@ -67,83 +56,104 @@ function LogoMark({ logo }) {
   );
 }
 
-function ToolsRing() {
-  const sectionRef = useRef(null);
-  const ringRefs = useRef([]);
-  const angle = useRef(0);
+// className: spacing around the row
+// scrollFactor: standalone mode only, loops travelled per pixel scrolled
+// progress: optional framer-motion value (0..1) from a parent. When given, the
+//   row's position is a fixed ratio of that value, so it meshes with whatever
+//   else reads the same value. Idle drift drops to a whisper.
+function ToolsRing({
+  className = "mt-12 md:mt-24",
+  scrollFactor = 0,
+  progress,
+  themeProgress,
+}) {
+  const rootRef = useRef(null);
+  const trackRef = useRef(null);
+  const idle = useRef(0); // loops travelled by idle drift
 
-  const inView = useInView(sectionRef, { margin: "100px" });
+  const inView = useInView(rootRef, { margin: "100px" });
   const reduce = useReducedMotion();
+  const defaultThemeProgress = useMotionValue(0);
+  const activeThemeProgress = themeProgress || defaultThemeProgress;
+  const tileBackground = useTransform(
+    activeThemeProgress,
+    [0, 1],
+    ["#141414", "#e9e9e6"],
+  );
+  const tileForeground = useTransform(
+    activeThemeProgress,
+    [0, 1],
+    ["rgba(255,255,255,0.45)", "rgba(11,11,11,0.55)"],
+  );
+  const tileShadow = useTransform(
+    activeThemeProgress,
+    [0, 1],
+    ["0 0 0 1px rgba(255,255,255,0.1)", "0 0 0 1px rgba(11,11,11,0.12)"],
+  );
 
-  // Written straight to the DOM, so spinning never triggers a React render
+  // Written straight to the DOM, so moving never triggers a React render
   useAnimationFrame((_, delta) => {
-    if (!inView || reduce) return;
-    angle.current = (angle.current - SPIN_SPEED * (delta / 1000)) % 360;
-    const transform = ringTransform(angle.current);
-    ringRefs.current.forEach((el) => {
-      if (el) el.style.transform = transform;
-    });
+    if (!inView || reduce || !trackRef.current) return;
+
+    const speed = progress ? LINKED_IDLE_SPEED : IDLE_SPEED;
+    idle.current = wrap(idle.current + speed * (delta / 1000));
+
+    const driven = progress
+      ? progress.get() * PROGRESS_TRAVEL
+      : window.scrollY * scrollFactor;
+
+    // One loop is 1/COPIES of the track, so the jump back is invisible
+    const x = wrap(idle.current + driven) * (100 / COPIES);
+    trackRef.current.style.transform = `translate3d(${-x}%,0,0)`;
   });
 
   return (
-    <section
-      ref={sectionRef}
+    <div
+      ref={rootRef}
       role="img"
       aria-label={`Tools we use: ${toolLogos.map((l) => l.name).join(", ")}`}
-      className="relative mt-12 md:mt-24 select-none overflow-hidden bg-[#0B0B0B]"
+      className={`relative ${className} select-none overflow-hidden py-4`}
       style={{
         maskImage: EDGE_MASK,
         WebkitMaskImage: EDGE_MASK,
-        height: "clamp(10rem, 18vw, 17rem)",
-        "--ring-r": "clamp(16rem, 60vw, 60rem)",
-        "--badge": "clamp(2.5rem, 5.4vw, 5rem)",
+        "--tile": "clamp(3.5rem, 5.8vw, 5.25rem)",
+        "--gap": "clamp(0.75rem, 1.2vw, 1.1rem)",
       }}
     >
       <div
-        className="absolute inset-0"
-        style={{ perspective: "calc(var(--ring-r) * 2.2)" }}
+        ref={trackRef}
+        className="flex w-max will-change-transform"
+        style={{ transform: "translate3d(0,0,0)" }}
       >
-        {RINGS.map((ring, ringIndex) => (
-          <div
-            key={ring.id}
-            ref={(el) => (ringRefs.current[ringIndex] = el)}
-            className="absolute left-1/2 h-0 w-0 [transform-style:preserve-3d]"
-            style={{
-              top: ring.top,
-              "--r": ring.radius,
-              "--s": ring.size,
-              transform: ringTransform(0),
-            }}
-          >
-            {ring.items.map(({ logo, angle: itemAngle }, i) => (
+        {Array.from({ length: COPIES }, (_, copy) =>
+          SET.map((logo, i) => (
+            <MotionDiv
+              key={`${copy}-${i}`}
+              aria-hidden="true"
+              className="flex shrink-0 items-center justify-center rounded-[26%]"
+              style={{
+                width: "var(--tile)",
+                height: "var(--tile)",
+                marginRight: "var(--gap)",
+                backgroundColor: tileBackground,
+                color: tileForeground,
+                boxShadow: tileShadow,
+              }}
+            >
               <div
-                key={i}
-                className="absolute left-1/2 top-1/2 flex items-center justify-center rounded-full bg-neutral-900 text-white ring-1 ring-white/15"
                 style={{
-                  width: "var(--s)",
-                  height: "var(--s)",
-                  marginLeft: "calc(var(--s) / -2)",
-                  marginTop: "calc(var(--s) / -2)",
-                  fontSize: "calc(var(--s) * 0.3)",
-                  transform: `rotateY(${itemAngle}deg) translateZ(var(--r))`,
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
+                  width: `${48 * logo.scale}%`,
+                  height: `${48 * logo.scale}%`,
                 }}
+                className="flex items-center justify-center"
               >
-                <div
-                  style={{
-                    width: `${55 * logo.scale}%`,
-                    height: `${55 * logo.scale}%`,
-                  }}
-                >
-                  <LogoMark logo={logo} />
-                </div>
+                <LogoMark logo={logo} />
               </div>
-            ))}
-          </div>
-        ))}
+            </MotionDiv>
+          )),
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 

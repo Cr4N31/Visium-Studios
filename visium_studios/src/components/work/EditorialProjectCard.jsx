@@ -7,7 +7,12 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
 
-function EditorialProjectCard({ project, linkState, animateEntrance = true }) {
+function EditorialProjectCard({
+  project,
+  linkState,
+  animateEntrance = true,
+  desktopAspect = "md:aspect-[5/2]",
+}) {
   const imageSrc = project.coverImage ?? project.thumbnail;
 
   return (
@@ -25,7 +30,7 @@ function EditorialProjectCard({ project, linkState, animateEntrance = true }) {
             state={linkState}
             image={imageSrc}
             alt={project.title}
-            className="block relative aspect-[16/12] md:aspect-[5/2] overflow-hidden rounded-lg bg-white/5"
+            className={`block relative aspect-[16/12] ${desktopAspect} overflow-hidden rounded-lg bg-white/5`}
           >
             <img
               src={imageSrc}

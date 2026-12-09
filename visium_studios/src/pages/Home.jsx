@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import Hero from "../components/home/Hero";
 import StackedHero from "../shared/StackedHero";
+import StackUnder from "../shared/StackUnder";
 import FeaturedWork from "../components/home/FeaturedWork";
 import Studio from "../components/home/Studio";
 import StudioNotes from "../components/home/StudioNotes";
@@ -9,8 +10,12 @@ import Services from "../components/home/Services";
 import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
 import useScrollMemory from "../hooks/useScrollMemory";
+import Process from "../components/home/Process";
+import ProcessAnimation from "../components/home/ProcessAnimation";
+import Testimonials from "../components/home/Testimonials";
+import FAQ from "../components/home/FAQ";
 
-function Home({ onThemeChange }) {
+function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
   const themeRef = useRef(null);
   const nextSectionRef = useRef(null);
   useScrollMemory();
@@ -56,24 +61,31 @@ function Home({ onThemeChange }) {
   return (
     <main className="home-page">
       <div className="bg-[#0B0B0B]">
-        <StackedHero extraScrollVh={45} nextRef={nextSectionRef}>
-          <Hero />
-        </StackedHero>
+        <Hero />
       </div>
 
       <div ref={nextSectionRef} className="relative z-10 bg-[#0B0B0B]">
         <div className="flex flex-col gap-12 py-8">
           <About />
-          <Services />
           <div id="work-preview">
             <FeaturedWork />
           </div>
+          {/* <div data-header-theme="light">
+            <HowWeWork />
+          </div>*/}
+
+          <StackUnder under={<Process />}>
+            <Services
+              onFloatingCtaVisibilityChange={onServiceCtaVisibilityChange}
+            />
+          </StackUnder>
+
+          <ProcessAnimation />
           <div id="studio-preview">
             <Studio />
           </div>
-          <div data-header-theme="light">
-            <HowWeWork />
-          </div>
+          <Testimonials />
+          <FAQ />
           <div id="studio-notes">
             <StudioNotes />
           </div>

@@ -29,6 +29,7 @@ import ProjectBriefForm from "./components/project/ProjectBriefForm";
 import SeoMetadata from "./shared/SeoMetadata";
 import SmoothScroll from "./components/motion/SmoothScroll";
 import Intro from "./components/motion/Intro";
+import WorkComingSoonDialog from "./shared/WorkComingSoonDialog";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
@@ -62,6 +63,7 @@ function App() {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const [homeInverted, setHomeInverted] = useState(isHomePage);
+  const [serviceCtaVisible, setServiceCtaVisible] = useState(false);
   const mainRef = useRef(null);
 
   useEffect(() => {
@@ -75,17 +77,13 @@ function App() {
 
   const isBrandingPage = location.pathname === "/branding";
   const isInsightArticlePage = /^\/insights\/[^/]+\/?$/.test(location.pathname);
-  const isCaseStudyPage = /^\/work\/[^/]+$/.test(location.pathname);
+  const isCaseStudyPage = /^\/work\/[^/]+\/?$/.test(location.pathname);
+  const isWorkArea = /^\/work(?:\/[^/]+)?\/?$/.test(location.pathname);
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
   const showFloatingProjectCta = !/^\/(contact|startaproject)\/?$/.test(
     location.pathname,
   );
   const showFooter = !isCaseStudyPage && !isInsightArticlePage && !isServiceDetailPage;
-  const cursorInverted = isBrandingPage
-    ? false
-    : isInsightArticlePage
-      ? true
-      : homeInverted;
   const headerInverted = isBrandingPage
     ? false
     : isInsightArticlePage
@@ -95,7 +93,8 @@ function App() {
   return (
     <SmoothScroll>
       <CurtainNavigationProvider>
-        <div className="relative overflow-x-clip bg-[#0B0B0B] text-white">
+        <>
+          <div className="relative overflow-x-clip bg-[#0B0B0B] text-white">
           <div
             ref={mainRef}
             className="relative z-10 bg-[#0B0B0B] text-white"
@@ -104,13 +103,25 @@ function App() {
           <ScrollToTop />
           <ScrollToHash />
           <SeoMetadata />
-          <CustomCursor inverted={cursorInverted} />
+          <CustomCursor />
           {!isInsightArticlePage && !isServiceDetailPage && (
             <Header inverted={headerInverted} />
           )}
-          {showFloatingProjectCta && <FloatingProjectCta />}
+          {showFloatingProjectCta && (
+            <FloatingProjectCta
+              hideOnMobile={isHomePage && serviceCtaVisible}
+            />
+          )}
           <Routes>
-            <Route path="/" element={<Home onThemeChange={setHomeInverted} />} />
+            <Route
+              path="/"
+              element={
+                <Home
+                  onThemeChange={setHomeInverted}
+                  onServiceCtaVisibilityChange={setServiceCtaVisible}
+                />
+              }
+            />
             <Route path="/work" element={<Work />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/capabilities" element={<Capabilities />} />
@@ -146,7 +157,9 @@ function App() {
               revealRef={isHomePage ? mainRef : null}
             />
           )}
-        </div>
+          </div>
+          {isWorkArea && <WorkComingSoonDialog />}
+        </>
       </CurtainNavigationProvider>
     </SmoothScroll>
   );

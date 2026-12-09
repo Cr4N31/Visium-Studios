@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import ScrubText from "../../shared/ScrubText";
 
 // Screen rectangle inside room.webp, as percentages of the image
 const SCREEN = { left: 34.04, top: 34.2, width: 31.8, height: 31.83 };
@@ -140,7 +141,7 @@ function StudioEnvironment() {
 
             <Motion.figcaption
               style={{ opacity: uiOpacity }}
-                className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-[var(--content-gutter)] pb-5 pt-20 sm:flex-row sm:items-end sm:justify-between sm:pb-8"
+              className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-[var(--content-gutter)] pb-5 pt-20 sm:flex-row sm:items-end sm:justify-between sm:pb-8"
             >
               <span className="max-w-2xl text-xl leading-tight tracking-[-0.03em] text-white sm:text-2xl md:text-4xl">
                 Good work comes from looking at the same problem from different
@@ -151,19 +152,25 @@ function StudioEnvironment() {
         </div>
       </div>
 
-      <div className="px-[var(--content-gutter)] pb-20 md:pb-32">
-        <div className="mx-auto max-w-[1600px]">
-          <div className="grid gap-8 border-b border-white/15 pb-8 md:grid-cols-[1fr_0.7fr] md:gap-16">
-            <h2 className="max-w-3xl text-2xl font-normal leading-tight tracking-[-0.04em] md:text-4xl">
-              A studio shaped around the work, not the org chart.
-            </h2>
-            <p className="max-w-lg text-sm leading-relaxed text-white/50 md:justify-self-end md:text-base">
-              We bring the right mix of thinkers and makers around each brief.
-              Perspectives stay close, decisions stay connected, and the work
-              can move from a clear idea to a considered expression without
-              losing its thread.
-            </p>
-          </div>
+      {/* Restructured: centered, scroll-scrubbed statement */}
+      <div className="px-[var(--content-gutter)] pb-24 pt-32 md:pb-40 md:pt-52">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center md:gap-10">
+          <ScrubText
+            as="h2"
+            className="text-3xl font-normal leading-[1.15] tracking-[-0.04em] md:text-5xl"
+          >
+            A studio shaped around the work, not the org chart.
+          </ScrubText>
+          <ScrubText
+            as="p"
+            offset={["start 0.9", "start 0.5"]}
+            className="max-w-xl text-sm leading-relaxed text-white/60 md:text-base"
+          >
+            We bring the right mix of thinkers and makers around each brief.
+            Perspectives stay close, decisions stay connected, and the work can
+            move from a clear idea to a considered expression without losing its
+            thread.
+          </ScrubText>
         </div>
       </div>
     </section>

@@ -1,27 +1,40 @@
+import { useState } from "react";
 import { motion as Motion } from "framer-motion";
-import TextScramble from "../../shared/TextScramble";
+import ScrubText from "../../shared/ScrubText";
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12 } },
+const SERVICES = {
+  strategy:
+    "Positioning, naming and direction that give the work a reason to exist.",
+  identity: "Logos, type and systems that hold together on every surface.",
+  digital: "Sites and products built to the same standard as the brand.",
+  motion:
+    "Motion and post production that carry the idea past the first frame.",
 };
+const DEFAULT_CAPTION = "Hover a word to see what it covers.";
 
-const revealUp = {
-  hidden: { y: "100%" },
-  show: {
-    y: "0%",
-    transition: { duration: 0.9, ease: [0.65, 0, 0.35, 1] },
-  },
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
-};
+function ServiceWord({ name, active, onActive }) {
+  return (
+    <button
+      type="button"
+      onMouseEnter={() => onActive(name)}
+      onFocus={() => onActive(name)}
+      className={`transition-colors duration-300 ${
+        active === name ? "text-white" : "text-white/45 hover:text-white"
+      }`}
+    >
+      {name}
+    </button>
+  );
+}
 
 function StudioHeader() {
+  const [active, setActive] = useState(null);
+  const svc = (name) => (
+    <ServiceWord name={name} active={active} onActive={setActive} />
+  );
+
   return (
-    <header className="relative isolate overflow-hidden px-[var(--content-gutter)] pb-16 pt-28 md:pb-28 md:pt-44">
+    <header className="relative isolate overflow-hidden px-[var(--content-gutter)] pb-24 pt-28 md:pb-40 md:pt-44">
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"
@@ -35,62 +48,48 @@ function StudioHeader() {
         />
       </div>
 
-      <Motion.div
-        initial="hidden"
-        animate="show"
-        variants={container}
-        className="mx-auto max-w-[1600px]"
-      >
-        <div className="mb-16 flex items-start justify-between border-b border-white/15 pb-4 text-[10px] uppercase tracking-[0.2em] text-white/40 md:mb-24 md:text-xs">
-          <Motion.span variants={fadeUp}>Who we are / How we work</Motion.span>
-        </div>
-
-        <div className="max-w-[1350px]">
-          <p className="mb-7 text-xs uppercase tracking-[0.2em] text-white/40">
-            The world behind the work
-          </p>
-          <div className="overflow-hidden">
-            <Motion.h1
-              variants={revealUp}
-              className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1] sm:text-[clamp(2.5rem,7vw,5rem)] sm:leading-[1.02] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.06]"
-            >
-              <TextScramble>
-                A multidisciplinary studio for brands with somewhere to go.
-              </TextScramble>
-            </Motion.h1>
-          </div>
-        </div>
-
-        <div className="mt-14 grid gap-10 border-t border-white/15 pt-6 md:mt-20 md:grid-cols-[1fr_minmax(18rem,0.7fr)] md:gap-16">
-          <Motion.p
-            variants={fadeUp}
-            className="max-w-4xl text-lg leading-snug text-white sm:text-xl md:text-3xl"
-          >
-            Visiūm brings strategy, identity, digital and motion into one
-            connected practice—so every expression of a brand feels like it
-            belongs to the same ambition.
-          </Motion.p>
-          <Motion.p
-            variants={fadeUp}
-            className="max-w-lg text-sm leading-relaxed text-white/50 md:justify-self-end md:text-base"
-          >
-            We work closely, think across disciplines and stay involved from the
-            first question to the final detail. The result is more than a set of
-            assets: it is a visual system built to move a business forward.
-          </Motion.p>
-        </div>
-
-        <Motion.div
-          variants={fadeUp}
-          className="mt-16 flex flex-wrap gap-x-8 gap-y-3 text-[10px] uppercase tracking-[0.18em] text-white/40 md:mt-24 md:gap-x-12 md:text-xs"
+      <div className="mx-auto max-w-[1600px]">
+        {/* Opening statement, scrubs against page scroll because it is on screen at load */}
+        <ScrubText
+          as="h1"
+          page
+          className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]"
         >
-          <span>Strategy</span>
-          <span>Identity</span>
-          <span>Digital</span>
-          <span>Motion</span>
-          <span>One connected studio</span>
-        </Motion.div>
-      </Motion.div>
+          Visiūm is a multidisciplinary studio. We work across strategy,
+          identity, digital and motion so every expression of a brand feels like
+          it belongs to the same ambition.
+        </ScrubText>
+      </div>
+
+      {/* Centered services line with hover captions */}
+      <div className="mx-auto mt-32 max-w-2xl text-center md:mt-52">
+        <ScrubText
+          as="p"
+          className="text-2xl leading-snug tracking-[-0.03em] md:text-4xl"
+        >
+          We bring clarity to ambition through {svc("strategy")}, give it form
+          through {svc("identity")} and {svc("digital")}, and make it move
+          through {svc("motion")}.
+        </ScrubText>
+        <p
+          aria-live="polite"
+          className="mt-6 min-h-[3rem] text-sm text-white/50 md:text-base"
+        >
+          {SERVICES[active] ?? DEFAULT_CAPTION}
+        </p>
+      </div>
+
+      {/* How we work */}
+      <div className="mx-auto mt-32 max-w-[1600px] md:mt-52">
+        <ScrubText
+          as="p"
+          className="max-w-md text-xl leading-snug tracking-[-0.03em] md:text-2xl"
+        >
+          We work closely, think across disciplines and stay involved from the
+          first question to the final detail. The result is more than a set of
+          assets: it is a visual system built to move a business forward.
+        </ScrubText>
+      </div>
     </header>
   );
 }
