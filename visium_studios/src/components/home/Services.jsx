@@ -21,7 +21,7 @@ const MotionDiv = motion.div;
 const STICKY_TOP = 96;
 
 // ---- Conversion copy: edit here ------------------------------------------
-const CONTACT_PATH = "/contact"; // reads ?service=<slug> to pre-select a service
+const CONTACT_PATH = "/startaproject"; // reads ?service=<slug> to pre-select a service
 const CTA_PRIMARY = "Book a free 20-min call";
 const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
