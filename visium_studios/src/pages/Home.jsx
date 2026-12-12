@@ -11,6 +11,7 @@ import About from "../components/home/About";
 import HowWeWork from "../components/home/HowWeWork";
 import useScrollMemory from "../hooks/useScrollMemory";
 import Process from "../components/home/Process";
+import Options from "../components/home/Options";
 import ProcessAnimation from "../components/home/ProcessAnimation";
 import Testimonials from "../components/home/Testimonials";
 import FAQ from "../components/home/FAQ";
@@ -81,6 +82,7 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
           </StackUnder>
 
           <ProcessAnimation />
+          <Options />
           <div id="studio-preview">
             <Studio />
           </div>
