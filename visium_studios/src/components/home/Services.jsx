@@ -9,10 +9,13 @@ import {
   useTransform,
 } from "framer-motion";
 import { serviceList } from "../../data/serviceList";
+import { capabilities } from "../../data/capabilitiesPage";
 import TextScramble from "../../shared/TextScramble";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
+import { bookingCallPath } from "../../shared/bookingCallPath";
 import { DUR, EASE } from "../../lib/motion";
 import useTouch from "../motion/useTouch";
+import ServiceImageStack from "./service/ServiceImageStack";
 
 const MotionLink = motion(Link);
 const MotionDiv = motion.div;
@@ -21,7 +24,7 @@ const MotionDiv = motion.div;
 const STICKY_TOP = 96;
 
 // ---- Conversion copy: edit here ------------------------------------------
-const CONTACT_PATH = "/startaproject"; // reads ?service=<slug> to pre-select a service
+const CALL_PATH = "/call-page";
 const CTA_PRIMARY = "Book a free 20-min call";
 const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
@@ -40,6 +43,27 @@ const HOME_SERVICE_DESCRIPTIONS = {
   "product-design":
     "We shape digital products around real user needs, with clear journeys and room to develop.",
 };
+
+// Which capability images each service card uses, and which animation it gets.
+// capability = an id from data/capabilitiesPage.js
+// variant    = shuffle | deck | marquee | float | orbit | fan
+// reverse    = flip the image order (lets two cards share one capability)
+const SERVICE_STACK = {
+  "visual-systems": { capability: "brand", variant: "marquee", reverse: true },
+  "brand-identity": { capability: "brand", variant: "shuffle" },
+  "web-design": { capability: "digital", variant: "marquee", reverse: true },
+  "web-development": { capability: "development", variant: "orbit" },
+  "motion-3d": { capability: "motion", variant: "deck" },
+  "product-design": { capability: "product", variant: "deck" },
+};
+
+function stackFor(slug) {
+  const cfg = SERVICE_STACK[slug];
+  const cap = capabilities.find((c) => c.id === cfg?.capability);
+  if (!cfg || !cap) return null;
+  const images = cfg.reverse ? [...cap.slctdWrk].reverse() : cap.slctdWrk;
+  return { variant: cfg.variant, images };
+}
 // ---------------------------------------------------------------------------
 
 const Note = ({ children, className = "" }) => (
@@ -89,6 +113,7 @@ function CtaButton({ to, children, className = "" }) {
 function Row({ s, index, reduce }) {
   const trackRef = useRef(null);
   const isTouch = useTouch();
+  const stack = stackFor(s.slug);
 
   // Progress of the NEXT card travelling from the bottom of the viewport
   // to its pinned position:
@@ -125,7 +150,7 @@ function Row({ s, index, reduce }) {
         }}
       >
         <MotionDiv
-          className="relative grid h-full w-full grid-rows-[0.32fr_0.68fr] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.1fr_0.9fr] md:rounded-[2.25rem]"
+          className="relative grid h-full w-full grid-rows-[1fr_auto] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.5fr_0.8fr] md:rounded-[2.25rem]"
           whileHover={
             reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }
           }
@@ -166,7 +191,7 @@ function Row({ s, index, reduce }) {
             {/* One primary CTA per card (pre-tagged with the service),
                 one quiet secondary link */}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <CtaButton to={`${CONTACT_PATH}?service=${s.slug}`}>
+              <CtaButton to={bookingCallPath(s.title)}>
                 Book a call about this
               </CtaButton>
               <Link
@@ -178,16 +203,19 @@ function Row({ s, index, reduce }) {
             </div>
           </div>
 
-          <div className="relative order-1 min-h-0 overflow-hidden bg-black/30 md:order-2 md:aspect-auto md:min-h-full">
-            <img
-              src={s.image}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-90"
-              loading="lazy"
+          {/* Image panel: solid black stage, one large rounded top-right
+              corner. The animated stack fills it; if a service has no
+              capability images, or motion is reduced, the original single
+              image is shown instead. */}
+          <div className="relative order-1 m-3 min-h-[14rem] overflow-hidden rounded-tl-none rounded-bl-none rounded-br-none rounded-tr-[2.5rem] bg-black md:order-2 md:m-0 md:my-5 md:mr-5 md:min-h-0 md:rounded-tr-[7rem]">
+            <ServiceImageStack
+              images={stack?.images}
+              variant={stack?.variant}
+              fallback={s.image}
+              reduce={reduce}
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
             <span
-              className="absolute bottom-5 right-5 flex size-11 items-center justify-center rounded-full border border-white/55 bg-black/15 text-xl"
+              className="absolute bottom-4 right-4 z-20 flex size-11 items-center justify-center rounded-full border border-white/55 bg-black/15 text-xl md:bottom-5 md:right-5"
               aria-hidden="true"
             >
               ↗
@@ -221,7 +249,7 @@ function FinalCard({ index, innerRef }) {
             required, and a practical next step.
           </p>
           <div className="mt-6">
-            <CtaButton to={CONTACT_PATH}>Book my free call</CtaButton>
+            <CtaButton to={CALL_PATH}>Book my free call</CtaButton>
           </div>
           {TESTIMONIAL && (
             <figure className="mt-6 max-w-[46ch] text-sm text-white/70">
@@ -233,14 +261,14 @@ function FinalCard({ index, innerRef }) {
           )}
         </div>
 
-        {/* Intent carry-over: each chip opens the contact page pre-filled */}
+        {/* Intent carry-over: each chip opens the booking form pre-filled */}
         <div className="flex flex-col justify-center gap-4 bg-[#1c1c1c] p-5 sm:p-7 md:px-10 lg:px-12">
           <Note className="text-white/60">I’m interested in</Note>
           <ul className="flex flex-wrap gap-2">
             {serviceList.map((s) => (
               <li key={s.slug}>
                 <Link
-                  to={`${CONTACT_PATH}?service=${s.slug}`}
+                  to={bookingCallPath(s.title)}
                   className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
                 >
                   {s.title}
@@ -249,7 +277,7 @@ function FinalCard({ index, innerRef }) {
             ))}
             <li>
               <Link
-                to={CONTACT_PATH}
+                to={CALL_PATH}
                 className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
               >
                 Not sure
@@ -294,29 +322,38 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
     // a sheet sliding over the one before it (see StackUnder in Home).
     <section
       id="services"
+      data-floating-cta-suppress
       className="relative rounded-t-[2rem] border-t border-white/10 bg-[#0B0B0B] py-8 text-white shadow-[0_-40px_80px_rgba(0,0,0,0.7)] md:rounded-t-[3rem] md:py-12"
     >
       {/* Header: same pattern as the other sections.
           Big left title, supporting text on the right. */}
-      <div className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-1 items-start gap-6 md:mb-16 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-x-10 lg:gap-x-16">
-        <h2 className="flex flex-col text-[clamp(1.9rem,12vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,14vw,12rem)]">
-          <span>
-            <TextScramble>Our</TextScramble>
-          </span>
-          <span className="ml-[0.2em] mt-[0.08em]">
-            <TextScramble>Services</TextScramble>
-          </span>
-        </h2>
-        <div className="min-w-0">
-          <h3 className="max-w-[12ch] text-[clamp(1.6rem,2.8vw,3rem)] leading-[1.05] tracking-[-0.03em]">
-            Expertise, brought together.
+      <MotionDiv
+        initial={reduce ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
+        className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-1 items-start gap-6 md:mb-16 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-x-10 lg:gap-x-16"
+      >
+        <div className="flex flex-col items-start gap-2">
+          <h2 className="flex text-[#F4F4F1]/50 flex-col text-xs pl-1 font-light uppercase leading-[0.72] tracking-[-0.085em] md:text-sm">
+            <span>
+              <TextScramble>Our Services</TextScramble>
+            </span>
+          </h2>
+          <h3 className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+            <TextScramble>
+              Expertise, <br /> brought together.
+            </TextScramble>
           </h3>
+        </div>
+
+        <div className="min-w-0">
           <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/70 md:text-base">
             We coordinate strategy, creative, digital and technology
             capabilities around your business and the work ahead.
           </p>
         </div>
-      </div>
+      </MotionDiv>
 
       {/* Do NOT add overflow-hidden here or on any ancestor: it breaks sticky.
           --card-h = card height, --gap = breathing room between cards */}
@@ -328,7 +365,7 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
         <aside className="hidden lg:block">
           <div className="sticky top-[var(--card-top)] flex flex-col gap-4 rounded-[1.5rem] border border-white/15 bg-[#141414] p-5">
             <p className="text-sm leading-snug text-white/70">{RAIL_LABEL}</p>
-            <CtaButton to={CONTACT_PATH}>{CTA_PRIMARY}</CtaButton>
+            <CtaButton to={CALL_PATH}>{CTA_PRIMARY}</CtaButton>
             <Note className="text-white/50">{TRUST_LINE}</Note>
           </div>
         </aside>
@@ -353,22 +390,27 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
       {/* Floating CTA bar (all screen sizes, essential on mobile where the
           rail is hidden) */}
       <motion.div
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:hidden"
         initial={false}
         animate={{ y: showBar ? 0 : 140, opacity: showBar ? 1 : 0 }}
         transition={{ duration: reduce ? 0 : DUR.s, ease: EASE }}
         aria-hidden={!showBar}
       >
-        <div className="pointer-events-auto flex items-center gap-4 rounded-full bg-white py-2 pl-5 pr-2 text-sm text-black">
-          <span>Looking for the right expertise? Talk with our team.</span>
-          <Link
-            to={CONTACT_PATH}
-            tabIndex={showBar ? 0 : -1}
-            className="rounded-full bg-black px-4 py-2 font-semibold uppercase tracking-tight text-white"
+        <Link
+          to={CALL_PATH}
+          tabIndex={showBar ? 0 : -1}
+          className="pointer-events-auto flex w-full max-w-[420px] items-center gap-2 rounded-full bg-[#0B0B0B] p-1.5 text-sm text-[#0B0B0B] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+        >
+          <span className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#F4F4F1] px-4 font-medium">
+            Book a free call
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F4F4F1] text-lg"
           >
-            Book a call
-          </Link>
-        </div>
+            →
+          </span>
+        </Link>
       </motion.div>
     </section>
   );

@@ -1,11 +1,5 @@
-import { useRef, useState } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import TextScramble from "../../shared/TextScramble";
 
 const SERVICES = [
@@ -61,21 +55,8 @@ const Arrow = () => (
   </svg>
 );
 
-// Heading: scroll-linked like the Work section but quieter (smaller travel).
-// List rows: a simple fade up as each one enters view. Only opacity +
-// transform, no blur or filter.
-const IN = 0.28;
-const OUT = 0.72;
+// List rows fade up as they enter view. Only opacity + transform.
 const FADE_UP = [0.22, 1, 0.36, 1]; // soft ease-out
-const SMOOTH = { stiffness: 140, damping: 28, mass: 0.4 };
-
-function useProgress(ref) {
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  return useSpring(scrollYProgress, SMOOTH);
-}
 
 // The fade-up lives on a wrapper, not on the row itself, so it never fights
 // the row's own hover classes (opacity dim, title nudge, preview card).
@@ -176,47 +157,40 @@ function Process() {
   const [active, setActive] = useState(null);
   const reduce = useReducedMotion();
 
-  const headRef = useRef(null);
-  const headP = useProgress(headRef);
-
-  // The two lines meet from opposite sides, with a much shorter travel
-  // than the Work heading (6vw vs 14vw).
-  const topX = useTransform(
-    headP,
-    [0, IN, OUT, 1],
-    ["-6vw", "0vw", "0vw", "-6vw"],
-  );
-  const bottomX = useTransform(
-    headP,
-    [0, IN, OUT, 1],
-    ["6vw", "0vw", "0vw", "6vw"],
-  );
-  const headOpacity = useTransform(headP, [0, IN, OUT, 1], [0, 1, 1, 0]);
-
-  const lineStyle = (x) => (reduce ? undefined : { x, opacity: headOpacity });
-
   return (
     // overflow-x-clip hides the sideways offset without creating a scroll
     // container (overflow-hidden would break sticky elements elsewhere).
     <section className="overflow-x-clip bg-[#0B0B0B] py-10 text-[#F4F4F1] md:py-16">
       <div className="site-container">
-        <h2
-          ref={headRef}
-          className="mb-12 flex flex-col text-[clamp(1.9rem,12vw,12rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:mb-16 md:text-[clamp(4.5rem,14vw,12rem)]"
-        >
-          <motion.span
-            style={lineStyle(topX)}
-            className="will-change-transform"
+        <div className="mb-12 grid grid-cols-1 items-start gap-8 md:mb-16 md:grid-cols-2 md:items-center md:gap-12">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
           >
-            <TextScramble>How we</TextScramble>
-          </motion.span>
-          <motion.span
-            style={lineStyle(bottomX)}
-            className="ml-[0.2em] mt-[0.08em] will-change-transform"
+            <h2 className="text-xs pl-1 font-light uppercase leading-none tracking-[-0.085em] text-[#F4F4F1]/50 md:text-sm">
+              <TextScramble>How We Help</TextScramble>
+            </h2>
+            <h3 className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+              <TextScramble>From strategy to launch.</TextScramble>
+            </h3>
+          </motion.div>
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{
+              duration: reduce ? 0 : 0.7,
+              delay: reduce ? 0 : 0.08,
+              ease: "easeOut",
+            }}
+            className="max-w-[40ch] text-sm leading-relaxed text-[#F4F4F1]/70 md:justify-self-end md:text-base"
           >
-            <TextScramble>Help</TextScramble>
-          </motion.span>
-        </h2>
+            Strategy, experience, brand and engineering work together—from the
+            first product decisions through launch and ongoing support.
+          </motion.p>
+        </div>
         <ul
           className="border-t border-[#F4F4F1]/15"
           onMouseLeave={() => setActive(null)}

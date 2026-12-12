@@ -1,7 +1,22 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { useLenis } from "../components/motion/lenisContext";
 
 function WorkComingSoonDialog() {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      lenis?.start();
+    };
+  }, [lenis]);
+
   return createPortal(
     <div className="fixed inset-x-0 bottom-0 top-20 z-[100] grid min-h-[calc(100dvh-5rem)] place-items-center overflow-y-auto bg-[#0B0B0B]/55 p-4 backdrop-blur-lg sm:p-6">
       <section
@@ -45,7 +60,7 @@ function WorkComingSoonDialog() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/contact"
+            to="/call-page"
             className="inline-flex items-center gap-3 rounded-full bg-[#0B0B0B] px-6 py-3.5 text-sm font-semibold text-[#F4F4F1] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
           >
             Book a free call <span aria-hidden="true">→</span>

@@ -3,17 +3,25 @@ import { createPortal } from "react-dom";
 
 const PLAY_TARGET = '[data-cursor="play"]';
 const HOVER_TARGETS = "a, button, [role='button'], [data-blob]";
-const DEFAULT_SIZE = 12;
-const HOVER_SIZE = 18;
+const DEFAULT_SIZE = 24;
+const HOVER_SIZE = 30;
 const PLAY_SIZE = 110;
 
-function CustomCursor() {
+function CustomCursor({ inverted = false }) {
   const cursorRef = useRef(null);
+  const markRef = useRef(null);
   const iconRef = useRef(null);
+  const defaultMarkFilter = useRef(inverted ? "none" : "invert(1)");
+
+  useEffect(() => {
+    defaultMarkFilter.current = inverted ? "none" : "invert(1)";
+  }, [inverted]);
 
   useEffect(() => {
     const cursor = cursorRef.current;
+    const mark = markRef.current;
     const icon = iconRef.current;
+    if (!cursor || !mark || !icon) return undefined;
     const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
     const root = document.documentElement;
     const position = { x: -100, y: -100, targetX: -100, targetY: -100 };
@@ -22,6 +30,7 @@ function CustomCursor() {
     let lastFrameTime = 0;
     let hasMoved = false;
     let enabled = false;
+    let onPlayTarget = false;
 
     const applyPosition = (x, y) => {
       const transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -65,6 +74,9 @@ function CustomCursor() {
         cursor.style.visibility = "visible";
         cursor.style.scale = "1";
         cursor.style.setProperty("--cursor-size", `${size}px`);
+        cursor.style.backgroundColor = onPlayTarget ? "#F4F4F1" : "transparent";
+        mark.style.visibility = onPlayTarget ? "hidden" : "visible";
+        icon.style.visibility = onPlayTarget ? "visible" : "hidden";
         applyPosition(position.x, position.y);
         return;
       }
@@ -76,7 +88,17 @@ function CustomCursor() {
 
     const handlePointerOver = (event) => {
       const target = event.target instanceof Element ? event.target : null;
+      const theme = target?.closest("[data-cursor-theme]")?.getAttribute(
+        "data-cursor-theme",
+      );
+      mark.style.filter =
+        theme === "light"
+          ? "none"
+          : theme === "dark"
+            ? "invert(1)"
+            : defaultMarkFilter.current;
       const isPlayTarget = Boolean(target?.closest(PLAY_TARGET));
+      onPlayTarget = isPlayTarget;
       const isHoverTarget = Boolean(target?.closest(HOVER_TARGETS));
       size = isPlayTarget
         ? PLAY_SIZE
@@ -86,6 +108,8 @@ function CustomCursor() {
 
       if (hasMoved) {
         cursor.style.setProperty("--cursor-size", `${size}px`);
+        cursor.style.backgroundColor = isPlayTarget ? "#F4F4F1" : "transparent";
+        mark.style.visibility = isPlayTarget ? "hidden" : "visible";
         icon.style.visibility = isPlayTarget ? "visible" : "hidden";
       }
     };
@@ -96,7 +120,10 @@ function CustomCursor() {
       cursor.style.visibility = "hidden";
       cursor.style.scale = "0";
       cursor.style.setProperty("--cursor-size", `${DEFAULT_SIZE}px`);
+      cursor.style.backgroundColor = "transparent";
+      mark.style.visibility = "visible";
       icon.style.visibility = "hidden";
+      onPlayTarget = false;
       if (frameId) {
         window.cancelAnimationFrame(frameId);
         frameId = 0;
@@ -162,7 +189,15 @@ function CustomCursor() {
           scale: 0,
           visibility: "hidden",
         }}
-      />
+      >
+        <img
+          ref={markRef}
+          src="/assets/logo/cursor-mark.svg"
+          alt=""
+          className="global-custom-cursor__mark"
+          style={{ filter: inverted ? "none" : "invert(1)" }}
+        />
+      </div>
       <div
         ref={iconRef}
         aria-hidden="true"

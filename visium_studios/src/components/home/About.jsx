@@ -1,7 +1,7 @@
 import ScrubText from "../motion/ScrubText";
 
 const INTRO =
-  "One partner brings strategy, creative expertise, design and technology together to help ambitious businesses build brands, launch products and develop digital experiences.";
+  "We bring every creative and digital discipline your business needs under one roof, from strategy and branding to design, development and technology.";
 
 function About() {
   return (

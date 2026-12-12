@@ -96,7 +96,9 @@ function CursorWarpField({ children, className = "", intensity = 28 }) {
           </filter>
         </defs>
       </svg>
-      <div style={{ filter: `url(#${filterId})` }}>{children}</div>
+      <div className="h-full w-full" style={{ filter: `url(#${filterId})` }}>
+        {children}
+      </div>
     </div>
   );
 }

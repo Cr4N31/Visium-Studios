@@ -12,6 +12,7 @@ import EditorialProjectCard from "../work/EditorialProjectCard";
 import TextScramble from "../../shared/TextScramble";
 
 const gridProjects = projects.filter((p) => p.featured).slice(0, 3);
+const MotionDiv = motion.div;
 
 // Scroll-linked, in both directions: elements converge as the section comes
 // into view and drift apart again as it leaves. Progress runs 0 -> 1 from
@@ -46,7 +47,7 @@ function FeaturedProject({ project, linkState, index, reduce }) {
   const opacity = useTransform(p, [0, inAt, outAt, 1], [0, 1, 1, 0]);
 
   return (
-    <motion.div
+    <MotionDiv
       ref={ref}
       className="relative mb-8 will-change-transform md:mb-12"
       style={reduce ? undefined : { y, opacity }}
@@ -60,28 +61,12 @@ function FeaturedProject({ project, linkState, index, reduce }) {
       <span className="sr-only">
         Project {index + 1} of {gridProjects.length}
       </span>
-    </motion.div>
+    </MotionDiv>
   );
 }
 
 function FeaturedWork() {
   const reduce = useReducedMotion();
-
-  const headerRef = useRef(null);
-  const headerP = useProgress(headerRef);
-
-  // vw units so the travel scales with the screen (phone and desktop alike).
-  const leftX = useTransform(
-    headerP,
-    [0, IN, OUT, 1],
-    ["-14vw", "0vw", "0vw", "-14vw"],
-  );
-  const rightX = useTransform(
-    headerP,
-    [0, IN, OUT, 1],
-    ["14vw", "0vw", "0vw", "14vw"],
-  );
-  const headerOpacity = useTransform(headerP, [0, IN, OUT, 1], [0, 1, 1, 0]);
 
   const ctaRef = useRef(null);
   const ctaP = useProgress(ctaRef);
@@ -95,33 +80,38 @@ function FeaturedWork() {
       id="featured"
       className="overflow-x-clip bg-[#0B0B0B] py-6 text-white md:py-12"
     >
-      <div
-        ref={headerRef}
-        className="site-container grid min-h-[20rem] grid-cols-1 items-center gap-8 py-12 md:min-h-[28rem] md:grid-cols-2 md:gap-12 md:py-16"
-      >
-        <motion.h2
-          style={reduce ? undefined : { x: leftX, opacity: headerOpacity }}
-          className="flex flex-col text-[clamp(3rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] will-change-transform"
+      <div className="site-container grid min-h-[17rem] grid-cols-1 items-center gap-8 py-10 md:min-h-[24rem] md:grid-cols-2 md:gap-12 md:py-12">
+        <MotionDiv
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
         >
-          <span>
-            <TextScramble>Our</TextScramble>
-          </span>
-          <span className="ml-[0.2em] mt-[0.08em]">
-            <TextScramble>Work</TextScramble>
-          </span>
-        </motion.h2>
-        <motion.div
-          style={reduce ? undefined : { x: rightX, opacity: headerOpacity }}
-          className="max-w-[35rem] will-change-transform md:justify-self-end"
-        >
-          <h3 className="text-[clamp(2rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.055em]">
-            Work shaped by clear direction.
+          <h2 className="text-xs text-[#F4F4F1]/50 font-light uppercase leading-none tracking-[-0.085em] md:text-sm">
+            <TextScramble>Our Work</TextScramble>
+          </h2>
+          <h3 className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+            <TextScramble>
+              Work shaped <br /> by clear direction.
+            </TextScramble>
           </h3>
-          <p className="mt-4 text-sm leading-relaxed text-white/75 md:text-base">
+        </MotionDiv>
+        <MotionDiv
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{
+            duration: reduce ? 0 : 0.7,
+            delay: reduce ? 0 : 0.08,
+            ease: "easeOut",
+          }}
+          className="max-w-[35rem] md:justify-self-end"
+        >
+          <p className="text-sm leading-relaxed text-white/75 md:text-base">
             Explore selected brand and digital projects, shaped by strategy,
             creative expertise and coordinated execution.
           </p>
-        </motion.div>
+        </MotionDiv>
       </div>
 
       {gridProjects.length > 0 && (
@@ -138,7 +128,7 @@ function FeaturedWork() {
         </div>
       )}
 
-      <motion.div
+      <MotionDiv
         ref={ctaRef}
         className="mt-24 flex justify-center md:mt-32"
         style={reduce ? undefined : { y: ctaY, opacity: ctaOpacity }}
@@ -149,7 +139,7 @@ function FeaturedWork() {
         >
           View all work →
         </Link>
-      </motion.div>
+      </MotionDiv>
     </section>
   );
 }

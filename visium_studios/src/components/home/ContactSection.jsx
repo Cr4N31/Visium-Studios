@@ -66,6 +66,7 @@ function ContactSection({ onSubmit }) {
   return (
     <section
       id="contact"
+      data-floating-cta-suppress
       className="border-t border-white/10 py-20 md:py-32"
       aria-labelledby="contact-heading"
     >

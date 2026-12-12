@@ -21,7 +21,7 @@ function TeamGrid() {
 
       {/* Edge to edge portraits, details appear on hover or focus */}
       <ul
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:snap-none md:grid-cols-3 md:overflow-visible lg:grid-cols-4"
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid gap-2 md:snap-none md:grid-cols-3 md:overflow-visible lg:grid-cols-4"
         onMouseLeave={() => setActive(null)}
       >
         {team.map((member, i) => (
@@ -57,27 +57,6 @@ function TeamGrid() {
           </li>
         ))}
       </ul>
-
-      {/* Roster, hovering a name lights the matching portrait */}
-      <div className="site-container py-24 md:py-40">
-        <ul
-          className="mx-auto grid max-w-2xl grid-cols-2 gap-x-6 gap-y-7 text-center md:grid-cols-3"
-          onMouseLeave={() => setActive(null)}
-        >
-          {team.map((member, i) => (
-            <li
-              key={member.name}
-              onMouseEnter={() => setActive(i)}
-              className={`transition-opacity duration-300 ${
-                dim(i) ? "opacity-30" : "opacity-100"
-              }`}
-            >
-              <p className="text-xs font-medium">{member.name}</p>
-              <p className="mt-0.5 text-[11px] text-white/50">{member.role}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

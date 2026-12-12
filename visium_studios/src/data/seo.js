@@ -48,6 +48,11 @@ export const ROUTE_SEO = {
     description:
       "Tell Visiūm Studios about your project, goals and design needs.",
   },
+  "/booking-call-form": {
+    title: "Book a Call | Visiūm Studios",
+    description:
+      "Share a few details about your project before booking a call with Visiūm Studios.",
+  },
   "/branding": {
     title: "Branding Services | Visiūm Studios",
     description:

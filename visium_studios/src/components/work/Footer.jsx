@@ -4,7 +4,7 @@ import { motion as Motion } from "framer-motion";
 // Mock content. Move this into data/footer.js so it can be swapped later.
 const ctaData = {
   background: "/assets/img/footer-bg.webp", // any image, it gets desaturated
-  to: "/startaproject",
+  to: "/call-page",
   manager: {
     name: "Jace k.",
     avatar: "/assets/img/img.png",

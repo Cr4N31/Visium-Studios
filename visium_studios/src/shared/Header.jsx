@@ -783,7 +783,7 @@ function Header({ inverted = false }) {
             />
           </a>
         </div>
-        <nav aria-label="Primary" className="flex items-center gap-7">
+        <nav aria-label="Primary" className="flex items-center gap-10">
           {navLinks
             .filter((link) => link.href !== "/")
             .map((link) => (
@@ -792,7 +792,7 @@ function Header({ inverted = false }) {
                 href={link.href}
                 onClick={(e) => handleDesktopNavClick(e, link.href)}
                 aria-current={link.href === activeHref ? "page" : undefined}
-                className={`desktop-nav-link text-[13px] font-light tracking-[0.1em] transition-opacity duration-200 hover:opacity-60 ${
+                className={`desktop-nav-link uppercase text-[13px] font-light tracking-[0.1em] transition-opacity duration-200 hover:opacity-60 ${
                   link.href === activeHref ? "opacity-100" : "opacity-75"
                 }`}
               >

@@ -3,215 +3,156 @@ import { Link } from "react-router-dom";
 import {
   motion,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
-  useVelocity,
 } from "framer-motion";
 import { studioIntro, director } from "../../data/studio";
+import team from "../../data/team"; // adjust to your path
 import TextScramble from "../../shared/TextScramble";
 import ToolsRing from "../../shared/ToolsRing"; // adjust to your path
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 
 /*
-  One pinned stage, one clock.
+  Studio section: plain flow layout, always black.
 
-  Everything below is driven by `scrollYProgress` of the pinned section, so the
-  parts move in fixed ratios to each other, like meshed gears:
+  - No pinning and no 100vh stage. The section is as tall as its content, with
+    even spacing between blocks.
+  - No light/dark inversion. The section is black from the moment it scrolls
+    into view, so nothing waits on scroll progress.
+  - The statement scrub is driven by the statement's own position in the
+    viewport. The CTAs are always visible.
 
-    text scrub   0.04 -> 0.76   (the lead gear, the thing you read)
-    CTA          0.76 -> 0.90   (arrives only once the last word is lit)
-    ring         0.00 -> 1.00   (turns a fixed amount, slower than the text moves)
-    card drift   0.00 -> 1.00   (small counter-move, a few pixels)
-    lanyard      scroll speed   (a light trailing swing, never a lead)
-
-  Hierarchy: heading and statement carry the section. The card sits beside
-  them and the ring sits under them, both quieter.
+  Order: header, statement + CTAs beside the director portrait, the rest of
+  the team in one row, then the tools ring.
 */
 
-const SCRUB_START = 0.04;
-const SCRUB_END = 0.76;
-const CTA_END = 0.9;
-const DIM_DARK = [102, 102, 102];
-const DIM_LIGHT = [112, 112, 108];
-const LIT_DARK = [244, 244, 240];
-const LIT_LIGHT = [11, 11, 11];
+// ---- Copy: edit here ------------------------------------------------------
+const TAGLINE = "Our Studio";
+const HEADLINE = "Visual systems for founders who move fast.";
+const SUPPORT =
+  "A small, senior team working closely with early-stage tech founders, from first idea to launch.";
+const TEAM_PATH = "/studio"; // where "Meet the full studio" goes
+const STRIP_COUNT = 5; // members in the team row (after the director)
+// ---------------------------------------------------------------------------
+
+const DIM = [102, 102, 102];
+const LIT = [244, 244, 240];
 
 const WORDS = studioIntro.statement.split(" ");
-const STEPS = WORDS.length + 3; // the +3 lets the last words finish lighting
 const MotionLink = motion(Link);
 
-const mixColor = (from, to, progress) =>
-  from.map((channel, index) =>
-    Math.round(channel + (to[index] - channel) * progress),
-  );
+const mix = (progress) =>
+  DIM.map((channel, i) => Math.round(channel + (LIT[i] - channel) * progress));
 
-function Word({ text, scrub, inversion, reduce }) {
-  const color = useTransform(
-    [scrub, inversion],
-    ([wordProgress, theme]) =>
-      `rgb(${mixColor(
-        mixColor(DIM_DARK, DIM_LIGHT, theme),
-        mixColor(LIT_DARK, LIT_LIGHT, theme),
-        wordProgress,
-      ).join(", ")})`,
-  );
+function Word({ text, scrub, reduce }) {
+  const color = useTransform(scrub, (p) => `rgb(${mix(p).join(", ")})`);
   if (reduce) return <span>{text} </span>;
   return <motion.span style={{ color }}>{text} </motion.span>;
+}
+
+function Portrait({ member, className = "" }) {
+  return (
+    <div className={className}>
+      <div className="relative aspect-[1/1.1] w-full overflow-hidden rounded-[14px] bg-[#1a1a1a]">
+        <img
+          src={encodeURI(member.image)}
+          alt={member.name}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
+      <p className="mt-3 text-[15px] font-medium leading-tight">
+        {member.name}
+      </p>
+      <p className="mt-1 text-[13px] leading-snug text-white/60">
+        {member.role}
+      </p>
+    </div>
+  );
 }
 
 function Studio() {
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
   const sectionRef = useRef(null);
+  const textRef = useRef(null);
   const reduce = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
+  // Words light up as the statement travels up the screen.
+  const { scrollYProgress: scrub } = useScroll({
+    target: textRef,
+    offset: ["start 0.85", "end 0.45"],
   });
-  const { scrollYProgress: sectionPresence } = useScroll({
+
+  // Ring turns while the section passes through the viewport.
+  const { scrollYProgress: sectionProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
   });
-  const inversion = useTransform(
-    sectionPresence,
-    [0, 0.12, 0.64, 0.78, 1],
-    [0, 1, 1, 0, 0],
-  );
-  const headerTheme = useRef("dark");
-  useMotionValueEvent(inversion, "change", (value) => {
-    const nextTheme = value >= 0.5 ? "light" : "dark";
-    if (headerTheme.current === nextTheme) return;
-    headerTheme.current = nextTheme;
-    if (sectionRef.current) {
-      sectionRef.current.dataset.headerTheme = nextTheme;
-    }
-  });
-  const backgroundColor = useTransform(
-    inversion,
-    [0, 1],
-    ["#0B0B0B", "#F4F4F1"],
-  );
-  const textColor = useTransform(inversion, [0, 1], ["#F4F4F1", "#0B0B0B"]);
-  const mutedColor = useTransform(
-    inversion,
-    [0, 1],
-    ["rgba(244,244,241,0.6)", "rgba(11,11,11,0.6)"],
-  );
-  const borderColor = useTransform(
-    inversion,
-    [0, 1],
-    ["rgba(244,244,241,0.15)", "rgba(11,11,11,0.15)"],
-  );
-  const cardSurface = useTransform(inversion, [0, 1], ["#1a1a1a", "#e9e9e6"]);
-  const cardFooter = useTransform(inversion, [0, 1], ["#0a0a0a", "#e9e9e6"]);
-  const ctaBackground = useTransform(inversion, [0, 1], ["#F4F4F1", "#0B0B0B"]);
-  const ctaForeground = useTransform(inversion, [0, 1], ["#0B0B0B", "#F4F4F1"]);
-
-  // Lead gear: words light up one by one
-  const scrub = useTransform(scrollYProgress, [SCRUB_START, SCRUB_END], [0, 1]);
-
-  // The CTA arrives once the last word is lit and stays. It only retracts
-  // while the reader is scrolling back up (the reverse of the reveal).
-  const ctaProgress = useMotionValue(0);
-  const lastProgress = useRef(0);
-
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const goingUp = v < lastProgress.current;
-    lastProgress.current = v;
-
-    const next = Math.min(
-      1,
-      Math.max(0, (v - SCRUB_END) / (CTA_END - SCRUB_END)),
-    );
-
-    // Moving down: it can only grow. Moving up: it follows the scroll back.
-    if (next > ctaProgress.get() || goingUp) ctaProgress.set(next);
-  });
-
-  const ctaOpacity = ctaProgress;
-  const ctaY = useTransform(ctaProgress, [0, 1], [16, 0]);
-  const ctaEvents = useTransform(ctaProgress, (v) =>
-    v > 0.5 ? "auto" : "none",
-  );
-
-  // Ring follows the same progress. A stiff spring only removes wheel-step
-  // jitter on the big 3D object; it does not add visible lag.
-  const ringProgress = useSpring(scrollYProgress, {
+  const ringProgress = useSpring(sectionProgress, {
     stiffness: 260,
     damping: 40,
     restDelta: 0.0005,
   });
+  const darkTheme = useMotionValue(0); // the section never inverts
 
-  // Card drifts against the scroll, lanyard trails the scroll speed
-  const cardY = useTransform(scrollYProgress, [0, 1], [18, -18]);
-  const { scrollY } = useScroll();
-  const velocity = useVelocity(scrollY);
-  const swing = useSpring(useTransform(velocity, [-1500, 1500], [-9, 9]), {
-    stiffness: 120,
-    damping: 14,
-  });
+  const { primaryCta, secondaryCta } = studioIntro;
 
-  const { disciplines, primaryCta, secondaryCta } = studioIntro;
+  // The director is the featured portrait. Fall back to the first team entry
+  // if `director` has no image.
+  const lead = team[0];
+  const leadImage = director?.image ?? lead.image;
+  const leadName = director?.name ?? lead.name;
+  const leadRole = director?.role ?? lead.role;
+  const leadAlt = director?.alt ?? lead.name;
+
+  const strip = team.slice(1, 1 + STRIP_COUNT);
+  const moreCount = Math.max(0, team.length - 1 - STRIP_COUNT);
 
   return (
-    <motion.section
+    <section
       ref={sectionRef}
       aria-label="Studio"
       data-header-theme="dark"
-      style={{ backgroundColor, color: textColor }}
-      className={`relative ${reduce ? "py-16" : "h-[380vh]"}`}
+      data-floating-cta-suppress
+      className="relative bg-[#0B0B0B] pb-20 pt-28 text-[#F4F4F1] md:pb-28 md:pt-36"
     >
-      <div
-        className={
-          reduce
-            ? "flex flex-col gap-8"
-            : "sticky top-0 flex h-svh flex-col gap-8 overflow-hidden pb-8 pt-24"
-        }
-      >
-        <div className="site-container relative flex min-h-0 flex-1 items-center md:gap-[6vw]">
-          <div className="flex max-w-[52rem] flex-1 flex-col">
-            <h2 className="mb-[clamp(0.6rem,2.4vh,1.4rem)] flex flex-col text-[clamp(2.6rem,min(15vw,15vh),11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(3rem,min(12vw,15vh),11rem)]">
-              <span>
-                <TextScramble>Our</TextScramble>
-              </span>
-              <span className="ml-[0.2em] mt-[0.08em]">
-                <TextScramble>Studio</TextScramble>
-              </span>
+      <div className="site-container flex flex-col gap-10 md:gap-15">
+        {/* Header: tagline, big headline, supporting text on the right */}
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-[6vw]">
+          <div>
+            <p className="mb-4 pl-1 text-xs font-light uppercase tracking-[-0.04em] text-white/50 md:text-[13px]">
+              <TextScramble>{TAGLINE}</TextScramble>
+            </p>
+            <h2 className="max-w-[17ch] text-[clamp(2.2rem,8vw,3.9rem)] font-normal leading-[0.95] tracking-[-0.05em] md:text-[clamp(2.4rem,4vw,4.4rem)]">
+              {HEADLINE}
             </h2>
+          </div>
+          <p className="max-w-[34ch] text-base leading-normal text-white/70 md:text-right md:text-xl">
+            {SUPPORT}
+          </p>
+        </div>
 
-            <p className="text-[clamp(1.2rem,5.6vw,1.9rem)] font-medium leading-[1.12] tracking-[-0.02em] md:text-[clamp(1.3rem,min(3vw,5vh),3rem)]">
+        {/* Statement + CTAs, beside the featured director portrait */}
+        <div className="grid items-center gap-14 md:grid-cols-[1.1fr_0.9fr] md:gap-[6vw]">
+          <div className="min-w-0">
+            <p
+              ref={textRef}
+              className="max-w-[34ch] text-[clamp(1.4rem,5.6vw,1.9rem)] font-medium leading-[1.14] tracking-[-0.02em] md:text-[clamp(1.6rem,2.4vw,2.6rem)]"
+            >
               {WORDS.map((word, i) => (
-                <Word
-                  key={i}
-                  text={word}
-                  scrub={scrub}
-                  inversion={inversion}
-                  reduce={reduce}
-                />
+                <Word key={i} text={word} scrub={scrub} reduce={reduce} />
               ))}
             </p>
 
-            <motion.div
-              className="mt-[clamp(0.9rem,3vh,1.75rem)] flex flex-wrap items-center gap-6"
-              style={
-                reduce
-                  ? undefined
-                  : { opacity: ctaOpacity, y: ctaY, pointerEvents: ctaEvents }
-              }
-            >
+            <div className="mt-10 flex flex-wrap items-center gap-6">
               <MotionLink
                 to={primaryCta.to}
                 data-blob
-                style={{
-                  x: magnetic.x,
-                  y: magnetic.y,
-                  backgroundColor: ctaBackground,
-                  color: ctaForeground,
-                }}
+                style={{ x: magnetic.x, y: magnetic.y }}
                 onPointerEnter={morph.onPointerEnter}
                 onPointerMove={(event) => {
                   morph.onPointerMove(event);
@@ -221,7 +162,7 @@ function Studio() {
                   morph.onPointerLeave(event);
                   magnetic.onPointerLeave(event);
                 }}
-                className="hero-cta group relative isolate flex h-14 items-center gap-3.5 overflow-hidden rounded-full pl-7 pr-2 text-base font-medium"
+                className="hero-cta group relative isolate flex h-14 items-center gap-3.5 overflow-hidden rounded-full bg-[#F4F4F1] pl-7 pr-2 text-base font-medium text-[#0B0B0B]"
               >
                 <motion.span
                   aria-hidden="true"
@@ -233,98 +174,100 @@ function Studio() {
                   }}
                 />
                 <span className="relative z-[1]">{primaryCta.label}</span>
-                <motion.span
+                <span
                   aria-hidden="true"
-                  style={{
-                    backgroundColor: ctaForeground,
-                    color: ctaBackground,
-                  }}
-                  className="relative z-[1] flex size-10 items-center justify-center rounded-full"
+                  className="relative z-[1] flex size-10 items-center justify-center rounded-full bg-[#0B0B0B] text-[#F4F4F1]"
                 >
                   →
-                </motion.span>
+                </span>
               </MotionLink>
               <Link
                 to={secondaryCta.to}
-                style={{ color: textColor }}
                 className="flex min-h-11 items-center gap-2 text-base"
               >
                 {secondaryCta.label} <span aria-hidden="true">→</span>
               </Link>
-            </motion.div>
-
-            <ul
-              style={{ borderColor, color: mutedColor }}
-              className="mt-6 hidden justify-between gap-3 border-t pt-4 font-mono text-xs uppercase tracking-[0.08em] md:[@media(min-height:940px)]:flex"
-            >
-              {disciplines.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
+            </div>
           </div>
 
-          <motion.div
-            className="absolute right-0 top-0 w-[clamp(6.9rem,28vw,11.25rem)] opacity-90 md:static md:ml-auto md:w-[clamp(11rem,min(22vw,36vh),22rem)] md:flex-none md:opacity-100"
-            style={reduce ? undefined : { y: cardY }}
-          >
-            <motion.div
-              className="relative"
-              style={
-                reduce
-                  ? undefined
-                  : { rotate: swing, transformOrigin: "50% -60px" }
-              }
-            >
-              <div
-                aria-hidden="true"
-                style={{ borderColor, backgroundColor: cardSurface }}
-                className="absolute -top-[60px] left-1/2 h-[60px] w-[26px] -translate-x-1/2 border"
+          {/* Featured director portrait */}
+          <figure className="w-full max-w-[15rem] md:ml-auto">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-[#1a1a1a]">
+              <img
+                src={encodeURI(leadImage)}
+                alt={leadAlt}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
               />
-              <div
-                style={{ backgroundColor: cardSurface }}
-                className="relative aspect-[4/4.7] overflow-hidden rounded-[20px]"
-              >
-                <img
-                  src={director.image}
-                  alt={director.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div
-                  style={{
-                    backgroundColor: cardFooter,
-                    borderColor,
-                    color: textColor,
-                  }}
-                  className="absolute inset-x-0 bottom-0 hidden border-t px-5 py-4 md:block"
-                >
-                  <p className="text-lg font-medium">{director.name}</p>
-                  <p className="text-sm" style={{ color: mutedColor }}>
-                    {director.role}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+            </div>
+            <figcaption className="mt-4">
+              <p className="text-xl font-medium">{leadName}</p>
+              <p className="mt-1 text-sm text-white/60">{leadRole}</p>
+            </figcaption>
+          </figure>
         </div>
 
-        <div className="shrink-0 pt-4">
-          <p
-            style={{ color: mutedColor }}
-            className="site-container font-mono text-xs uppercase tracking-[0.08em]"
-          >
+        {/* The rest of the team, one even row. Scroller on mobile. */}
+        <div>
+          <div className="-mr-[var(--content-gutter,1rem)] flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mr-0 md:grid md:grid-cols-6 md:gap-5 md:overflow-visible md:pb-0">
+            {strip.map((member) => (
+              <Portrait
+                key={member.name}
+                member={member}
+                className="w-[58%] shrink-0 snap-start sm:w-[34%] md:w-auto"
+              />
+            ))}
+            <MotionLink
+              to={TEAM_PATH}
+              data-blob
+              style={{ x: magnetic.x, y: magnetic.y }}
+              onPointerEnter={morph.onPointerEnter}
+              onPointerMove={(event) => {
+                morph.onPointerMove(event);
+                magnetic.onPointerMove(event);
+              }}
+              onPointerLeave={(event) => {
+                morph.onPointerLeave(event);
+                magnetic.onPointerLeave(event);
+              }}
+              className="hero-cta group relative isolate flex aspect-[1/1.1] w-[58%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[14px] bg-[#F4F4F1] p-4 text-[#0B0B0B] sm:w-[34%] md:w-full"
+            >
+              <motion.span
+                aria-hidden="true"
+                className="cta-morph"
+                style={{
+                  left: morph.left,
+                  top: morph.top,
+                  scale: morph.scale,
+                }}
+              />
+              <span className="relative z-[1] text-[clamp(2rem,3.4vw,3.2rem)] leading-[0.9] tracking-[-0.05em]">
+                +{moreCount}
+                <br />
+                more
+              </span>
+              <span className="relative z-[1] text-[15px] font-medium">
+                Meet the full studio →
+              </span>
+            </MotionLink>
+          </div>
+        </div>
+
+        {/* Tools */}
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.08em] text-white/60">
             (Tools) What we build with
           </p>
           <ToolsRing
-            className="mt-2"
+            className="mt-4"
             height="clamp(6rem, 17vh, 10.5rem)"
             progress={reduce ? undefined : ringProgress}
-            themeProgress={inversion}
+            themeProgress={darkTheme}
           />
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 

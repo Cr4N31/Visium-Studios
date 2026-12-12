@@ -7,13 +7,13 @@ export const studioIntro = {
   statement:
     "As one integrated partner, we bring strategy, creative expertise, design and technology together to help ambitious businesses build, launch and develop brands, products and digital experiences.",
   disciplines: ["Brand", "Digital", "Product", "Motion", "Development"],
-  primaryCta: { label: "Book a call", to: "/contact" },
+  primaryCta: { label: "Book a call", to: "/call-page" },
   secondaryCta: { label: "Meet the studio", to: "/studio" },
 };
 
 export const director = {
   name: "Jace Kayode",
   role: "Founder and Creative Director",
-  image: "/assets/team/Jace Kayode.png", // swap for the real portrait
+  image: "/assets/team/Jace O. Kayode.png", // swap for the real portrait
   alt: "Portrait of the studio director",
 };

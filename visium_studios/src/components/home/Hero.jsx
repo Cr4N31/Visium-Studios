@@ -9,7 +9,7 @@ function Hero() {
     <section
       id="home"
       data-header-theme="light"
-      className="home-hero relative z-0 isolate mx-auto flex w-full max-w-[1800px] flex-col justify-start gap-7 overflow-x-clip bg-[#F4F4F1] pb-10 pt-24 text-[#0B0B0B] md:gap-8 md:pb-12 md:pt-28"
+      className="home-hero relative z-20 isolate mx-auto flex w-full max-w-[1800px] flex-col justify-start gap-7 overflow-x-clip bg-[#F4F4F1] pb-10 pt-24 text-[#0B0B0B] md:gap-8 md:pb-12 md:pt-28"
     >
       <div
         aria-hidden="true"
@@ -33,11 +33,11 @@ function Hero() {
           />
         </svg>
       </div>
-      <div className="site-container relative z-10 grid w-full grid-cols-1 items-center gap-8 md:grid-cols-[1fr_0.82fr] md:gap-12">
+      <div className="site-container relative z-10 w-full items-center">
         <div className="order-1 min-w-0 md:order-1">
           <VisiumText />
         </div>
-        <div className="order-2 mx-auto w-[min(100%,25rem)] md:order-2 md:w-full">
+        {/*<div className="order-2 mx-auto w-[min(100%,25rem)] md:order-2 md:w-full">
           <div className="relative isolate" ref={wordmarkRef}>
             <img
               className="relative z-0 block w-full object-contain"
@@ -49,7 +49,7 @@ function Hero() {
               lettersSolid={lettersSolid}
             />
           </div>
-        </div>
+        </div> */}
       </div>
       <div className="site-container  relative z-10 w-full">
         <VideoMotion src="/assets/video/second_motion.mp4" />

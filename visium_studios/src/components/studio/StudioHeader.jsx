@@ -51,7 +51,7 @@ function StudioHeader() {
       <div className="mx-auto max-w-[1600px]">
         {/* Opening statement, scrubs against page scroll because it is on screen at load */}
         <ScrubText
-          as="h1"
+          as="p"
           page
           className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]"
         >
@@ -69,7 +69,10 @@ function StudioHeader() {
         >
           We bring clarity to ambition through {svc("strategy")}, give it form
           through {svc("identity")} and {svc("digital")}, and make it move
-          through {svc("motion")}.
+          through {svc("motion")}. We also work closely, think across
+          disciplines and stay involved from the first question to the final
+          detail. The result is more than a set of assets: it is a visual system
+          built to move a business forward.
         </ScrubText>
         <p
           aria-live="polite"
@@ -77,18 +80,6 @@ function StudioHeader() {
         >
           {SERVICES[active] ?? DEFAULT_CAPTION}
         </p>
-      </div>
-
-      {/* How we work */}
-      <div className="mx-auto mt-32 max-w-[1600px] md:mt-52">
-        <ScrubText
-          as="p"
-          className="max-w-md text-xl leading-snug tracking-[-0.03em] md:text-2xl"
-        >
-          We work closely, think across disciplines and stay involved from the
-          first question to the final detail. The result is more than a set of
-          assets: it is a visual system built to move a business forward.
-        </ScrubText>
       </div>
     </header>
   );

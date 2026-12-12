@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 import { faqs } from "../../data/faqs";
+import TextScramble from "../../shared/TextScramble";
 
 const EASE = [0.22, 1, 0.36, 1];
 const OVERLAP = 36; // how far the answer card tucks under the front face
@@ -42,14 +43,14 @@ function FAQItem({ item, index, open, onToggle }) {
   const id = `faq-${index}`;
 
   return (
-    <motion.div
+    <Motion.div
       initial={reduce ? false : { opacity: 0, y: 56, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.8, ease: EASE, delay: (index % 4) * 0.07 }}
-      className="rounded-[30px] bg-[#0B0B0B]/[0.07] p-1.5"
+      className="overflow-hidden rounded-[30px] bg-[#0B0B0B]/[0.07] p-1.5"
     >
-      <div className="relative isolate overflow-hidden rounded-3xl bg-[#0B0B0B] pt-5">
+      <div className="relative isolate overflow-hidden rounded-3xl pt-5">
         {/* grain */}
         <div
           aria-hidden="true"
@@ -58,7 +59,7 @@ function FAQItem({ item, index, open, onToggle }) {
         />
 
         {/* answer: slides up from behind the face */}
-        <motion.div
+        <Motion.div
           id={`${id}-panel`}
           role="region"
           aria-labelledby={`${id}-btn`}
@@ -67,7 +68,7 @@ function FAQItem({ item, index, open, onToggle }) {
           transition={t(0.7)}
           className="relative z-[1] mx-3.5"
         >
-          <motion.div
+          <Motion.div
             ref={cardRef}
             initial={false}
             animate={{ y: open ? "0%" : "105%", opacity: open ? 1 : 0 }}
@@ -86,11 +87,11 @@ function FAQItem({ item, index, open, onToggle }) {
               Visium
             </div>
             {item.a}
-          </motion.div>
-        </motion.div>
+          </Motion.div>
+        </Motion.div>
 
         {/* front face */}
-        <motion.button
+        <Motion.button
           id={`${id}-btn`}
           type="button"
           onClick={onToggle}
@@ -126,7 +127,7 @@ function FAQItem({ item, index, open, onToggle }) {
           </span>
 
           {/* plus / close */}
-          <motion.span
+          <Motion.span
             aria-hidden="true"
             initial={false}
             animate={{
@@ -139,7 +140,7 @@ function FAQItem({ item, index, open, onToggle }) {
             className="relative size-11 flex-none rounded-full"
           >
             {[0, 90].map((deg) => (
-              <motion.span
+              <Motion.span
                 key={deg}
                 initial={false}
                 animate={{
@@ -150,10 +151,10 @@ function FAQItem({ item, index, open, onToggle }) {
                 className="absolute left-1/2 top-1/2 h-[1.6px] w-3.5 -translate-x-1/2 -translate-y-1/2"
               />
             ))}
-          </motion.span>
-        </motion.button>
+          </Motion.span>
+        </Motion.button>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 }
 
@@ -173,7 +174,7 @@ function FAQ() {
             FAQ
           </div>
           <h2 className="mb-6 mt-7 text-[clamp(44px,6vw,76px)] font-medium leading-[0.98] tracking-[-0.045em]">
-            Questions founders ask.
+            <TextScramble>Questions founders ask.</TextScramble>
           </h2>
           <p className="max-w-[300px] text-[17px] leading-relaxed text-[#0B0B0B]/60">
             Still have a question? Message us on{" "}

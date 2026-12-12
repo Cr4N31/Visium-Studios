@@ -1,15 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
+  useInView,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -20,14 +15,15 @@ const SRC = "/assets/video/final_motion.mp4";
 const MotionDiv = motion.div;
 const MotionButton = motion.button;
 
-// --- Scroll choreography (all distances are fractions of viewport height) ---
-const GROW = 0.9; // max scroll distance the growth is spread over
-const INSET = 0.9; // panel starts at 90% of the viewport width (5% padding each side)
-const MIN_GROW_END = 0.35; // growth never finishes sooner than this
-const HOLD = 0.7; // scroll distance the frame stays pinned, full screen
-const RELEASE = 1.0; // scroll distance it takes to shrink and leave
-const PANEL_RADIUS = 8; // px, matches the reference panel corners
-const COVER_BLEED = 1.08; // overscale so no edge gaps show while pinned
+// --- Scroll choreography (fractions of viewport height) ---
+// The frame reserves its full-bleed size in the layout, so nothing can spill
+// into the next section. Only the clip-path changes: it starts inset from the
+// left and right edges and opens to full width as the frame rises.
+const SIDE_INSET = 5; // % of width clipped on each side at rest
+const PANEL_RADIUS = 8; // px, corner radius at rest
+const START_LINE = 0.95; // growth starts when the frame top reaches 95% of the viewport
+const END_LINE = 0.3; // growth is finished when the frame top reaches 30%
+const MIN_SPAN = 0.3; // growth always spreads over at least this much scroll
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 const smooth = (t) => {
@@ -59,47 +55,37 @@ function SoundToggle({ muted, onToggle, className = "", ...rest }) {
 }
 
 function VideoMotion({ src = SRC }) {
-  // wrapRef is the untransformed layout box. It keeps the original size and
-  // position, so the page structure never changes. Only the inner frame moves.
   const wrapRef = useRef(null);
   const coverRef = useRef(null);
   const bigRef = useRef(null);
   const resume = useRef({ time: 0, playing: true });
-  const geo = useRef({ ready: false, start: 0, base: 1, scale: 1, vh: 800 });
+  // Scroll positions (px) where growth starts and ends
+  const range = useRef({ from: 0, to: 1 });
 
   const [muted, setMuted] = useState(true);
   const [open, setOpen] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [, setPlaying] = useState(true);
   const [hovering, setHovering] = useState(false);
   const reduceMotion = useReducedMotion();
+  const videoInView = useInView(wrapRef, { amount: 0.35 });
   const lenis = useLenis();
 
   const { scrollY } = useScroll();
 
-  // Measure where the panel sits in the document and how far it must scale
-  // to cover the screen.
-  const measure = useCallback(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const centreInPage = rect.top + window.scrollY + rect.height / 2;
-    geo.current = {
-      ready: true,
-      // scrollY at which the panel's centre sits at the viewport centre
-      start: centreInPage - vh / 2,
-      // resting size: inset from the screen edges like the reference
-      base: Math.min(1, (vw * INSET) / rect.width),
-      // size that covers the whole screen
-      scale: Math.max(vw / rect.width, vh / rect.height) * COVER_BLEED,
-      vh,
-    };
-    scrollY.set(window.scrollY); // refresh derived values
-  }, [scrollY]);
-
+  // The wrapper is never transformed vertically, so its document position is
+  // stable. Growth never starts before the first scroll, which keeps the
+  // inset panel exactly at rest on page load.
   useLayoutEffect(() => {
+    const measure = () => {
+      const el = wrapRef.current;
+      if (!el) return;
+      const vh = window.innerHeight;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const from = Math.max(0, top - START_LINE * vh);
+      const to = Math.max(from + MIN_SPAN * vh, top - END_LINE * vh);
+      range.current = { from, to };
+      scrollY.set(window.scrollY); // refresh derived values
+    };
     measure();
     const ro =
       typeof ResizeObserver === "undefined"
@@ -115,59 +101,22 @@ function VideoMotion({ src = SRC }) {
       window.removeEventListener("load", measure);
       clearTimeout(late);
     };
-  }, [measure]);
+  }, [scrollY]);
 
-  // Key scroll positions. Growth starts at the very first scroll (never
-  // before), so the page loads with the inset panel exactly at rest.
-  const windows = () => {
-    const { start, vh } = geo.current;
-    const growEnd = Math.max(start, MIN_GROW_END * vh);
-    const growStart = Math.max(0, growEnd - GROW * vh);
-    const pinEnd = growEnd + HOLD * vh;
-    const releaseEnd = pinEnd + RELEASE * vh;
-    return { start, growStart, growEnd, pinEnd, releaseEnd };
-  };
-
-  // 0 = resting inset panel, 1 = covering the screen
-  const expansion = useTransform(scrollY, (y) => {
-    if (!geo.current.ready) return 0;
-    const w = windows();
-    if (y <= w.growStart) return 0;
-    if (y < w.growEnd) return (y - w.growStart) / (w.growEnd - w.growStart);
-    if (y <= w.pinEnd) return 1;
-    if (y < w.releaseEnd) {
-      return 1 - smooth((y - w.pinEnd) / (w.releaseEnd - w.pinEnd));
-    }
-    return 0;
+  // 0 = inset panel, 1 = full bleed. Stays at 1 afterwards and scrolls away
+  // with the page, with no pin, hold or shrink.
+  const progress = useTransform(scrollY, (y) => {
+    const { from, to } = range.current;
+    return smooth((y - from) / (to - from));
   });
 
-  // Once the panel is centred, offset it by the scroll distance so it stays
-  // put on screen. On release the offset eases back to zero.
-  const frameY = useTransform(scrollY, (y) => {
-    if (!geo.current.ready) return 0;
-    const w = windows();
-    if (y <= w.start) return 0;
-    if (y <= w.pinEnd) return y - w.start;
-    if (y < w.releaseEnd) {
-      return (
-        (w.pinEnd - w.start) *
-        (1 - smooth((y - w.pinEnd) / (w.releaseEnd - w.pinEnd)))
-      );
-    }
-    return 0;
+  const frameClipPath = useTransform(progress, (p) => {
+    const side = SIDE_INSET * (1 - p);
+    const radius = PANEL_RADIUS * (1 - p);
+    return `inset(0 ${side}% 0 ${side}% round ${radius}px)`;
   });
-
-  const frameScale = useTransform(expansion, (e) => {
-    const { base, scale } = geo.current;
-    return base + (scale - base) * e;
-  });
-  const frameRadius = useTransform(expansion, (e) => PANEL_RADIUS * (1 - e));
-  const frameClipPath = useTransform(
-    frameRadius,
-    (r) => `inset(0 round ${r}px)`,
-  );
-  // The dark tint fades as the video fills the screen
-  const tintFade = useTransform(expansion, [0, 1], [1, 0.35]);
+  // The dark tint fades as the video opens up
+  const tintFade = useTransform(progress, [0, 1], [1, 0.35]);
 
   const openOverlay = () => {
     if (open) return;
@@ -230,10 +179,12 @@ function VideoMotion({ src = SRC }) {
 
   return (
     <>
-      {/* Layout box: identical size and position to the original panel */}
+      {/* Full-bleed layout box. It breaks out of the hero container to the
+          viewport edges and holds its final size, so the next section always
+          starts below it. */}
       <div
         ref={wrapRef}
-        className="relative aspect-[4/3] w-full md:aspect-[3.17/1]"
+        className="relative left-1/2 h-[72svh] w-screen -translate-x-1/2 md:h-[min(100svh,56.25vw)]"
       >
         <MotionDiv
           data-cursor="play"
@@ -249,17 +200,13 @@ function VideoMotion({ src = SRC }) {
               openOverlay();
             }
           }}
-          className="absolute inset-0 flex items-center justify-center rounded-lg [@media(hover:none)]:cursor-pointer"
-          style={
-            reduceMotion
-              ? { clipPath: `inset(0 round ${PANEL_RADIUS}px)` }
-              : {
-                  scale: frameScale,
-                  y: frameY,
-                  clipPath: frameClipPath,
-                  willChange: "transform, clip-path",
-                }
-          }
+          className="absolute inset-0 flex items-center justify-center [@media(hover:none)]:cursor-pointer"
+          style={{
+            clipPath: reduceMotion
+              ? `inset(0 ${SIDE_INSET}% 0 ${SIDE_INSET}% round ${PANEL_RADIUS}px)`
+              : frameClipPath,
+            willChange: reduceMotion ? "auto" : "clip-path",
+          }}
         >
           <video
             ref={coverRef}
@@ -288,6 +235,27 @@ function VideoMotion({ src = SRC }) {
                 hovering ? "opacity-35" : "opacity-55"
               }`}
             />
+          </MotionDiv>
+
+          <MotionDiv
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center [@media(hover:none)]:flex"
+            animate={{
+              opacity: videoInView && !open ? 1 : 0,
+              scale: videoInView && !open ? 1 : 0.85,
+            }}
+            transition={{ duration: 0.35, ease: EASE }}
+          >
+            <span className="flex size-[clamp(4rem,28vw,8.5rem)] items-center justify-center rounded-full bg-[#F4F4F1] text-[#0B0B0B]">
+              <svg
+                aria-hidden="true"
+                className="ml-[4%] size-[28%]"
+                viewBox="0 0 16 18"
+                fill="currentColor"
+              >
+                <path d="M15.2 8.15a1 1 0 0 1 0 1.7L2.3 17.3A1 1 0 0 1 .8 16.45V1.55A1 1 0 0 1 2.3.7l12.9 7.45Z" />
+              </svg>
+            </span>
           </MotionDiv>
         </MotionDiv>
       </div>

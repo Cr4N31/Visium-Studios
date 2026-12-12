@@ -9,6 +9,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === "/";
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHomePage);
+  const [ctaSectionVisible, setCtaSectionVisible] = useState(false);
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
 
@@ -27,23 +28,45 @@ function FloatingProjectCta({ hideOnMobile = false }) {
     return () => observer.disconnect();
   }, [isHomePage]);
 
+  useLayoutEffect(() => {
+    if (!isHomePage) return undefined;
+
+    const sections = [
+      ...document.querySelectorAll("[data-floating-cta-suppress]"),
+    ];
+    const visibleSections = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) visibleSections.add(entry.target);
+          else visibleSections.delete(entry.target);
+        });
+        setCtaSectionVisible(visibleSections.size > 0);
+      },
+      { threshold: 0 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isHomePage]);
+
+  const hidden =
+    (isHomePage && (homeHeroVisible || ctaSectionVisible)) || hideOnMobile;
+
   return (
     <MotionLink
       to="/startaproject"
       aria-label="Start a project"
-      aria-hidden={(isHomePage && homeHeroVisible) || hideOnMobile}
-      tabIndex={(isHomePage && homeHeroVisible) || hideOnMobile ? -1 : undefined}
+      aria-hidden={hidden}
+      tabIndex={hidden ? -1 : undefined}
       data-blob
-      className={`hero-cta group fixed bottom-4 right-4 z-[60] inline-flex h-14 w-14 isolate items-center overflow-hidden rounded-sm bg-white px-3 text-black tracking-tight transition-[width,opacity,visibility] duration-300 ease-out hover:w-52 focus-visible:w-52 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-6 sm:right-6 motion-reduce:transition-none ${
-        isHomePage && homeHeroVisible
-          ? "pointer-events-none invisible opacity-0"
-          : "visible opacity-100"
+      className={`hero-cta group fixed bottom-4 right-4 z-[60] inline-flex h-14 isolate items-center gap-2.5 overflow-hidden rounded-full bg-white px-4 text-black tracking-tight transition-[opacity,visibility] duration-300 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-6 sm:right-6 motion-reduce:transition-none ${
+        hidden ? "pointer-events-none invisible opacity-0" : "visible opacity-100"
       } ${hideOnMobile ? "max-md:hidden" : ""}`}
       style={{
         x: magnetic.x,
         y: magnetic.y,
-        pointerEvents:
-          (isHomePage && homeHeroVisible) || hideOnMobile ? "none" : undefined,
+        pointerEvents: hidden ? "none" : undefined,
       }}
       onPointerEnter={morph.onPointerEnter}
       onPointerLeave={(event) => {
@@ -70,7 +93,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
         aria-hidden="true"
         className="relative z-[1] h-7 w-7 shrink-0 object-contain"
       />
-      <span className="relative z-[1] ml-3 whitespace-nowrap text-sm font-semibold tracking-tight opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="relative z-[1] whitespace-nowrap text-sm font-semibold tracking-tight">
         Start a project →
       </span>
     </MotionLink>

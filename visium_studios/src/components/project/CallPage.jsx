@@ -1,10 +1,12 @@
 import { useRef, useState, useCallback } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const actions = [
   {
-    title: "Book a 30 call.",
-    desc: "You can choose your time, directly on our calender",
+    title: "Book a 30 min call.",
+    desc: "Share a few details before choosing a time for your call.",
+    href: "/booking-call-form",
   },
   {
     title: "Call us now",
@@ -35,10 +37,13 @@ const cardGroup = {
   },
 };
 
+const MotionLink = motion(Link);
+
 function ActionCard({ item }) {
   const cardRef = useRef(null);
   const blobRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const Card = item.href ? MotionLink : motion.div;
 
   const handleMove = useCallback((e) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -49,7 +54,8 @@ function ActionCard({ item }) {
   }, []);
 
   return (
-    <motion.div
+    <Card
+      {...(item.href ? { to: item.href } : {})}
       ref={cardRef}
       variants={fadeUp}
       onMouseEnter={() => setHovered(true)}
@@ -75,7 +81,7 @@ function ActionCard({ item }) {
 
       <h3 className="relative md:text-2xl text-lg font-medium">{item.title}</h3>
       <p className="relative md:text-lg text-xs text-current/60">{item.desc}</p>
-    </motion.div>
+    </Card>
   );
 }
 

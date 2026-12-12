@@ -3,7 +3,7 @@ const team = [
     name: "Jace Kayode",
     role: "Founder & Creative director",
     roleShort: "Founder & CD",
-    image: "/assets/team/Jace Kayode.png",
+    image: "/assets/team/Jace O. Kayode.png",
   },
   {
     name: "Kenechukwu Godswill",

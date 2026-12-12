@@ -1,12 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 import TextScramble from "../../shared/TextScramble";
 
 const F = "#F4F4F1";
 const K = "#0B0B0B";
 const VB_H = 2540;
-const MotionAnchor = motion.a;
+const MotionLink = motion(Link);
+
+// Desktop breakpoint. Below it, the vertical rail layout is used instead.
+const DESKTOP_QUERY = "(min-width: 768px)";
+// Height in px of one stage row on mobile. The rail's `bottom` offset
+// (Tailwind class bottom-[80px]) must always equal ROW_H / 2.
+const ROW_H = 160;
 
 // One continuous path: zigzag right / left with a loop-de-loop in every gap.
 // Split at each stage point so every stage's length can be measured directly
@@ -151,25 +158,75 @@ const Icons = [
 ];
 
 const STAGES = [
-  { x: 780, y: 320, label: "Idea", sub: "We clarify the brief and intended outcomes." },
+  {
+    x: 780,
+    y: 320,
+    label: "Idea",
+    sub: "We clarify the brief and intended outcomes.",
+  },
   { x: 220, y: 840, label: "UX", sub: "We map clear, useful user journeys." },
-  { x: 780, y: 1360, label: "UI", sub: "We align interface design with the brand." },
-  { x: 220, y: 1880, label: "Development", sub: "We build for reliable everyday use." },
-  { x: 780, y: 2400, label: "Launch", sub: "We deliver, then support what follows." },
+  {
+    x: 780,
+    y: 1360,
+    label: "UI",
+    sub: "We align interface design with the brand.",
+  },
+  {
+    x: 220,
+    y: 1880,
+    label: "Development",
+    sub: "We build for reliable everyday use.",
+  },
+  {
+    x: 780,
+    y: 2400,
+    label: "Launch",
+    sub: "We deliver, then support what follows.",
+  },
 ];
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(
+    () =>
+      typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
 function ProcessAnimation() {
+  const isDesktop = useIsDesktop();
+
+  // Desktop refs
   const mapRef = useRef(null);
   const lineRef = useRef(null);
   const glowRef = useRef(null);
   const headRef = useRef(null);
   const headGlowRef = useRef(null);
-  const ctaRef = useRef(null);
   const stageRefs = useRef([]);
+
+  // Mobile refs
+  const trackRef = useRef(null);
+  const fillRef = useRef(null);
+  const mGlowRef = useRef(null);
+  const mHeadRef = useRef(null);
+  const rowRefs = useRef([]);
+
+  // Shared
+  const ctaRef = useRef(null);
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
 
+  // Desktop: zigzag path drawn along the scroll position.
   useEffect(() => {
+    if (!isDesktop) return;
+
     const line = lineRef.current;
     const glow = glowRef.current;
     const head = headRef.current;
@@ -265,11 +322,80 @@ function ProcessAnimation() {
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [isDesktop]);
+
+  // Mobile: straight vertical rail that fills with scroll.
+  useEffect(() => {
+    if (isDesktop) return;
+
+    const track = trackRef.current;
+    const fill = fillRef.current;
+    const glow = mGlowRef.current;
+    const head = mHeadRef.current;
+    const cta = ctaRef.current;
+    const rows = rowRefs.current.slice();
+    const icons = rows.map((r) => r?.querySelector("[data-ic]"));
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let lastOn = -1;
+    let lastDone = null;
+
+    const tick = () => {
+      const t = track.getBoundingClientRect();
+      const raw = reduce ? t.height : window.innerHeight * 0.6 - t.top;
+      const y = Math.min(t.height, Math.max(0, raw));
+      const p = t.height ? y / t.height : 0;
+
+      fill.style.transform = `scaleY(${p})`;
+      glow.style.transform = `scaleY(${p})`;
+      head.style.transform = `translateY(${y}px)`;
+
+      // Row i's icon centre sits at ROW_H * i + ROW_H / 2 from the track top.
+      let on = 0;
+      for (let i = 0; i < rows.length; i++)
+        if (y >= ROW_H * i + ROW_H / 2 - 4) on = i + 1;
+      if (on !== lastOn) {
+        lastOn = on;
+        rows.forEach((row, i) => {
+          if (!row || !icons[i]) return;
+          const show = i < on;
+          row.style.opacity = show ? 1 : 0;
+          icons[i].style.transform = show ? "scale(1)" : "scale(.4)";
+        });
+      }
+
+      const done = t.height > 0 && y >= t.height - 4;
+      if (done !== lastDone) {
+        lastDone = done;
+        cta.style.opacity = done ? 1 : 0;
+        cta.style.transform = done ? "none" : "translateY(12px)";
+      }
+    };
+
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        tick();
+      });
+    };
+
+    tick();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [isDesktop]);
 
   return (
     <section
       id="process"
+      data-floating-cta-suppress
       className="relative overflow-x-clip bg-[#0B0B0B] py-[16vh] text-[#F4F4F1]"
       style={{
         backgroundImage:
@@ -287,108 +413,180 @@ function ProcessAnimation() {
         </p>
       </div>
 
-      <svg
-        ref={mapRef}
-        viewBox={`0 0 1000 ${VB_H}`}
-        className="mt-[2vh] block h-auto w-full"
-        aria-hidden="true"
-      >
-        {/* Faint track */}
-        <path
-          d={PATH}
-          fill="none"
-          stroke="rgba(244,244,241,.07)"
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-        {/* Glow: a wide faint stroke instead of a CSS drop-shadow filter,
-            which repainted the whole path on every scroll frame. */}
-        <path
-          ref={glowRef}
-          d={PATH}
-          fill="none"
-          stroke={F}
-          strokeOpacity=".14"
-          strokeWidth="22"
-          strokeLinecap="round"
-        />
-        <path
-          ref={lineRef}
-          d={PATH}
-          fill="none"
-          stroke={F}
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-        <circle
-          ref={headGlowRef}
-          cx="200"
-          cy="0"
-          r="18"
-          fill={F}
-          fillOpacity=".18"
-        />
-        <circle ref={headRef} cx="200" cy="0" r="8" fill={F} />
+      {isDesktop ? (
+        <svg
+          ref={mapRef}
+          viewBox={`0 0 1000 ${VB_H}`}
+          className="mt-[2vh] block h-auto w-full"
+          aria-hidden="true"
+        >
+          {/* Faint track */}
+          <path
+            d={PATH}
+            fill="none"
+            stroke="rgba(244,244,241,.07)"
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
+          {/* Glow: a wide faint stroke instead of a CSS drop-shadow filter,
+              which repainted the whole path on every scroll frame. */}
+          <path
+            ref={glowRef}
+            d={PATH}
+            fill="none"
+            stroke={F}
+            strokeOpacity=".14"
+            strokeWidth="22"
+            strokeLinecap="round"
+          />
+          <path
+            ref={lineRef}
+            d={PATH}
+            fill="none"
+            stroke={F}
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
+          <circle
+            ref={headGlowRef}
+            cx="200"
+            cy="0"
+            r="18"
+            fill={F}
+            fillOpacity=".18"
+          />
+          <circle ref={headRef} cx="200" cy="0" r="8" fill={F} />
 
-        {STAGES.map((s, i) => {
-          const Icon = Icons[i];
-          const right = s.x > 500;
-          const tx = right ? s.x - 80 : s.x + 80;
-          const anchor = right ? "end" : "start";
-          return (
-            <g
-              key={s.label}
-              ref={(el) => (stageRefs.current[i] = el)}
-              style={{ opacity: 0, transition: "opacity .5s" }}
+          {STAGES.map((s, i) => {
+            const Icon = Icons[i];
+            const right = s.x > 500;
+            const tx = right ? s.x - 80 : s.x + 80;
+            const anchor = right ? "end" : "start";
+            return (
+              <g
+                key={s.label}
+                ref={(el) => (stageRefs.current[i] = el)}
+                style={{ opacity: 0, transition: "opacity .5s" }}
+              >
+                <g transform={`translate(${s.x},${s.y})`}>
+                  <g
+                    data-ic
+                    style={{
+                      transformBox: "fill-box",
+                      transformOrigin: "center",
+                      transform: "scale(.4)",
+                      transition: "transform .6s cubic-bezier(.2,.9,.3,1.3)",
+                    }}
+                  >
+                    <Icon />
+                  </g>
+                </g>
+                <text
+                  x={tx}
+                  y={s.y - 24}
+                  fontSize="15"
+                  textAnchor={anchor}
+                  fill={F}
+                  fillOpacity=".6"
+                  fontFamily="ui-monospace, Menlo, monospace"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </text>
+                <text
+                  x={tx}
+                  y={s.y + 6}
+                  fontSize="34"
+                  fontWeight="500"
+                  textAnchor={anchor}
+                  fill={F}
+                >
+                  {s.label}
+                </text>
+                <text
+                  x={tx}
+                  y={s.y + 34}
+                  fontSize="17"
+                  textAnchor={anchor}
+                  fill={F}
+                  fillOpacity=".6"
+                >
+                  {s.sub}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      ) : (
+        <div className="site-container mt-10">
+          <ol className="relative">
+            {/* Rail: faint track, glow, progress line, head */}
+            <div
+              ref={trackRef}
+              aria-hidden="true"
+              className="absolute bottom-[80px] left-7 top-0 w-4"
             >
-              <g transform={`translate(${s.x},${s.y})`}>
-                <g
-                  data-ic
+              <div className="absolute inset-y-0 left-[5px] w-[6px] rounded-full bg-[#F4F4F1]/[.07]" />
+              <div
+                ref={mGlowRef}
+                className="absolute inset-0 origin-top rounded-full bg-[#F4F4F1]/[.14]"
+                style={{ transform: "scaleY(0)" }}
+              />
+              <div
+                ref={fillRef}
+                className="absolute inset-y-0 left-[5px] w-[6px] origin-top rounded-full bg-[#F4F4F1]"
+                style={{ transform: "scaleY(0)" }}
+              />
+              <div
+                ref={mHeadRef}
+                className="absolute left-0 top-0 -mt-2 h-4 w-4 rounded-full bg-[#F4F4F1] shadow-[0_0_0_8px_rgba(244,244,241,.18)]"
+              />
+            </div>
+
+            {STAGES.map((s, i) => {
+              const Icon = Icons[i];
+              return (
+                <li
+                  key={s.label}
+                  ref={(el) => (rowRefs.current[i] = el)}
+                  className="relative z-[1] flex items-center gap-4"
                   style={{
-                    transformBox: "fill-box",
-                    transformOrigin: "center",
-                    transform: "scale(.4)",
-                    transition: "transform .6s cubic-bezier(.2,.9,.3,1.3)",
+                    height: ROW_H,
+                    opacity: 0,
+                    transition: "opacity .5s",
                   }}
                 >
-                  <Icon />
-                </g>
-              </g>
-              <text
-                x={tx}
-                y={s.y - 24}
-                fontSize="15"
-                textAnchor={anchor}
-                fill={F}
-                fillOpacity=".6"
-                fontFamily="ui-monospace, Menlo, monospace"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </text>
-              <text
-                x={tx}
-                y={s.y + 6}
-                fontSize="34"
-                fontWeight="500"
-                textAnchor={anchor}
-                fill={F}
-              >
-                {s.label}
-              </text>
-              <text
-                x={tx}
-                y={s.y + 34}
-                fontSize="17"
-                textAnchor={anchor}
-                fill={F}
-                fillOpacity=".6"
-              >
-                {s.sub}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+                  <span className="flex w-[72px] shrink-0 justify-center">
+                    <svg
+                      data-ic
+                      viewBox="-75 -75 150 150"
+                      aria-hidden="true"
+                      className="h-[72px] w-[72px] overflow-visible"
+                      style={{
+                        transform: "scale(.4)",
+                        transformOrigin: "center",
+                        transition: "transform .6s cubic-bezier(.2,.9,.3,1.3)",
+                      }}
+                    >
+                      <Icon />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="font-mono text-xs text-[#F4F4F1]/60">
+                      {String(i + 1).padStart(2, "0")}
+                    </p>
+                    <h4 className="mt-1 text-[28px] font-medium leading-none tracking-[-0.02em]">
+                      {s.label}
+                    </h4>
+                    <p className="mt-2 max-w-[28ch] text-[15px] leading-snug text-[#F4F4F1]/60">
+                      {s.sub}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
 
       <div
         ref={ctaRef}
@@ -399,8 +597,8 @@ function ProcessAnimation() {
           transition: "opacity .6s, transform .6s",
         }}
       >
-        <MotionAnchor
-          href="#contact"
+        <MotionLink
+          to="/call-page"
           data-blob
           style={{ x: magnetic.x, y: magnetic.y }}
           onPointerEnter={morph.onPointerEnter}
@@ -420,7 +618,7 @@ function ProcessAnimation() {
             style={{ left: morph.left, top: morph.top, scale: morph.scale }}
           />
           <span className="relative z-[1]">Book a free call</span>
-        </MotionAnchor>
+        </MotionLink>
       </div>
     </section>
   );

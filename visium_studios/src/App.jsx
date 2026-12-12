@@ -26,6 +26,7 @@ import ContactSection from "./components/home/ContactSection";
 import StartAProject from "./pages/StartAProject";
 import CallPage from "./components/project/CallPage";
 import ProjectBriefForm from "./components/project/ProjectBriefForm";
+import BookingCallForm from "./components/project/BookingCallForm";
 import SeoMetadata from "./shared/SeoMetadata";
 import SmoothScroll from "./components/motion/SmoothScroll";
 import Intro from "./components/motion/Intro";
@@ -80,7 +81,7 @@ function App() {
   const isCaseStudyPage = /^\/work\/[^/]+\/?$/.test(location.pathname);
   const isWorkArea = /^\/work(?:\/[^/]+)?\/?$/.test(location.pathname);
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
-  const showFloatingProjectCta = !/^\/(contact|startaproject)\/?$/.test(
+  const showFloatingProjectCta = !/^\/(contact|startaproject|booking-call-form)\/?$/.test(
     location.pathname,
   );
   const showFooter = !isCaseStudyPage && !isInsightArticlePage && !isServiceDetailPage;
@@ -103,7 +104,7 @@ function App() {
           <ScrollToTop />
           <ScrollToHash />
           <SeoMetadata />
-          <CustomCursor />
+          <CustomCursor inverted={headerInverted} />
           {!isInsightArticlePage && !isServiceDetailPage && (
             <Header inverted={headerInverted} />
           )}
@@ -136,6 +137,10 @@ function App() {
             {/*Project Component*/}
             <Route path="/call-page" element={<CallPage />} />
             <Route path="/projectbriefform" element={<ProjectBriefForm />} />
+            <Route
+              path="/booking-call-form"
+              element={<BookingCallForm />}
+            />
             {/*footer components*/}
             <Route path="/branding" element={<Branding />} />
             <Route path="/branding/logo-creation" element={<LogoCreation />} />

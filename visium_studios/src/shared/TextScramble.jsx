@@ -70,12 +70,14 @@ function TextScramble({
     const startedAt = performance.now();
     let timeoutId;
     let animationFrameId;
-
-    setDisplayText(scramble(text, 0));
-    setStarted(true);
+    let initialized = false;
 
     const update = (now) => {
       const progress = Math.min((now - startedAt) / duration, 1);
+      if (!initialized) {
+        initialized = true;
+        setStarted(true);
+      }
       setDisplayText(progress === 1 ? text : scramble(text, progress));
       if (progress < 1) {
         timeoutId = window.setTimeout(() => {
@@ -93,6 +95,14 @@ function TextScramble({
   }, [shouldAnimate, isInView, text, duration]);
 
   const hidden = shouldAnimate && !started;
+  const revealStyle = shouldAnimate
+    ? {
+        opacity: hidden ? 0 : 1,
+        transform: hidden ? "translateY(12px)" : "translateY(0)",
+        transition:
+          "opacity 700ms ease-out, transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+      }
+    : undefined;
 
   return (
     <>
@@ -101,7 +111,7 @@ function TextScramble({
         ref={ref}
         aria-hidden="true"
         className={className}
-        style={hidden ? { opacity: 0 } : undefined}
+        style={revealStyle}
       >
         {renderLines(shouldAnimate ? displayText : text)}
       </span>

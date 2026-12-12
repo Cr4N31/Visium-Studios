@@ -34,6 +34,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
     <section
       ref={sectionRef}
       id="start-a-project"
+      data-floating-cta-suppress
       className="relative overflow-hidden border-t border-white/10 py-24 text-white md:py-32"
       aria-labelledby="final-cta-heading"
     >
