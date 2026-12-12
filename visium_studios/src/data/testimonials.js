@@ -3,7 +3,7 @@
 export const testimonials = [
   {
     quote:
-      "Clear process, fast delivery and a design that speaks to clinics. Atlas turned our idea into a website we’re proud to send to every new client.",
+      "Clear process, fast delivery and a design that speaks to clinics. Visium turned our idea into a website we’re proud to send to every new client.",
     name: "Weblix founders",
     company: "Weblix agency",
     href: "/work",
