@@ -164,6 +164,8 @@ function FAQ() {
   return (
     <section
       id="faq"
+      data-header-theme="light"
+      data-cursor-theme="light"
       className="bg-[#F4F4F1] px-5 py-20 text-[#0B0B0B] md:px-7 md:py-24"
     >
       <div className="mx-auto grid max-w-[1240px] items-start gap-11 lg:grid-cols-[5fr_7fr] lg:gap-[72px]">
