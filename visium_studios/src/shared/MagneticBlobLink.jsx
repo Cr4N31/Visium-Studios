@@ -5,7 +5,14 @@ import { useMagnetic, useMorphPointer } from "./useCtaPointer";
 const MotionLink = motion(Link);
 const MotionAnchor = motion.a;
 
-function MagneticBlobLink({ to, href, children, className = "", ...rest }) {
+function MagneticBlobLink({
+  to,
+  href,
+  children,
+  className = "",
+  childrenClassName = "",
+  ...rest
+}) {
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
   const Component = to ? MotionLink : MotionAnchor;
@@ -32,7 +39,7 @@ function MagneticBlobLink({ to, href, children, className = "", ...rest }) {
         className="cta-morph"
         style={{ left: morph.left, top: morph.top, scale: morph.scale }}
       />
-      <span className="relative z-[1]">{children}</span>
+      <span className={`relative z-[1] ${childrenClassName}`}>{children}</span>
     </Component>
   );
 }

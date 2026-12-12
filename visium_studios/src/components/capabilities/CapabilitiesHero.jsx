@@ -93,9 +93,6 @@ function CapabilitiesHero() {
             href={c.href}
             className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
           >
-            <span className="font-mono text-[11px] opacity-60">
-              {String(i + 1).padStart(2, "0")}
-            </span>
             {c.label}
           </MagneticBlobLink>
         ))}

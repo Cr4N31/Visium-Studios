@@ -196,7 +196,7 @@ function Row({ s, index, reduce }) {
               </CtaButton>
               <Link
                 to={`/services/${s.slug}`}
-                className="text-sm text-white/60 underline underline-offset-4 transition-colors hover:text-white"
+                className="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/35 hover:bg-white/[0.06] hover:text-white"
               >
                 Find out more
               </Link>

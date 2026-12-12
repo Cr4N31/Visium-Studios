@@ -182,7 +182,7 @@ function FAQ() {
             Still have a question? Message us on{" "}
             <a
               href="#"
-              className="text-[#0B0B0B] underline decoration-1 underline-offset-4"
+              className="inline-flex items-center rounded-full border border-[#0B0B0B]/10 px-2.5 py-0.5 text-[#0B0B0B] no-underline transition-colors hover:bg-[#0B0B0B]/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0B]"
             >
               WhatsApp
             </a>{" "}

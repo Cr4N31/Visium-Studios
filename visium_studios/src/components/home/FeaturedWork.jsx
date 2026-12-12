@@ -135,7 +135,7 @@ function FeaturedWork() {
       >
         <Link
           to="/work"
-          className="border-b border-white/30 pb-1 text-lg tracking-wide text-white transition-colors hover:border-white md:text-xl"
+          className="inline-flex items-center rounded-full border border-white/20 px-5 py-2 text-base tracking-wide text-white transition-colors hover:border-white/40 hover:bg-white/[0.06] md:text-lg"
         >
           View all work →
         </Link>

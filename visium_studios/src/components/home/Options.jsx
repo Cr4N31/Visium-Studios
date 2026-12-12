@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import MagneticBlobLink from "../../shared/MagneticBlobLink";
 
 const OPTIONS = [
   {
@@ -134,7 +135,7 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
         ))}
       </ul>
 
-      <a
+      <MagneticBlobLink
         href={bookHref}
         data-intent={o.intent}
         onClick={(e) => {
@@ -144,22 +145,23 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
           }
         }}
         className={[
-          "group/cta mt-auto inline-flex items-center gap-3.5 self-start rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-normal no-underline transition-[gap] duration-300 hover:gap-[18px]",
+          "group/cta mt-auto inline-flex self-start rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-normal no-underline",
           "focus-visible:outline-2 focus-visible:outline-offset-[3px]",
           inv
             ? "bg-[#0a0a0a] text-[#f4f4f0] focus-visible:outline-[#0a0a0a]"
             : "bg-[#f4f4f0] text-[#0a0a0a] focus-visible:outline-[#f4f4f0]",
         ].join(" ")}
+        childrenClassName="inline-flex items-center gap-3.5 transition-[gap] duration-300 group-hover/cta:gap-[18px]"
       >
         Book a free call
         <span
-          className={`grid h-10 w-10 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-[3px] ${
+          className={`relative z-[1] grid h-10 w-10 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-[3px] ${
             inv ? "bg-[#f4f4f0] text-[#0a0a0a]" : "bg-[#0a0a0a] text-[#f4f4f0]"
           }`}
         >
           <Arrow />
         </span>
-      </a>
+      </MagneticBlobLink>
     </article>
   );
 }
@@ -387,7 +389,7 @@ export default function Options({ bookHref = "/call-page", onBook }) {
                   onBook("unsure");
                 }
               }}
-              className="border-b border-[#9a9aa2] pb-0.5 text-[#f4f4f0] no-underline transition-colors hover:border-[#f4f4f0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4f4f0]"
+              className="inline-flex rounded-full border border-white/15 px-4 py-2 text-[#f4f4f0] no-underline transition-colors hover:border-white/35 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4f4f0]"
             >
               Book a free call
             </a>

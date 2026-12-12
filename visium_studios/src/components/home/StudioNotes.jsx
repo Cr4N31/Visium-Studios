@@ -42,7 +42,7 @@ function InsightCard({ article, index }) {
             {tags}
           </p>
         )}
-        <h3 className="max-w-[26ch] text-[clamp(1.05rem,1.6vw,1.375rem)] font-normal leading-[1.22] tracking-[-0.015em] decoration-[#0B0B0B]/40 underline-offset-4 group-hover:underline">
+        <h3 className="inline-block max-w-[26ch] rounded-full px-2 py-1 text-[clamp(1.05rem,1.6vw,1.375rem)] font-normal leading-[1.22] tracking-[-0.015em] transition-colors group-hover:bg-[#0B0B0B]/[0.04]">
           {article.title}
         </h3>
       </div>
