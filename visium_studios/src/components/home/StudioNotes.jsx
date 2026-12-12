@@ -3,6 +3,14 @@ import { sortedInsights } from "../../data/insights";
 import TextScramble from "../../shared/TextScramble";
 import RevealImage from "../motion/RevealImage";
 
+// ---- Header copy: edit here ----------------------------------------------
+const SECTION_NO = "(06)";
+const LABEL = "Our Insights";
+const HEADLINE = "Notes from the studio on brand, design and build.";
+const SUPPORT =
+  "Practical thinking from our team, shared as we work with founders from first idea to launch.";
+// ---------------------------------------------------------------------------
+
 // Category line shown above the title. Reads `tags` (array) or `category` /
 // `tag` (string) from the article, whichever your data uses.
 function getTags(article) {
@@ -46,24 +54,32 @@ function StudioNotes() {
   return (
     <section className="bg-[#0B0B0B] px-[var(--content-gutter)] py-8 text-white md:py-10">
       <div className="mx-auto max-w-[90rem]">
-        <header className="mb-8 flex items-center justify-between gap-4 border-b border-black/10 pb-6">
-          <div className="flex items-start gap-2 md:gap-3">
-            <sup className="mt-[0.5em] font-mono text-xs md:text-sm">(06)</sup>
-            <h2 className="flex flex-col text-[clamp(1.75rem,12vw,11rem)] font-normal uppercase leading-[0.72] tracking-[-0.085em] md:text-[clamp(4.5rem,12vw,11rem)]">
-              <span>
-                <TextScramble>Our</TextScramble>
-              </span>
-              <span className="ml-[0.2em] mt-[0.08em]">
-                <TextScramble>Insights</TextScramble>
-              </span>
+        {/* Header: small label, big headline on the left,
+            smaller supporting text on the right. */}
+        <header className="mb-10 md:mb-16">
+          <p className="mb-4 flex items-start gap-2 text-xs font-light uppercase leading-none tracking-[-0.02em] text-[#F4F4F1]/50 md:mb-5 md:text-sm">
+            <span>
+              <TextScramble>{LABEL}</TextScramble>
+            </span>
+          </p>
+
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-x-10 lg:gap-x-16">
+            <h2 className="max-w-[16ch] text-[clamp(2.4rem,5.5vw,5.5rem)] font-normal leading-[0.92] tracking-[-0.06em]">
+              <TextScramble>{HEADLINE}</TextScramble>
             </h2>
+
+            <div className="flex min-w-0 flex-col gap-5 md:items-end md:pt-3 md:text-right">
+              <p className="max-w-[36ch] text-sm leading-relaxed text-white/70 md:text-lg md:leading-snug">
+                {SUPPORT}
+              </p>
+              <Link
+                to="/insights"
+                className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition-opacity hover:opacity-55"
+              >
+                [All posts]
+              </Link>
+            </div>
           </div>
-          <Link
-            to="/insights"
-            className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] transition-opacity hover:opacity-55"
-          >
-            [All posts]
-          </Link>
         </header>
 
         <div className="grid gap-6 md:grid-cols-3 md:gap-6 lg:gap-9">
