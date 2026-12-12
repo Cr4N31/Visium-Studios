@@ -1,13 +1,6 @@
 import { useState } from "react";
 import team from "../../data/team";
 
-const teamImageSet = (src) => {
-  const base = src
-    .replace("/assets/team/", "/assets/team_optimized/")
-    .replace(/\.png$/i, "");
-  return `${encodeURI(`${base}.w320.jpg`)} 320w, ${encodeURI(`${base}.w640.jpg`)} 640w`;
-};
-
 function TeamGrid() {
   // Index of the member being hovered or focused, shared by the grid and the roster
   const [active, setActive] = useState(null);
@@ -37,8 +30,6 @@ function TeamGrid() {
           >
             <img
               src={member.image}
-              srcSet={teamImageSet(member.image)}
-              sizes="(max-width: 640px) 72vw, (max-width: 768px) 46vw, (max-width: 1024px) 33vw, 25vw"
               alt={member.name}
               loading="lazy"
               decoding="async"

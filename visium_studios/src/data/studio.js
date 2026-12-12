@@ -14,6 +14,6 @@ export const studioIntro = {
 export const director = {
   name: "Jace Kayode",
   role: "Founder and Creative Director",
-  image: "/assets/team/Jace O. Kayode.png", // swap for the real portrait
+  image: "/assets/team/Jace O. Kayode.jpg", // swap for the real portrait
   alt: "Portrait of the studio director",
 };
