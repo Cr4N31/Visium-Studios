@@ -87,14 +87,12 @@ function FeaturedWork() {
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
         >
-          <h2 className="text-xs text-[#F4F4F1]/50 font-light uppercase leading-none tracking-[-0.085em] md:text-sm">
+          <h2 className="text-xs text-[#F4F4F1]/75 font-light uppercase leading-none tracking-[-0.085em] md:text-sm">
             <TextScramble>Our Work</TextScramble>
           </h2>
-          <h3 className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
-            <TextScramble>
-              Work shaped <br /> by clear direction.
-            </TextScramble>
-          </h3>
+          <p className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+            <TextScramble>Work built end to end.</TextScramble>
+          </p>
         </MotionDiv>
         <MotionDiv
           initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -107,9 +105,8 @@ function FeaturedWork() {
           }}
           className="max-w-[35rem] md:justify-self-end"
         >
-          <p className="text-sm leading-relaxed text-white/75 md:text-base">
-            Explore selected brand and digital projects, shaped by strategy,
-            creative expertise and coordinated execution.
+          <p className="text-sm leading-relaxed text-white/85 md:text-base">
+            Every project lists what we handled, from strategy to launch.
           </p>
         </MotionDiv>
       </div>
@@ -135,9 +132,9 @@ function FeaturedWork() {
       >
         <Link
           to="/work"
-          className="inline-flex items-center rounded-full border border-white/20 px-5 py-2 text-base tracking-wide text-white transition-colors hover:border-white/40 hover:bg-white/[0.06] md:text-lg"
+          className="inline-flex items-center rounded-full border border-white/45 px-5 py-2 text-base tracking-wide text-white transition-colors hover:border-white hover:bg-white/[0.08] md:text-lg"
         >
-          View all work →
+          See our work →
         </Link>
       </MotionDiv>
     </section>

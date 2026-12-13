@@ -9,7 +9,18 @@ const initialForm = {
   email: "",
   company: "",
   project: "",
+  services: [],
 };
+
+const SERVICES = [
+  "Strategy & Identity",
+  "Design",
+  "Websites & Apps",
+  "Motion, 3D & Video",
+  "Photo & Content",
+  "Social & Growth",
+  "Several / not sure yet",
+];
 
 function ContactSection({ onSubmit }) {
   const [form, setForm] = useState(initialForm);
@@ -31,6 +42,28 @@ function ContactSection({ onSubmit }) {
     setError(false);
   };
 
+  const handleServiceToggle = (service) => {
+    setForm((current) => {
+      const selected = current.services.includes(service);
+      let services;
+
+      if (service === "Several / not sure yet") {
+        services = selected ? [] : ["Several / not sure yet"];
+      } else {
+        const withoutUnsure = current.services.filter(
+          (item) => item !== "Several / not sure yet",
+        );
+        services = selected
+          ? withoutUnsure.filter((item) => item !== service)
+          : [...withoutUnsure, service];
+      }
+
+      return { ...current, services };
+    });
+    setSubmitted(false);
+    setError(false);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -46,7 +79,15 @@ function ContactSection({ onSubmit }) {
           name: form.name,
           email: form.email,
           company: form.company,
-          project: form.project,
+          project: [
+            form.project,
+            form.services.length
+              ? `Services: ${form.services.join(", ")}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          services: form.services.join(", "),
         },
         "Z0kwV0vRdbvJqqVZ0",
       );
@@ -139,10 +180,33 @@ function ContactSection({ onSubmit }) {
             />
           </label>
 
+          <fieldset className="flex flex-col gap-4">
+            <legend className="text-xs uppercase tracking-[0.16em] text-white/50">
+              Services you need
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {SERVICES.map((service) => (
+                <button
+                  key={service}
+                  type="button"
+                  aria-pressed={form.services.includes(service)}
+                  onClick={() => handleServiceToggle(service)}
+                  className={`rounded-full border px-4 py-2.5 text-sm transition-colors ${
+                    form.services.includes(service)
+                      ? "border-white bg-white text-black"
+                      : "border-white/20 text-white/70 hover:border-white/50"
+                  }`}
+                >
+                  {service}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
             <Motion.button
               type="submit"
-              disabled={sending}
+              disabled={sending || form.services.length === 0}
               data-blob
               style={{ x: ctaMagnetic.x, y: ctaMagnetic.y }}
               onPointerEnter={ctaMorph.onPointerEnter}

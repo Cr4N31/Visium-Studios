@@ -487,7 +487,7 @@ function VisiumApproach() {
           {/* LOADING */}
 
           {!isReady && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0B0B0B] px-6 text-center text-sm text-white/40">
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0B0B0B] px-6 text-center text-sm text-white/60">
               Loading... {Math.round((loadedCount / FRAME_COUNT) * 100)}%
             </div>
           )}
@@ -619,7 +619,7 @@ const principles = [
     gif: "/assets/portfolio_images/Horizona/Video 03.gif",
     title: "Build to move",
     description:
-      "Brands evolve. Their visual systems should be built to adapt across platforms, products and new stages of growth.",
+      "Brands evolve. Their identity and digital systems should be built to adapt across platforms, products and new stages of growth.",
   },
 ];
 
@@ -838,7 +838,7 @@ function PrincipleRow({ principle, index, titleRef }) {
           variants={fadeUp}
           custom={0}
         >
-          <p className="mb-3 text-xs tracking-[0.3em] text-white/40">
+          <p className="mb-3 text-xs tracking-[0.3em] text-white/60">
             {number}
           </p>
 

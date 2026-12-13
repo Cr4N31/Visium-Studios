@@ -51,10 +51,23 @@ function ScrollToHash() {
   useEffect(() => {
     if (!hash) return;
     const id = hash.replace("#", "");
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    let attempts = 0;
+    let timeoutId = 0;
+
+    const scrollToHash = () => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      attempts += 1;
+      if (attempts < 30) {
+        timeoutId = window.setTimeout(scrollToHash, 50);
+      }
+    };
+
+    scrollToHash();
+    return () => window.clearTimeout(timeoutId);
   }, [hash]);
 
   return null;

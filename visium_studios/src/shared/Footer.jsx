@@ -380,7 +380,7 @@ function Footer({ fixed = false, revealRef = null }) {
     { name: "Work", href: "/work" },
     { name: "Services", href: "/capabilities" },
     { name: "Studio", href: "/studio" },
-    { name: "Blog", href: "/insights" },
+    { name: "Insights", href: "/insights" },
     { name: "Contact", href: "/contact" },
   ];
 
@@ -437,10 +437,10 @@ function Footer({ fixed = false, revealRef = null }) {
             ? { clipPath: "inset(0)" }
             : undefined
       }
-      className={`${fixed ? "fixed inset-x-0 bottom-0 z-0 h-[100dvh] overflow-x-hidden overflow-y-auto pt-28 md:pt-32" : "relative isolate mt-24 min-h-[32rem] overflow-hidden py-8"} border-t px-[var(--content-gutter)] ${themeClasses.shell}`}
+      className={`${fixed ? "fixed inset-x-0 bottom-0 z-0 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto pt-24 md:pt-32" : "relative isolate mt-24 min-h-[32rem] w-full max-w-full overflow-x-hidden py-8"} border-t px-[var(--content-gutter)] ${themeClasses.shell}`}
     >
       {/* ================= ALL COLUMNS, ONE GRID ================= */}
-      <div className="relative z-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {/* Site Map */}
         <div>
           <p className={labelClass}>Site map</p>

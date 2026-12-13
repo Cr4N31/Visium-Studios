@@ -23,7 +23,7 @@ function TeamGrid() {
           The people behind the work.
         </ScrubText>
         <p className="max-w-[300px] text-base text-white/50 md:text-right">
-          A small, senior team working closely with early-stage tech founders,
+          A small, senior team working with scale-ups and established businesses,
           from first idea to launch.
         </p>
       </div>

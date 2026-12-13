@@ -41,7 +41,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
       <div className="site-container relative z-10 flex flex-col justify-between gap-4">
         {/* Section label */}
         <div className="flex items-center gap-4">
-          <span className="text-xs uppercase tracking-[0.2em] text-white/40">
+          <span className="text-xs uppercase tracking-[0.2em] text-white/60">
             {eyebrow}
           </span>
 

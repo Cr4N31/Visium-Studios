@@ -35,7 +35,7 @@ function Footer() {
       <div className="flex min-h-[80svh] flex-col justify-between gap-16 px-[var(--content-gutter)] py-8 md:py-10">
         <p className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-300">
           <span className="block h-2 w-2 rounded-full bg-white" />
-          Book a call
+          Book a free call
         </p>
 
         <div className="grid items-end gap-10 md:grid-cols-[1fr_auto] md:gap-16">
@@ -46,7 +46,7 @@ function Footer() {
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-4xl text-[clamp(2.5rem,8vw,7.5rem)] font-normal leading-[0.95] tracking-[-0.04em]"
           >
-            Book a call with our Director.
+            Book a free call with our Director.
           </Motion.h2>
 
           <Motion.div
@@ -80,7 +80,7 @@ function Footer() {
               to={to}
               className="group flex items-center justify-between rounded-full bg-[#0B0B0B] px-6 py-3 text-sm text-white transition-colors duration-300 hover:bg-neutral-800"
             >
-              Book Call
+              Book a free call
               <span
                 aria-hidden="true"
                 className="transition-transform duration-300 group-hover:translate-x-1"

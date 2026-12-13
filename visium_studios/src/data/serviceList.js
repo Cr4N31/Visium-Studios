@@ -1,42 +1,42 @@
 export const serviceList = [
   {
     slug: "visual-systems",
-    title: "Visual Systems",
+    title: "Strategy & Identity",
     href: "",
     description:
-      "We build the visual rules, components, and guidelines that keep every brand touchpoint clear, consistent, and ready to grow.",
-    note: "Logic, grids, tokens, guidelines.",
+      "Positioning, identity and voice that make a business easy to understand and hard to confuse.",
+    note: "Brand strategy, identity, art direction and packaging.",
     image: "/assets/portfolio_images/Horizona/F - P6.png",
     offset: "0%",
     noteSide: "right",
     details: [
-      "A strong visual system turns identity into something usable. We define the foundations—layout logic, grids, spacing, color tokens, typography, and image direction—so every expression feels intentional and unmistakably related.",
-      "Beyond the rules, we design the components and patterns teams rely on day to day. From presentations and social templates to product surfaces and campaign assets, the system is built to hold up under real constraints, not just ideal compositions.",
-      "The result is a flexible toolkit that protects consistency without flattening creativity. As your brand expands across channels and collaborators, the work stays coherent, efficient to produce, and ready for what comes next.",
+      "We establish positioning, a clear brand idea and the voice that defines how the business speaks. The strategy gives creative and technical work a shared direction.",
+      "We translate that position into an identity system across marks, typography, color, art direction and packaging, with clear guidance for real use.",
+      "The result is a coherent foundation that helps the business stay recognizable and easy to understand as it grows.",
     ],
   },
   {
     slug: "brand-identity",
-    title: "Brand Identity",
+    title: "Design",
     description:
-      "We shape distinctive identities through strategy, marks, typography, color, and voice—giving your brand a clear point of view.",
-    note: "Marks, type, color, voice.",
+      "Interfaces, campaigns and systems designed from one brand, not retrofitted to it.",
+    note: "Graphic design, digital design and product design.",
     image:
       "https://images.unsplash.com/photo-1493612276216-ee3925520721?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     offset: "20%",
     noteSide: "left",
     details: [
-      "Brand identity starts with clarity. We work to understand what sets your business apart, the audience you need to reach, and the position you want to own—then translate that into a visual and verbal point of view people can recognize.",
-      "From marks and typography to color, imagery, and tone, every element is designed to work together as one language. The goal is not decoration, but distinction: an identity that feels considered in a logo lockup, a headline, or a single frame of motion.",
-      "We deliver identities that are both expressive and practical. With clear guidance and adaptable assets, your team can show up consistently across touchpoints while leaving room for the brand to evolve over time.",
+      "We design campaigns, interfaces and brand materials as one connected expression rather than isolated deliverables.",
+      "Graphic design, digital design and product design share the same visual language, hierarchy and interaction principles.",
+      "The outcome is consistent work across channels that feels recognizably yours.",
     ],
   },
   {
     slug: "web-design",
-    title: "Web Design",
+    title: "Websites & Apps",
     description:
-      "We design purposeful digital experiences, turning your brand and product into intuitive interfaces built around real user needs.",
-    note: "Interfaces, prototypes, systems.",
+      "Designed and built by the same team, so what we design is what ships.",
+    note: "Websites, applications and digital products.",
     image:
       "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     offset: "38%",
@@ -49,49 +49,49 @@ export const serviceList = [
   },
   {
     slug: "web-development",
-    title: "Web Development",
+    title: "Motion, 3D & Video",
     description:
-      "We bring considered designs to life with responsive, high-performing websites and flexible systems built to support what comes next.",
-    note: "React, CMS, performance.",
+      "Launch films, product visuals and brand motion made inside the same system.",
+    note: "Motion, 3D and video.",
     image:
       "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     offset: "20%",
     noteSide: "left",
     details: [
-      "Development is where design becomes real. We translate visual direction into responsive, accessible interfaces that preserve detail across screen sizes, browsers, and everyday use—so what ships feels as considered as what was designed.",
-      "We build with performance and maintainability in mind, choosing modern front-end foundations and content structures that fit the project. Clean implementation, thoughtful interactions, and reliable behavior ensure the experience holds up as the site evolves.",
-      "Beyond launch, we focus on flexibility. Whether integrating a CMS, refining components, or extending functionality, we create systems your team can build on with confidence without losing quality or coherence.",
+      "Our designers and developers shape websites and applications together, reducing handoff gaps and preserving the original creative direction.",
+      "Responsive builds, clear interactions and durable systems are planned from the start and carried through launch.",
+      "The finished experience is designed to work in practice and provide a stable foundation for what comes next.",
     ],
   },
   {
     slug: "motion-3d",
-    title: "Motion & 3D",
+    title: "Photo & Content",
     description:
-      "We use motion and 3D to make ideas tangible, creating expressive product visuals and launch films with purpose and precision.",
-    note: "Launch films, product visuals.",
+      "Photography and content that keep the brand moving every month.",
+    note: "Photography and content.",
     image: "/assets/portfolio_images/Horizona/Video 01.gif",
     offset: "0%",
     noteSide: "right",
     details: [
-      "Motion gives a brand rhythm. We define how it moves—timing, transitions, pacing, and gesture—so animation communicates character and intent rather than acting as surface-level effect.",
-      "From product visuals and launch films to interface motion and 3D moments, we craft sequences that make ideas easier to feel and remember. Each piece is designed to support the story, guide attention, and bring clarity to what matters most.",
-      "The work is expressive but controlled. By building a consistent motion language, we help your brand show up with energy and precision across campaigns, digital experiences, and evolving visual systems.",
+      "We plan photography, video and motion alongside the brand system so every format supports the same point of view.",
+      "Launch films, product visuals and ongoing content can share art direction, pacing and visual language.",
+      "The work stays consistent across campaigns and repeated monthly use.",
     ],
   },
   {
     slug: "product-design",
-    title: "Product Design",
+    title: "Social & Growth",
     description:
-      "We turn early ideas into useful digital products, shaping clear user journeys, thoughtful interfaces, and focused MVPs.",
-    note: "Flows, UX, early-stage MVPs.",
+      "Social and marketing run by the team that built the brand.",
+    note: "Social and growth.",
     image:
       "https://images.unsplash.com/photo-1629973700222-4da8780086d0?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     offset: "40%",
     noteSide: "left",
     details: [
-      "Product design is about making complexity feel clear. We map the journeys people take, the decisions they need to make, and the moments where feedback matters—shaping experiences that are useful, learnable, and grounded in real needs.",
-      "We move from flows and structure to interface design and interaction patterns, balancing usability with a distinct visual character. For early-stage products and MVPs, we focus on what creates the most value first, without closing off room to grow.",
-      "As products evolve, consistent patterns become essential. We help establish systems and behaviors that keep experiences predictable and cohesive, giving teams a strong foundation to ship, learn, and expand with confidence.",
+      "Social and marketing content comes from the team that understands the strategy and built the brand.",
+      "We coordinate campaigns, formats and publishing with the wider identity and website, keeping communication consistent.",
+      "The team can continue supporting growth after launch without starting from a disconnected brief.",
     ],
   },
 ];

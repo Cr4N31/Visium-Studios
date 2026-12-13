@@ -8,7 +8,7 @@ const SECTION_NO = "(06)";
 const LABEL = "Our Insights";
 const HEADLINE = "Notes from the studio on brand, design and build.";
 const SUPPORT =
-  "Practical thinking from our team, shared as we work with founders from first idea to launch.";
+  "Practical thinking from our team on strategy, brand, digital and technology.";
 // ---------------------------------------------------------------------------
 
 // Category line shown above the title. Reads `tags` (array) or `category` /

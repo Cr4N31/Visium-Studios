@@ -7,7 +7,7 @@ const SERVICES = [
     t: "Idea & Strategy",
     s: "Product discovery",
     d: "We clarify the business context and define a considered path to execution.",
-    c: ["Research", "Roadmap", "MVP"],
+    c: ["Research", "Roadmap", "Scope"],
     pv: "Clear plan",
   },
   {
@@ -172,9 +172,9 @@ function Process() {
             <h2 className="text-xs pl-1 font-light uppercase leading-none tracking-[-0.085em] text-[#F4F4F1]/50 md:text-sm">
               <TextScramble>How We Help</TextScramble>
             </h2>
-            <h3 className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+            <p className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
               <TextScramble>From strategy to launch.</TextScramble>
-            </h3>
+            </p>
           </motion.div>
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 16 }}

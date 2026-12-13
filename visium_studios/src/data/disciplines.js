@@ -39,7 +39,7 @@ const disciplines = [
     capabilities: [
       "Creative Strategy",
       "Campaign Direction",
-      "Visual Systems",
+      "Creative Systems",
       "Design Direction",
     ],
   },

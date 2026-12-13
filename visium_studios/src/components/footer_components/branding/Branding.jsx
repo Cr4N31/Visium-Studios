@@ -65,7 +65,7 @@ const faqs = [
     a: "A full identity system, usage guidelines, and source files, ready to hand to any team that touches the brand next.",
   },
   {
-    q: "Do you work with early-stage founders specifically?",
+    q: "Do you work with established businesses specifically?",
     a: "Yes, that's who we build for. Clarity matters most before a brand has an established audience to lean on.",
   },
   {

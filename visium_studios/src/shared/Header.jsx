@@ -13,7 +13,7 @@ const navLinks = [
   { name: "Work", href: "/work" },
   { name: "Services", href: "/capabilities" },
   { name: "Studio", href: "/studio" },
-  { name: "Blog", href: "/insights" },
+  { name: "Insights", href: "/insights" },
   { name: "Contact", href: "/contact" },
 ];
 
@@ -649,7 +649,7 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
                   onClick={(e) => handleNavClick(e, "/contact")}
                   className="hidden items-center gap-3 rounded-full border border-white/40 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white hover:text-black md:inline-flex md:border-black/40 md:text-black md:hover:bg-black md:hover:text-white"
                 >
-                  Start your project
+                  Book a free call
                   <ArrowIcon />
                 </motion.a>
               </nav>
@@ -675,7 +675,8 @@ function Header({ inverted = false }) {
   const observerRef = useRef(null);
   const menuOriginRef = useRef(null);
 
-  // Tracks scroll position so the desktop bar can compact slightly.
+  // Tracks scroll position so the desktop bar can compact slightly and the
+  // header can switch between fully transparent (at top) and blurred (scrolled).
   // Height only, never an abrupt jump.
   useEffect(() => {
     const onScroll = () => {
@@ -759,13 +760,19 @@ function Header({ inverted = false }) {
 
   return (
     <header
-      className={`fixed left-0 right-0 top-0 z-50 bg-transparent px-2 py-1 transition-colors duration-300 ease-out ${
-        inverted ? "text-black" : "text-white"
+      className={`fixed left-0 right-0 top-0 z-50 w-full max-w-full border-b px-2 py-1 transition-all duration-300 ease-out ${
+        atTop
+          ? `border-transparent bg-transparent backdrop-blur-none ${
+              inverted ? "text-black" : "text-white"
+            }`
+          : inverted
+            ? "border-black/10 bg-[#F4F4F1]/85 text-black backdrop-blur-xl"
+            : "border-white/10 bg-[#0B0B0B]/55 text-white backdrop-blur-xl"
       }`}
     >
       {/* Desktop bar with inline text navigation. */}
       <div
-        className={`hidden items-center justify-between px-6 transition-[height] duration-500 ease-out md:flex ${
+        className={`mx-auto hidden w-full max-w-[1600px] items-center justify-between px-6 transition-[height] duration-500 ease-out md:flex ${
           scrolled ? "h-[56px]" : "h-[72px]"
         }`}
       >
@@ -805,7 +812,7 @@ function Header({ inverted = false }) {
       {/* Mobile bar: items-center centers both children on the same axis.
           The conflicting items-stretch was removed; the button also gets
           self-center so it stays centered even if the parent changes. */}
-      <div className="flex h-[72px] items-center justify-between px-6 md:hidden">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1600px] items-center justify-between px-6 md:hidden">
         <span className="relative size-36 shrink-0">
           <img
             src={inverted ? header_logo_black : header_logo}

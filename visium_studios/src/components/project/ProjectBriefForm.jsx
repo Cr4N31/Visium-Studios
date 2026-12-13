@@ -24,13 +24,13 @@ const STEPS = [
     type: "chips",
     question: "What are we building together?",
     options: [
-      "Brand new",
-      "Rebrand",
-      "Website",
-      "Ecommerce",
-      "Application",
-      "Video",
-      "The whole package",
+      "Strategy & Identity",
+      "Design",
+      "Websites & Apps",
+      "Motion, 3D & Video",
+      "Photo & Content",
+      "Social & Growth",
+      "Several / not sure yet",
     ],
   },
   {
@@ -212,14 +212,41 @@ function StepBody({ step, value, onChange, onSubmitText }) {
   // chips
   return (
     <div className="flex flex-wrap gap-3">
-      {step.options.map((option) => (
-        <Chip
-          key={option}
-          label={option}
-          selected={value === option}
-          onClick={() => onChange(option)}
-        />
-      ))}
+      {step.options.map((option) => {
+        const selected = step.id === "project"
+          ? Array.isArray(value) && value.includes(option)
+          : value === option;
+        const handleChipClick = () => {
+          if (step.id !== "project") {
+            onChange(option);
+            return;
+          }
+
+          const current = Array.isArray(value) ? value : [];
+          if (option === "Several / not sure yet") {
+            onChange(selected ? [] : ["Several / not sure yet"]);
+            return;
+          }
+
+          const withoutUnsure = current.filter(
+            (item) => item !== "Several / not sure yet",
+          );
+          onChange(
+            selected
+              ? withoutUnsure.filter((item) => item !== option)
+              : [...withoutUnsure, option],
+          );
+        };
+
+        return (
+          <Chip
+            key={option}
+            label={option}
+            selected={selected}
+            onClick={handleChipClick}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -266,6 +293,9 @@ function ProjectBriefForm({ onSubmit }) {
     if (onSummary) return true;
     const value = answers[step.id];
     if (step.type === "textarea") return true; // optional
+    if (step.id === "project") {
+      return Array.isArray(value) && value.length > 0;
+    }
     return typeof value === "string" && value.trim().length > 0;
   }, [answers, onSummary, step]);
 
@@ -286,7 +316,12 @@ function ProjectBriefForm({ onSubmit }) {
   }, []);
 
   const handleSend = useCallback(() => {
-    onSubmit?.(answers);
+    onSubmit?.({
+      ...answers,
+      project: Array.isArray(answers.project)
+        ? answers.project.join(", ")
+        : answers.project,
+    });
     setSubmitted(true);
   }, [answers, onSubmit]);
 
@@ -337,7 +372,9 @@ function ProjectBriefForm({ onSubmit }) {
                   <div key={id} className="flex gap-1.5">
                     <dt className="text-white">{SUMMARY_LABELS[id]}:</dt>
                     <dd className="font-semibold text-white/50">
-                      {answers[id]}
+                      {Array.isArray(answers[id])
+                        ? answers[id].join(", ")
+                        : answers[id]}
                     </dd>
                   </div>
                 ) : null,

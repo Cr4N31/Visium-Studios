@@ -175,9 +175,9 @@ function FAQ() {
             <Spark className="size-[18px]" />
             FAQ
           </div>
-          <h2 className="mb-6 mt-7 text-[clamp(44px,6vw,76px)] font-medium leading-[0.98] tracking-[-0.045em]">
-            <TextScramble>Questions founders ask.</TextScramble>
-          </h2>
+          <p className="mb-6 mt-7 text-[clamp(44px,6vw,76px)] font-medium leading-[0.98] tracking-[-0.045em]">
+            <TextScramble>Questions before you book.</TextScramble>
+          </p>
           <p className="max-w-[300px] text-[17px] leading-relaxed text-[#0B0B0B]/60">
             Still have a question? Message us on{" "}
             <a

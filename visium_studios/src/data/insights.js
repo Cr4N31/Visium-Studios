@@ -3,12 +3,12 @@ export const insights = [
     id: 1,
     slug: "why-your-brand-doesnt-need-more-content",
     category: "Brand Systems",
-    title: "Why Your Brand Doesn’t Need More Content. It Needs a System.",
+    title: "The hidden cost of hiring five vendors for one brand",
     excerpt:
-      "A strong brand isn't built by constantly producing more. It's built by creating a system that makes every piece of communication feel connected.",
+      "Every handoff between agencies, freelancers and platforms adds delay, rework and drift. Here is where the real cost of a fragmented team shows up.",
     date: "2026-09-18",
     author: "Visiūm Studios",
-    image: "/assets/portfolio_images/Rallow/I - P39.png",
+    image: "/assets/img/five-vendors.svg",
     featured: true,
     body: [
       {
@@ -51,12 +51,12 @@ export const insights = [
     id: 2,
     slug: "what-makes-a-visual-identity-scalable",
     category: "Visual Identity",
-    title: "What Makes a Visual Identity Actually Scalable?",
+    title: "Why your brand, website and content should start from one brief",
     excerpt:
-      "A visual identity has to work beyond the presentation deck. That's what makes a system flexible enough to grow with a brand.",
+      "When strategy, design and content begin from separate briefs, the results rarely fit together. One brief keeps every deliverable pointing at the same goal.",
     date: "2026-09-11",
     author: "Visiūm Studios",
-    image: "/assets/portfolio_images/Rallow/J - P10.png",
+    image: "/assets/img/one-brief.svg",
     body: [
       {
         type: "p",
@@ -87,12 +87,13 @@ export const insights = [
     id: 3,
     slug: "your-website-is-part-of-your-brand",
     category: "Digital",
-    title: "Your Website Is Part of Your Brand. Treat It Like One.",
+    title:
+      "What to ask before consolidating your creative work under one studio",
     excerpt:
-      "Your website isn't simply where your brand lives online. It is one of the most important expressions of the brand itself.",
+      "Moving to one studio can simplify everything, if it is the right fit. These are the questions that separate a true partner from a bigger vendor.",
     date: "2026-09-04",
     author: "Visiūm Studios",
-    image: "/assets/portfolio_images/Rallow/J - P30.png",
+    image: "/assets/img/five-vendors.svg",
     body: [
       {
         type: "p",

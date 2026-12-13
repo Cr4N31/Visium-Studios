@@ -25,7 +25,7 @@ function Work() {
         <h1>
           <span className="text-[clamp(2rem,8vw,5rem)] font-normal leading-[1] sm:text-[clamp(2.5rem,7vw,5rem)] sm:leading-[1.02] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.06]">
             <TextScramble>
-              A selection of identities, digital experiences and visual systems
+              A selection of identities, digital experiences and connected brand work
               built for ambitious brands.
             </TextScramble>
           </span>

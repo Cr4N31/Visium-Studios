@@ -7,7 +7,7 @@ export const studioIntro = {
   statement:
     "As one integrated partner, we bring strategy, creative expertise, design and technology together to help ambitious businesses build, launch and develop brands, products and digital experiences.",
   disciplines: ["Brand", "Digital", "Product", "Motion", "Development"],
-  primaryCta: { label: "Book a call", to: "/call-page" },
+  primaryCta: { label: "Book a free call", to: "/call-page" },
   secondaryCta: { label: "Meet the studio", to: "/studio" },
 };
 

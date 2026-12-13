@@ -122,7 +122,7 @@ function CapabilityCard({ item, index }) {
               to={bookingCallPath(item.title)}
               className="inline-flex items-center rounded-full border border-white/25 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white hover:text-white"
             >
-              Book a call about this
+              Book a free call
             </MagneticBlobLink>
           </div>
         </div>
@@ -164,7 +164,7 @@ function FinalCta() {
               to={CALL_PATH}
               className="inline-flex items-center gap-4 rounded-full border-2 border-white bg-white px-5 py-2 text-black transition-colors hover:border-white"
             >
-              Book my free call →
+              Book a free call →
             </MagneticBlobLink>
             <span className="font-mono text-[11px] uppercase tracking-wide text-white/60">
               {TRUST_LINE}

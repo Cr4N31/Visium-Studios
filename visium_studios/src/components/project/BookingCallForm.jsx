@@ -6,11 +6,27 @@ import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 
 const BUDGETS = ["under 2K€", "2–5K€", "5–10K€", "10–20K€", "€20K+"];
 const DEADLINES = ["This month", "1–3 months", "3–6 months", "Flexible"];
+const SERVICES = [
+  "Strategy & Identity",
+  "Design",
+  "Websites & Apps",
+  "Motion, 3D & Video",
+  "Photo & Content",
+  "Social & Growth",
+  "Several / not sure yet",
+];
 
 const initialForm = (project) => ({
   name: "",
   email: "",
-  project,
+  project: project
+    ? SERVICES.filter((service) =>
+        project
+          .split(/[,;]/)
+          .map((item) => item.trim())
+          .includes(service),
+      )
+    : [],
   budget: "",
   deadline: "",
   details: "",
@@ -40,6 +56,28 @@ function BookingCallForm() {
     setError(false);
   };
 
+  const handleServiceToggle = (service) => {
+    setForm((current) => {
+      const selected = current.project.includes(service);
+      let project;
+
+      if (service === "Several / not sure yet") {
+        project = selected ? [] : ["Several / not sure yet"];
+      } else {
+        const withoutUnsure = current.project.filter(
+          (item) => item !== "Several / not sure yet",
+        );
+        project = selected
+          ? withoutUnsure.filter((item) => item !== service)
+          : [...withoutUnsure, service];
+      }
+
+      return { ...current, project };
+    });
+    setSubmitted(false);
+    setError(false);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setSending(true);
@@ -47,7 +85,7 @@ function BookingCallForm() {
     setError(false);
 
     const projectSummary = [
-      `Project: ${form.project}`,
+      `Services: ${form.project.join(", ")}`,
       `Budget: ${form.budget}`,
       `Desired launch: ${form.deadline}`,
       form.details && `Additional details: ${form.details}`,
@@ -64,6 +102,7 @@ function BookingCallForm() {
           email: form.email,
           company: "",
           project: projectSummary,
+          services: form.project.join(", "),
           budget: form.budget,
           deadline: form.deadline,
           details: form.details,
@@ -147,17 +186,28 @@ function BookingCallForm() {
             />
           </label>
 
-          <label className="flex flex-col gap-3 text-xs uppercase tracking-[0.16em] text-white/50">
-            What are you interested in?
-            <input
-              required
-              name="project"
-              value={form.project}
-              onChange={handleChange}
-              placeholder="Your project or service"
-              className="border-b border-white/25 bg-transparent pb-3 text-base normal-case tracking-normal text-white outline-none transition-colors placeholder:text-white/25 focus:border-white"
-            />
-          </label>
+          <fieldset className="flex flex-col gap-4">
+            <legend className="text-xs uppercase tracking-[0.16em] text-white/50">
+              What are you interested in?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {SERVICES.map((service) => (
+                <button
+                  key={service}
+                  type="button"
+                  aria-pressed={form.project.includes(service)}
+                  onClick={() => handleServiceToggle(service)}
+                  className={`rounded-full border px-4 py-2.5 text-sm transition-colors ${
+                    form.project.includes(service)
+                      ? "border-white bg-white text-black"
+                      : "border-white/20 text-white/70 hover:border-white/50"
+                  }`}
+                >
+                  {service}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           <fieldset className="flex flex-col gap-4">
             <legend className="text-xs uppercase tracking-[0.16em] text-white/50">
@@ -224,7 +274,7 @@ function BookingCallForm() {
                 sending ||
                 !form.budget ||
                 !form.deadline ||
-                !form.project.trim()
+                form.project.length === 0
               }
               data-blob
               style={{ x: magnetic.x, y: magnetic.y }}

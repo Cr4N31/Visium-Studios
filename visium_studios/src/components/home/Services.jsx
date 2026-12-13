@@ -25,23 +25,23 @@ const STICKY_TOP = 96;
 
 // ---- Conversion copy: edit here ------------------------------------------
 const CALL_PATH = "/call-page";
-const CTA_PRIMARY = "Book a free 20-min call";
+const CTA_PRIMARY = "Book a free call";
 const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
 const TESTIMONIAL = null; // e.g. { quote: "…", name: "Name, Company" }
 const HOME_SERVICE_DESCRIPTIONS = {
   "visual-systems":
-    "We create coherent visual systems that keep your brand recognizable across every touchpoint.",
+    "Positioning, identity and voice that make a business easy to understand and hard to confuse.",
   "brand-identity":
-    "We define a distinctive identity grounded in your position, audience and ambition.",
+    "Interfaces, campaigns and systems designed from one brand, not retrofitted to it.",
   "web-design":
-    "We design clear digital experiences that express your brand and guide people to the right next step.",
+    "Designed and built by the same team, so what we design is what ships.",
   "web-development":
-    "We build reliable websites and flexible systems that support your business as it develops.",
+    "Launch films, product visuals and brand motion made inside the same system.",
   "motion-3d":
-    "We use motion and 3D with purpose: to communicate character, clarify ideas and bring products to life.",
+    "Photography and content that keep the brand moving every month.",
   "product-design":
-    "We shape digital products around real user needs, with clear journeys and room to develop.",
+    "Social and marketing run by the team that built the brand.",
 };
 
 // Which capability images each service card uses, and which animation it gets.
@@ -163,7 +163,7 @@ function Row({ s, index, reduce }) {
             <h3 className="mt-4 max-w-[11ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88] tracking-[-0.065em]">
               {s.title}
             </h3>
-            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/85 md:text-lg">
               {HOME_SERVICE_DESCRIPTIONS[s.slug] ?? s.description}
             </p>
 
@@ -192,13 +192,13 @@ function Row({ s, index, reduce }) {
                 one quiet secondary link */}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <CtaButton to={bookingCallPath(s.title)}>
-                Book a call about this
+                Book a free call
               </CtaButton>
               <Link
                 to={`/services/${s.slug}`}
                 className="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/35 hover:bg-white/[0.06] hover:text-white"
               >
-                Find out more
+                See our work
               </Link>
             </div>
           </div>
@@ -249,7 +249,7 @@ function FinalCard({ index, innerRef }) {
             required, and a practical next step.
           </p>
           <div className="mt-6">
-            <CtaButton to={CALL_PATH}>Book my free call</CtaButton>
+            <CtaButton to={CALL_PATH}>Book a free call</CtaButton>
           </div>
           {TESTIMONIAL && (
             <figure className="mt-6 max-w-[46ch] text-sm text-white/70">
@@ -340,11 +340,11 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
               <TextScramble>Our Services</TextScramble>
             </span>
           </h2>
-          <h3 className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+          <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
             <TextScramble>
               Expertise, <br /> brought together.
             </TextScramble>
-          </h3>
+          </p>
         </div>
 
         <div className="min-w-0">

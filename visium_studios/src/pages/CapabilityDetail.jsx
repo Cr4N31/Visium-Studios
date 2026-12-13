@@ -233,7 +233,7 @@ function CapabilityDetail() {
               to={bookingCallPath(item.title)}
               className="inline-flex items-center rounded-full border border-[#0B0B0B] bg-[#0B0B0B] px-6 py-3 text-sm font-semibold text-[#F4F4F1] transition-colors"
             >
-              Book a call about this →
+              Book a free call →
             </MagneticBlobLink>
             <a
               href="#work"

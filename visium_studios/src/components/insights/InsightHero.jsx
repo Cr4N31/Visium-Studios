@@ -39,7 +39,7 @@ function InsightHero() {
       >
         <Line delay={0.1}>
           <TextScramble>
-            Our thoughts on building brands, products and visual systems and
+            Our thoughts on building brands, products and digital experiences and
             creating meaningful experiences
           </TextScramble>
         </Line>

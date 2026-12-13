@@ -51,13 +51,16 @@ function EditorialProjectCard({
             </p>
             {project.tags?.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {project.tags.slice(0, 3).map((tag) => (
+                {(project.scope?.length ? project.scope : project.tags).slice(0, 5).map((tag) => (
                   <span key={tag} className="rounded-full border border-white/75 bg-black/15 px-2.5 py-1 text-[9px] leading-none text-white backdrop-blur-sm sm:text-[10px]">
                     {tag}
                   </span>
                 ))}
               </div>
             )}
+            <p className="mt-3 max-w-[45ch] text-xs leading-snug text-white/90">
+              {project.result || "Project result pending"}
+            </p>
           </div>
         </ProjectZoomLink>
       </div>

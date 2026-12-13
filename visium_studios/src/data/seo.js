@@ -21,7 +21,7 @@ export const ROUTE_SEO = {
   "/studio": {
     title: "About the Studio | Visiūm Studios",
     description:
-      "Meet Visiūm Studios, an independent creative studio building intentional visual systems that help ambitious brands become distinctive.",
+      "Meet Visiūm Studios, an independent creative studio building connected brand, digital and technology work that helps ambitious businesses become distinctive.",
   },
   "/insights": {
     title: "Insights on Branding & Design Systems | Visiūm Studios",

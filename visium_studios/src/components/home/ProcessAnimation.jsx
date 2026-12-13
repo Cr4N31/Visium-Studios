@@ -46,8 +46,9 @@ function getStageLengths(svg) {
   return STAGE_LENGTHS;
 }
 
+// Icons are matched to STAGES by index.
 const Icons = [
-  // Idea
+  // Strategy
   () => (
     <>
       <circle cx="0" cy="-8" r="22" fill={F} />
@@ -66,7 +67,7 @@ const Icons = [
       />
     </>
   ),
-  // UX
+  // Brand
   () => (
     <>
       <circle cx="-34" cy="0" r="11" fill={F} />
@@ -78,7 +79,7 @@ const Icons = [
       <path d="M14 14c6 4 8 8 8 10" fill="none" stroke={F} strokeWidth="2.5" />
     </>
   ),
-  // UI
+  // Design
   () => (
     <>
       <g transform="rotate(-8)">
@@ -101,7 +102,7 @@ const Icons = [
       />
     </>
   ),
-  // Development
+  // Build
   () => (
     <>
       <path d="M0-70v34" stroke={F} strokeWidth="3" />
@@ -135,7 +136,7 @@ const Icons = [
       </text>
     </>
   ),
-  // Launch
+  // Launch & grow
   () => (
     <g transform="rotate(40)">
       <path d="M0-44c16 12 18 34 14 56h-28c-4-22-2-44 14-56z" fill={F} />
@@ -161,27 +162,32 @@ const STAGES = [
   {
     x: 780,
     y: 320,
-    label: "Idea",
-    sub: "We clarify the brief and intended outcomes.",
+    label: "Strategy",
+    sub: "We clarify who you serve, what you offer and what to build first.",
   },
-  { x: 220, y: 840, label: "UX", sub: "We map clear, useful user journeys." },
+  {
+    x: 220,
+    y: 840,
+    label: "Brand",
+    sub: "We define the identity, voice and system everything else is built from.",
+  },
   {
     x: 780,
     y: 1360,
-    label: "UI",
-    sub: "We align interface design with the brand.",
+    label: "Design",
+    sub: "We design the website, product and campaign assets from that system.",
   },
   {
     x: 220,
     y: 1880,
-    label: "Development",
-    sub: "We build for reliable everyday use.",
+    label: "Build",
+    sub: "We develop and produce it: sites, apps, films and content.",
   },
   {
     x: 780,
     y: 2400,
-    label: "Launch",
-    sub: "We deliver, then support what follows.",
+    label: "Launch & grow",
+    sub: "We launch, then stay on to maintain, improve and create every month.",
   },
 ];
 
@@ -240,7 +246,7 @@ function ProcessAnimation() {
     glow.style.strokeDasharray = L;
     glow.style.strokeDashoffset = L;
 
-    // [0, idea, ux, ui, dev, launch, L]. Same shape the old sampling produced.
+    // [0, stage 1..5, L]. Same shape the old sampling produced.
     const lk = [0, ...getStageLengths(map), L];
     const yk = [0, ...STAGES.map((s) => s.y), VB_H];
 
@@ -396,7 +402,7 @@ function ProcessAnimation() {
     <section
       id="process"
       data-floating-cta-suppress
-      className="relative overflow-x-clip bg-[#0B0B0B] py-[16vh] text-[#F4F4F1]"
+      className="relative w-full max-w-full overflow-x-hidden bg-[#0B0B0B] py-[12vh] text-[#F4F4F1] md:py-[16vh]"
       style={{
         backgroundImage:
           "linear-gradient(rgba(244,244,241,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(244,244,241,.05) 1px,transparent 1px)",
@@ -404,12 +410,14 @@ function ProcessAnimation() {
       }}
     >
       <div className="site-container">
-        <h3 className="mb-4 max-w-[12ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none tracking-[-0.035em]">
-          <TextScramble>One partner, from ambition to execution.</TextScramble>
+        <h3 className="mb-4 max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none tracking-[-0.035em]">
+          <TextScramble>
+            One process, from first brief to every launch after.
+          </TextScramble>
         </h3>
-        <p className="max-w-[34ch] text-base leading-normal text-[#F4F4F1]/60">
-          Strategy, creative expertise, design and technology—coordinated from
-          the first brief through delivery.
+        <p className="max-w-[40ch] text-base leading-normal text-[#F4F4F1]/60">
+          Strategy, brand, design and build run as one workflow, not five
+          projects handed between teams.
         </p>
       </div>
 
@@ -417,7 +425,7 @@ function ProcessAnimation() {
         <svg
           ref={mapRef}
           viewBox={`0 0 1000 ${VB_H}`}
-          className="mt-[2vh] block h-auto w-full"
+          className="mx-auto mt-[2vh] block h-auto w-full max-w-[1600px]"
           aria-hidden="true"
         >
           {/* Faint track */}
@@ -577,7 +585,7 @@ function ProcessAnimation() {
                     <h4 className="mt-1 text-[28px] font-medium leading-none tracking-[-0.02em]">
                       {s.label}
                     </h4>
-                    <p className="mt-2 max-w-[28ch] text-[15px] leading-snug text-[#F4F4F1]/60">
+                    <p className="mt-2 max-w-[34ch] text-[15px] leading-snug text-[#F4F4F1]/60">
                       {s.sub}
                     </p>
                   </div>

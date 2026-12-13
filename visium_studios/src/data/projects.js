@@ -93,6 +93,8 @@ const defineProject = (p) => {
     category: "Brand Identity", // small label above the title
     tagline: "",
     tags: [],
+    scope: [],
+    result: "",
     year: "",
 
     // listing / cards

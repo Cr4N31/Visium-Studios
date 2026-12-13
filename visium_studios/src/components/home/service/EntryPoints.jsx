@@ -16,7 +16,7 @@ function EntryPoints() {
         data-aos="fade-up"
         className="max-w-4xl text-left"
       >
-        <p className="mb-8 text-xs uppercase tracking-[0.2em] text-white/40">
+        <p className="mb-8 text-xs uppercase tracking-[0.2em] text-white/60">
           Entry Points
         </p>
         <div className="flex flex-col gap-8 font-serif leading-[1.15]">

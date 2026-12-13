@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
 
+// PLACEHOLDERS: pricing and timelines are not confirmed by the business.
+// Replace these values once confirmed. Do not publish with placeholders.
+const PRICE_TBC = "From $X";
+const TIMELINE_TBC = "X weeks";
+
 const OPTIONS = [
   {
     intent: "new",
     tag: "Start up",
     note: "Fixed scope",
     title: "I’m starting something new",
-    lead: "Brand, website and product built from zero and ready to launch.",
+    lead: "Brand, website and first product, built together from zero and ready to launch.",
+    price: PRICE_TBC,
+    timeline: TIMELINE_TBC,
     items: [
       "Brand identity and naming",
       "Website or product, built",
@@ -18,8 +25,11 @@ const OPTIONS = [
     intent: "rebrand",
     tag: "Scale up",
     note: "Fixed scope",
-    title: "My business looks smaller than it is",
-    lead: "A rebrand and rebuild that matches what you actually deliver.",
+    // Card 2 wording is pending confirmation. Replace title and lead when approved.
+    title: "[Card 2 title pending]",
+    lead: "[Card 2 description pending]",
+    price: PRICE_TBC,
+    timeline: TIMELINE_TBC,
     items: [
       "Brand audit and repositioning",
       "New visual system and website",
@@ -30,8 +40,10 @@ const OPTIONS = [
     intent: "retainer",
     tag: "Retainer",
     note: "Monthly",
-    title: "I need creative work every month",
-    lead: "A studio team on call for design, motion, video and content.",
+    title: "I need a creative team every month.",
+    lead: "One team on call for design, motion, video and content.",
+    price: "From $X/month",
+    timeline: TIMELINE_TBC,
     items: [
       "Design, motion, video, content",
       "One queue, weekly priorities",
@@ -66,6 +78,7 @@ function Arrow() {
 function OptionCard({ o, i, shown, bookHref, onBook }) {
   const inv = o.inverted;
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
+  const rule = inv ? "border-black/15" : "border-white/10";
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -73,13 +86,14 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
   };
   return (
     <article
+      id={o.intent === "retainer" ? "monthly-plans" : undefined}
       data-card
       onPointerMove={onMove}
       style={{
         transitionDelay: shown ? `${i * 120}ms, ${i * 120}ms, 0ms, 0ms` : "0ms",
       }}
       className={[
-        "group relative z-[1] flex flex-col overflow-hidden rounded-3xl border p-7",
+        "group relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border p-7",
         "transition-[opacity,transform,filter,border-color] duration-[350ms] motion-reduce:transition-none",
         shown
           ? "translate-y-0 opacity-100"
@@ -116,13 +130,31 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
         {o.title}
       </h3>
       <p
-        className={`m-0 mb-5 text-base font-light leading-[1.45] min-[961px]:min-h-[2.9em] ${muted}`}
+        className={`m-0 mb-5 text-base font-light leading-[1.45] min-[961px]:min-h-[4.4em] ${muted}`}
       >
         {o.lead}
       </p>
 
+      {/* commercial summary: starting price and typical timeline */}
+      <dl className={`m-0 mb-5 grid grid-cols-2 gap-4 border-t pt-4 ${rule}`}>
+        <div>
+          <dt className={`mb-1 font-mono text-xs ${muted}`}>Starting price</dt>
+          <dd className="m-0 text-lg font-normal leading-[1.2] tracking-[-0.02em]">
+            {o.price}
+          </dd>
+        </div>
+        <div>
+          <dt className={`mb-1 font-mono text-xs ${muted}`}>
+            Typical timeline
+          </dt>
+          <dd className="m-0 text-lg font-normal leading-[1.2] tracking-[-0.02em]">
+            {o.timeline}
+          </dd>
+        </div>
+      </dl>
+
       <ul
-        className={`m-0 mb-6 grid list-none gap-2 border-t p-0 pt-4 text-sm font-light leading-[1.35] ${inv ? "border-black/15" : "border-white/10"}`}
+        className={`m-0 mb-6 grid list-none gap-2 border-t p-0 pt-4 text-sm font-light leading-[1.35] ${rule}`}
       >
         {o.items.map((t) => (
           <li key={t} className="relative pl-[18px]">
@@ -303,7 +335,7 @@ export default function Options({ bookHref = "/call-page", onBook }) {
       ref={sectionRef}
       id="options"
       aria-labelledby="options-heading"
-      className="relative bg-[#0a0a0a] text-[#f4f4f0]"
+      className="relative -mt-12 bg-[#0a0a0a] text-[#f4f4f0]"
       style={{
         backgroundImage:
           "linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)",
@@ -320,15 +352,15 @@ export default function Options({ bookHref = "/call-page", onBook }) {
       <div className="mx-auto max-w-[1320px] px-5 py-24 min-[961px]:px-8 min-[961px]:py-40">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-8 min-[961px]:mb-[72px]">
           <div>
-            <p className="m-0 mb-5 text-[13px] font-light text-[#9a9aa2]">
+            <p className="m-0 mb-5 text-[13px] uppercase font-light text-[#9a9aa2]">
               Ways to work with us
             </p>
-            <h2
+            <p
               id="options-heading"
               className="m-0 max-w-[11em] text-[clamp(36px,5.2vw,68px)] font-normal leading-[1.02] tracking-[-0.035em]"
             >
               Pick the one that sounds like you.
-            </h2>
+            </p>
           </div>
           <p className="m-0 max-w-[300px] text-[17px] font-light leading-[1.45] text-[#9a9aa2] min-[961px]:text-right">
             Three ways in, from first idea to ongoing support. Each one starts

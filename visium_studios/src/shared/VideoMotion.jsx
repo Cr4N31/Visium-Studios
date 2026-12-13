@@ -54,7 +54,7 @@ function SoundToggle({ muted, onToggle, className = "", ...rest }) {
   );
 }
 
-function VideoMotion({ src = SRC }) {
+function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg" }) {
   const wrapRef = useRef(null);
   const coverRef = useRef(null);
   const bigRef = useRef(null);
@@ -184,7 +184,7 @@ function VideoMotion({ src = SRC }) {
           starts below it. */}
       <div
         ref={wrapRef}
-        className="relative left-1/2 h-[72svh] w-screen -translate-x-1/2 md:h-[min(100svh,56.25vw)]"
+        className="relative left-1/2 h-[72svh] w-[min(100vw,1800px)] -translate-x-1/2 overflow-hidden md:h-[min(100svh,56.25vw)]"
       >
         <MotionDiv
           data-cursor="play"
@@ -215,7 +215,7 @@ function VideoMotion({ src = SRC }) {
             loop
             playsInline
             preload="metadata"
-            poster="/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg"
+            poster={poster}
             aria-hidden="true"
             tabIndex={-1}
             disablePictureInPicture

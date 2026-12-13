@@ -8,6 +8,7 @@ import Studio from "../components/home/Studio";
 import StudioNotes from "../components/home/StudioNotes";
 import Services from "../components/home/Services";
 import About from "../components/home/About";
+import OneStudio from "../components/home/OneStudio";
 import HowWeWork from "../components/home/HowWeWork";
 import useScrollMemory from "../hooks/useScrollMemory";
 import Process from "../components/home/Process";
@@ -68,6 +69,7 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
       <div ref={nextSectionRef} className="relative z-10 bg-[#0B0B0B]">
         <div className="flex flex-col gap-12 py-8">
           <About />
+          <OneStudio />
           <div id="work-preview">
             <FeaturedWork />
           </div>

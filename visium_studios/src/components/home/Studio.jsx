@@ -2,16 +2,13 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
-  useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { studioIntro, director } from "../../data/studio";
 import team from "../../data/team"; // adjust to your path
 import TextScramble from "../../shared/TextScramble";
-import ToolsRing from "../../shared/ToolsRing"; // adjust to your path
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 
 /*
@@ -21,18 +18,25 @@ import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
     even spacing between blocks.
   - No light/dark inversion. The section is black from the moment it scrolls
     into view, so nothing waits on scroll progress.
-  - The statement scrub is driven by the statement's own position in the
-    viewport. The CTAs are always visible.
+  - The body scrub is driven by the body text's own position in the viewport.
+    The CTAs are always visible.
 
-  Order: header, statement + CTAs beside the director portrait, the rest of
-  the team in one row, then the tools ring.
+  Order: header, body + CTAs beside the director portrait, then the rest of
+  the team in one row.
 */
 
 // ---- Copy: edit here ------------------------------------------------------
 const TAGLINE = "Our Studio";
-const HEADLINE = "Visual systems for founders who move fast.";
+const HEADLINE = "One studio. Every discipline.";
 const SUPPORT =
-  "A small, senior team working closely with early-stage tech founders, from first idea to launch.";
+  "Strategists, designers, developers and filmmakers working as one team.";
+
+// PLACEHOLDER: headcount is pending confirmation from the business.
+// Update this one value and the body copy below follows.
+const HEADCOUNT = "12+";
+
+const BODY = `Visium is a studio of ${HEADCOUNT} people covering strategy, brand, design, development, motion and video. You brief one team, and we bring in the right people at each stage.`;
+
 const TEAM_PATH = "/studio"; // where "Meet the full studio" goes
 const STRIP_COUNT = 5; // members in the team row (after the director)
 // ---------------------------------------------------------------------------
@@ -40,7 +44,7 @@ const STRIP_COUNT = 5; // members in the team row (after the director)
 const DIM = [102, 102, 102];
 const LIT = [244, 244, 240];
 
-const WORDS = studioIntro.statement.split(" ");
+const WORDS = BODY.split(" ");
 const MotionLink = motion(Link);
 
 const mix = (progress) =>
@@ -77,27 +81,14 @@ function Portrait({ member, className = "" }) {
 function Studio() {
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
-  const sectionRef = useRef(null);
   const textRef = useRef(null);
   const reduce = useReducedMotion();
 
-  // Words light up as the statement travels up the screen.
+  // Words light up as the body text travels up the screen.
   const { scrollYProgress: scrub } = useScroll({
     target: textRef,
     offset: ["start 0.85", "end 0.45"],
   });
-
-  // Ring turns while the section passes through the viewport.
-  const { scrollYProgress: sectionProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const ringProgress = useSpring(sectionProgress, {
-    stiffness: 260,
-    damping: 40,
-    restDelta: 0.0005,
-  });
-  const darkTheme = useMotionValue(0); // the section never inverts
 
   const { primaryCta, secondaryCta } = studioIntro;
 
@@ -114,7 +105,6 @@ function Studio() {
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Studio"
       data-header-theme="dark"
       data-floating-cta-suppress
@@ -131,17 +121,17 @@ function Studio() {
               {HEADLINE}
             </h2>
           </div>
-          <p className="max-w-[34ch] text-base leading-normal text-white/70 md:text-right md:text-xl">
+          <p className="max-w-[36ch] text-base leading-normal text-white/70 md:text-right md:text-xl">
             {SUPPORT}
           </p>
         </div>
 
-        {/* Statement + CTAs, beside the featured director portrait */}
+        {/* Body + CTAs, beside the featured director portrait */}
         <div className="grid items-center gap-14 md:grid-cols-[1.1fr_0.9fr] md:gap-[6vw]">
           <div className="min-w-0">
             <p
               ref={textRef}
-              className="max-w-[34ch] text-[clamp(1.4rem,5.6vw,1.9rem)] font-medium leading-[1.14] tracking-[-0.02em] md:text-[clamp(1.6rem,2.4vw,2.6rem)]"
+              className="max-w-[40ch] text-[clamp(1.4rem,5.6vw,1.9rem)] font-medium leading-[1.14] tracking-[-0.02em] md:text-[clamp(1.6rem,2.4vw,2.6rem)]"
             >
               {WORDS.map((word, i) => (
                 <Word key={i} text={word} scrub={scrub} reduce={reduce} />
@@ -252,19 +242,6 @@ function Studio() {
               </span>
             </MotionLink>
           </div>
-        </div>
-
-        {/* Tools */}
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.08em] text-white/60">
-            (Tools) What we build with
-          </p>
-          <ToolsRing
-            className="mt-4"
-            height="clamp(6rem, 17vh, 10.5rem)"
-            progress={reduce ? undefined : ringProgress}
-            themeProgress={darkTheme}
-          />
         </div>
       </div>
     </section>

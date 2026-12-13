@@ -49,7 +49,7 @@ function PrincipleRow({ index, top, bottom }) {
         whileHover={{ x: [0, -3, 3, -2, 2, 0] }}
         transition={{ duration: 0.35, ease: "easeInOut" }}
       >
-        <span className="w-8 shrink-0 text-xs text-white/40 md:w-12 md:text-sm">
+        <span className="w-8 shrink-0 text-xs text-white/60 md:w-12 md:text-sm">
           {number}
         </span>
 
