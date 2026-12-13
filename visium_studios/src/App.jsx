@@ -79,17 +79,24 @@ function App() {
   const isBrandingPage = location.pathname === "/branding";
   const isInsightArticlePage = /^\/insights\/[^/]+\/?$/.test(location.pathname);
   const isCaseStudyPage = /^\/work\/[^/]+\/?$/.test(location.pathname);
+  const isCapabilityDetailPage = /^\/capabilities\/[^/]+\/?$/.test(location.pathname);
   const isWorkArea = /^\/work(?:\/[^/]+)?\/?$/.test(location.pathname);
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
   const showFloatingProjectCta = !/^\/(contact|startaproject|booking-call-form)\/?$/.test(
     location.pathname,
   );
-  const showFooter = !isCaseStudyPage && !isInsightArticlePage && !isServiceDetailPage;
+  const showFooter =
+    !isCaseStudyPage &&
+    !isInsightArticlePage &&
+    !isServiceDetailPage &&
+    !isCapabilityDetailPage;
   const headerInverted = isBrandingPage
     ? false
     : isInsightArticlePage
       ? true
-      : homeInverted;
+      : isCapabilityDetailPage
+        ? false
+        : homeInverted;
 
   return (
     <SmoothScroll>
@@ -105,7 +112,9 @@ function App() {
           <ScrollToHash />
           <SeoMetadata />
           <CustomCursor inverted={headerInverted} />
-          {!isInsightArticlePage && !isServiceDetailPage && (
+          {!isInsightArticlePage &&
+            !isServiceDetailPage &&
+            !isCapabilityDetailPage && (
             <Header inverted={headerInverted} />
           )}
           {showFloatingProjectCta && (

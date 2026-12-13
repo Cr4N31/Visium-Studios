@@ -31,7 +31,7 @@ function Block({ block }) {
 
     case "quote":
       return (
-        <blockquote className="mx-auto mt-10 max-w-[36rem] border-l border-black/20 pl-5 text-[15px] italic leading-[1.7] text-black/75 md:text-base">
+        <blockquote className="mx-auto mt-10 max-w-[36rem] border-l border-black/20 pl-5 text-[9px] italic leading-[1.7] text-black/90 md:text-[13px]">
           {block.text}
         </blockquote>
       );
@@ -46,7 +46,7 @@ function Block({ block }) {
             className="w-full object-cover"
           />
           {block.caption && (
-            <figcaption className="mt-3 text-[11px] leading-snug text-black/50">
+            <figcaption className="mt-3 text-[10px] leading-snug text-black/50">
               {block.caption}
             </figcaption>
           )}
@@ -55,7 +55,7 @@ function Block({ block }) {
 
     default:
       return (
-        <p className="mx-auto mt-5 max-w-[36rem] text-[15px] leading-[1.7] text-black/75 md:text-base">
+        <p className="mx-auto mt-5 max-w-[36rem] text-sm leading-[1.7] text-black/90 md:text-[13px]">
           {block.text}
         </p>
       );
@@ -156,7 +156,7 @@ function InsightArticle() {
         </div>
 
         <Motion.div
-          className="aspect-square bg-[#0B0B0B]/10 md:aspect-auto"
+          className="aspect-square md:aspect-auto"
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, ease, delay: 0.2 }}
@@ -164,7 +164,7 @@ function InsightArticle() {
           <img
             src={article.image}
             alt={article.title}
-            className="h-full w-full object-cover"
+            className="h-[50vw] w-full object-contain"
           />
         </Motion.div>
       </header>

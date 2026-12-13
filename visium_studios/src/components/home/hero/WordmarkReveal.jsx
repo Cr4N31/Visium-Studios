@@ -173,7 +173,7 @@ export default function WordmarkReveal({
       onPointerEnter={onEnter}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className={`relative select-none [@media(hover:hover)]:cursor-none ${className}`}
+      className={`relative select-none ${className}`}
     >
       <img
         src={src}

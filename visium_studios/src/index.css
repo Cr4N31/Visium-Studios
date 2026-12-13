@@ -404,21 +404,13 @@ p.font-serif {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html.global-custom-cursor-enabled,
-  html.global-custom-cursor-enabled body,
-  html.global-custom-cursor-enabled *,
-  html.global-custom-cursor-enabled a,
-  html.global-custom-cursor-enabled button,
-  html.global-custom-cursor-enabled [role="button"],
-  html.global-custom-cursor-enabled input,
-  html.global-custom-cursor-enabled textarea,
-  html.global-custom-cursor-enabled label {
-    cursor: none !important;
+  html.global-custom-cursor-enabled {
+    cursor: revert;
   }
 }
 
 .wordmark-pills-active {
-  cursor: none;
+  cursor: revert;
 }
 
 .wordmark-liquid-glass > div[style*="grid"] {

@@ -4,7 +4,9 @@ import Typewriter from "../../../shared/Typewriter";
 import WordmarkReveal from "./WordmarkReveal";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { DUR, EASE } from "../../../lib/motion";
+import MagneticBlobLink from "../../../shared/MagneticBlobLink";
 
 const variants = [];
 
@@ -85,6 +87,59 @@ function VisiumText() {
       <p className="max-w-[28ch] text-[15px] leading-tight md:max-w-[40ch] md:text-[16px] lg:text-[18px]">
         From the brand to the website, the product and everything in between.
       </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-4 md:gap-x-7">
+        <MagneticBlobLink
+          to="/call-page"
+          className="inline-flex items-center rounded-full bg-[#0B0B0B] py-1.5 pl-6 pr-1.5 text-[15px] font-medium text-[#F4F4F1]"
+          childrenClassName="inline-flex items-center gap-3.5"
+        >
+          Book a free call
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 place-items-center rounded-full bg-[#F4F4F1] text-[#0B0B0B]"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            >
+              <path
+                d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </MagneticBlobLink>
+
+        <Link
+          to="/work"
+          className="hero-cta group inline-flex items-center gap-2.5 text-[15px] font-medium text-[#0B0B0B]"
+        >
+          View our work
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="transition-transform duration-300 group-hover:translate-x-1"
+          >
+            <path
+              d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
+      </div>
 
       <div className="relative hidden w-full items-center justify-center">
         <WordmarkReveal

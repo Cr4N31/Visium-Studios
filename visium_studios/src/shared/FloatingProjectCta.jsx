@@ -8,6 +8,8 @@ const MotionLink = motion(Link);
 function FloatingProjectCta({ hideOnMobile = false }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === "/";
+  const isCapabilityDetailPage =
+    /^\/capabilities\/[^/]+\/?$/.test(pathname);
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHomePage);
   const [ctaSectionVisible, setCtaSectionVisible] = useState(false);
   const morph = useMorphPointer();
@@ -29,29 +31,37 @@ function FloatingProjectCta({ hideOnMobile = false }) {
   }, [isHomePage]);
 
   useLayoutEffect(() => {
-    if (!isHomePage) return undefined;
+    setCtaSectionVisible(false);
 
-    const sections = [
-      ...document.querySelectorAll("[data-floating-cta-suppress]"),
-    ];
-    const visibleSections = new Set();
+    const ctaElements = [
+      ...document.querySelectorAll(
+        "[data-floating-cta-suppress], a.hero-cta, button.hero-cta",
+      ),
+    ].filter(
+      (element) => !element.closest("[data-floating-project-cta]"),
+    );
+    if (!ctaElements.length) return undefined;
+
+    const visibleElements = new Set();
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) visibleSections.add(entry.target);
-          else visibleSections.delete(entry.target);
+          if (entry.isIntersecting) visibleElements.add(entry.target);
+          else visibleElements.delete(entry.target);
         });
-        setCtaSectionVisible(visibleSections.size > 0);
+        setCtaSectionVisible(visibleElements.size > 0);
       },
       { threshold: 0 },
     );
 
-    sections.forEach((section) => observer.observe(section));
+    ctaElements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [isHomePage]);
+  }, [pathname]);
 
   const hidden =
-    (isHomePage && (homeHeroVisible || ctaSectionVisible)) || hideOnMobile;
+    (isHomePage && homeHeroVisible) ||
+    ctaSectionVisible ||
+    hideOnMobile;
 
   return (
     <MotionLink
@@ -60,7 +70,12 @@ function FloatingProjectCta({ hideOnMobile = false }) {
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
       data-blob
-      className={`hero-cta group fixed bottom-4 right-4 z-[60] inline-flex h-14 isolate items-center gap-2.5 overflow-hidden rounded-full bg-white px-4 text-black tracking-tight transition-[opacity,visibility] duration-300 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-6 sm:right-6 motion-reduce:transition-none ${
+      data-floating-project-cta
+      className={`hero-cta group fixed bottom-4 right-4 z-[60] inline-flex h-14 isolate items-center gap-2.5 overflow-hidden rounded-full px-4 tracking-tight transition-[opacity,visibility] duration-300 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:bottom-6 sm:right-6 motion-reduce:transition-none ${
+        isCapabilityDetailPage
+          ? "bg-[#0B0B0B] text-white focus-visible:outline-[#0B0B0B]"
+          : "bg-white text-black focus-visible:outline-white"
+      } ${
         hidden ? "pointer-events-none invisible opacity-0" : "visible opacity-100"
       } ${hideOnMobile ? "max-md:hidden" : ""}`}
       style={{
@@ -91,7 +106,9 @@ function FloatingProjectCta({ hideOnMobile = false }) {
         src="/assets/logo/visiumSingleLogoBlack.png"
         alt=""
         aria-hidden="true"
-        className="relative z-[1] h-7 w-7 shrink-0 object-contain"
+        className={`relative z-[1] h-7 w-7 shrink-0 object-contain ${
+          isCapabilityDetailPage ? "invert" : ""
+        }`}
       />
       <span className="relative z-[1] whitespace-nowrap text-sm font-semibold tracking-tight">
         Start a project →
