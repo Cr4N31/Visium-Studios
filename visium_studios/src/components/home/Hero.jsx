@@ -51,7 +51,7 @@ function Hero() {
       <div className="site-container  relative z-10 w-full">
         <VideoMotion
           src="/assets/video/second_motion.mp4"
-          poster="/assets/portfolio_images_optimized/Rallow/VIDEO 01.poster.jpg"
+          poster="/assets/img/image.png"
         />
       </div>
     </section>
