@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useAnimationFrame, useInView } from "framer-motion";
 
 // Seconds each move takes. The tick interval below should stay longer than this.
-const MOVE = 0.6;
+const MOVE = 0.5;
 
 // Each variant ticks on its own rhythm. 0 means it runs continuously (marquee).
-const INTERVAL = { shuffle: 1000, deck: 1100 };
+const INTERVAL = { shuffle: 800, deck: 1100 };
 
 // Variants that run continuously, with no ticking.
-const CONTINUOUS = ["marquee", "float", "orbit", "fan"];
+const CONTINUOUS = ["marquee", "float", "orbit", "fan", "shuffle"];
 
 const TILE =
   "absolute inset-0 m-auto h-auto max-h-[80%] w-[62%] rounded-md object-contain shadow-[0_8px_24px_rgba(0,0,0,0.5)]";

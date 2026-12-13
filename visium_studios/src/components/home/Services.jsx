@@ -50,7 +50,7 @@ const HOME_SERVICE_DESCRIPTIONS = {
 // reverse    = flip the image order (lets two cards share one capability)
 const SERVICE_STACK = {
   "visual-systems": { capability: "brand", variant: "marquee", reverse: true },
-  "brand-identity": { capability: "brand", variant: "shuffle" },
+  "brand-identity": { capability: "brand", variant: "fan" },
   "web-design": { capability: "digital", variant: "marquee", reverse: true },
   "web-development": { capability: "development", variant: "orbit" },
   "motion-3d": { capability: "motion", variant: "deck" },
