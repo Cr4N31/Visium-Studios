@@ -760,14 +760,14 @@ function Header({ inverted = false }) {
 
   return (
     <header
-      className={`fixed left-0 right-0 top-0 z-50 w-full max-w-full border-b px-2 py-1 transition-all duration-300 ease-out ${
+      className={`fixed left-0 right-0 top-0 z-50 w-full max-w-full px-2 py-1 transition-all duration-300 ease-out ${
         atTop
           ? `border-transparent bg-transparent backdrop-blur-none ${
               inverted ? "text-black" : "text-white"
             }`
           : inverted
-            ? "border-black/10 bg-[#F4F4F1]/85 text-black backdrop-blur-xl"
-            : "border-white/10 bg-[#0B0B0B]/55 text-white backdrop-blur-xl"
+            ? "border-black/10 text-black"
+            : "border-white/10  text-white"
       }`}
     >
       {/* Desktop bar with inline text navigation. */}

@@ -335,12 +335,12 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
         className="relative mx-auto mb-12 grid w-[min(calc(100%-(var(--content-gutter)*2)),var(--content-max))] grid-cols-1 items-start gap-6 md:mb-16 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-x-10 lg:gap-x-16"
       >
         <div className="flex flex-col items-start gap-2">
-          <h2 className="flex text-[#F4F4F1]/50 flex-col text-xs pl-1 font-light uppercase leading-[0.72] tracking-[-0.085em] md:text-sm">
+          <h2 className="flex text-[#F4F4F1]/50 flex-col text-xs pl-1 font-light uppercase leading-[0.72] mb-2 tracking-[0.16em] md:text-sm">
             <span>
               <TextScramble>Our Services</TextScramble>
             </span>
           </h2>
-          <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+          <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.02em]">
             <TextScramble>
               Expertise, <br /> brought together.
             </TextScramble>

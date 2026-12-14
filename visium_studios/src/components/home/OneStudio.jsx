@@ -208,12 +208,12 @@ function OneStudio() {
         } mx-auto grid max-w-[90rem] grid-cols-1 content-center gap-4 px-[var(--content-gutter)] pt-24 md:grid-cols-2 md:items-center md:gap-12 md:pt-28`}
       >
         <div>
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F1]/60 md:mb-5">
+          <h1 className="mb-3 pl-1 text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F1]/60 md:mb-5">
             Why one studio
-          </p>
-          <h2 className="max-w-[14ch] text-[clamp(1.9rem,8vw,2.75rem)] font-medium leading-[0.92] tracking-[-0.06em] md:text-[clamp(2.5rem,5.5vw,5.5rem)]">
+          </h1>
+          <p className="max-w-[14ch] text-[clamp(1.9rem,8vw,2.75rem)] font-medium leading-[0.92] tracking-[-0.02em] md:text-[clamp(2.5rem,5.5vw,5.5rem)]">
             One studio instead of five vendors.
-          </h2>
+          </p>
 
           <ol className="mt-4 md:mt-10">
             {comparisons.map(([usual, visium], k) => (

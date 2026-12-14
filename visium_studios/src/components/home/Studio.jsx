@@ -114,12 +114,12 @@ function Studio() {
         {/* Header: tagline, big headline, supporting text on the right */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-[6vw]">
           <div>
-            <p className="mb-4 pl-1 text-xs font-light uppercase tracking-[-0.04em] text-white/50 md:text-[13px]">
+            <h1 className="mb-4 pl-1 text-xs font-light uppercase tracking-[-0.04em] text-white/50 md:text-[13px]">
               <TextScramble>{TAGLINE}</TextScramble>
-            </p>
-            <h2 className="max-w-[17ch] text-[clamp(2.2rem,8vw,3.9rem)] font-normal leading-[0.95] tracking-[-0.05em] md:text-[clamp(2.4rem,4vw,4.4rem)]">
+            </h1>
+            <p className="max-w-[17ch] text-[clamp(2.2rem,8vw,3.9rem)] font-normal leading-[0.95] tracking-[-0.02em] md:text-[clamp(2.4rem,4vw,4.4rem)]">
               {HEADLINE}
-            </h2>
+            </p>
           </div>
           <p className="max-w-[36ch] text-base leading-normal text-white/70 md:text-right md:text-xl">
             {SUPPORT}
@@ -131,7 +131,7 @@ function Studio() {
           <div className="min-w-0">
             <p
               ref={textRef}
-              className="max-w-[40ch] text-[clamp(1.4rem,5.6vw,1.9rem)] font-medium leading-[1.14] tracking-[-0.02em] md:text-[clamp(1.6rem,2.4vw,2.6rem)]"
+              className="max-w-[40ch] text-[clamp(1.4rem,5.6vw,1.9rem)] -mt-8 font-medium leading-[1.14] tracking-[-0.02em] md:text-[clamp(1.6rem,2.4vw,2.6rem)]"
             >
               {WORDS.map((word, i) => (
                 <Word key={i} text={word} scrub={scrub} reduce={reduce} />

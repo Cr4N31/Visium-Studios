@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
+import { gridStyle, useGridSync } from "../../shared/gridBackground";
 
 // PLACEHOLDERS: pricing and timelines are not confirmed by the business.
 // Replace these values once confirmed. Do not publish with placeholders.
@@ -200,6 +201,8 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
 
 export default function Options({ bookHref = "/call-page", onBook }) {
   const sectionRef = useRef(null);
+  useGridSync(sectionRef);
+
   const weaveRef = useRef(null);
   const footRef = useRef(null);
   const linkRef = useRef(null);
@@ -335,13 +338,8 @@ export default function Options({ bookHref = "/call-page", onBook }) {
       ref={sectionRef}
       id="options"
       aria-labelledby="options-heading"
-      className="relative -mt-12 bg-[#0a0a0a] text-[#f4f4f0]"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)",
-        backgroundSize: "80px 80px",
-        backgroundPosition: "-1px -1px",
-      }}
+      className="relative -mt-12 text-[#f4f4f0]"
+      style={gridStyle}
     >
       <style>{`
         @keyframes opt-pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}

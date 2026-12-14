@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 import TextScramble from "../../shared/TextScramble";
+import { gridStyle, useGridSync } from "../../shared/gridBackground";
 
 const F = "#F4F4F1";
 const K = "#0B0B0B";
@@ -209,6 +210,10 @@ function useIsDesktop() {
 function ProcessAnimation() {
   const isDesktop = useIsDesktop();
 
+  // Section ref, used to keep the background grid aligned with the page
+  const sectionRef = useRef(null);
+  useGridSync(sectionRef);
+
   // Desktop refs
   const mapRef = useRef(null);
   const lineRef = useRef(null);
@@ -400,21 +405,18 @@ function ProcessAnimation() {
 
   return (
     <section
+      ref={sectionRef}
       id="process"
       data-floating-cta-suppress
-      className="relative w-full max-w-full overflow-x-hidden bg-[#0B0B0B] py-[12vh] text-[#F4F4F1] md:py-[16vh]"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(244,244,241,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(244,244,241,.05) 1px,transparent 1px)",
-        backgroundSize: "64px 64px",
-      }}
+      className="relative w-full max-w-full overflow-x-hidden py-[12vh] text-[#F4F4F1] md:py-[16vh]"
+      style={gridStyle}
     >
       <div className="site-container">
-        <h3 className="mb-4 max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none tracking-[-0.035em]">
+        <p className="mb-4 max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none tracking-[-0.02em]">
           <TextScramble>
             One process, from first brief to every launch after.
           </TextScramble>
-        </h3>
+        </p>
         <p className="max-w-[40ch] text-base leading-normal text-[#F4F4F1]/60">
           Strategy, brand, design and build run as one workflow, not five
           projects handed between teams.

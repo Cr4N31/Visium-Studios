@@ -45,6 +45,11 @@ function tokenise(children) {
  * offset  framer-motion scroll offset: [start, end]
  * page    true = scrub against page scroll instead of element position,
  *         for blocks that are already on screen at load (the hero)
+ * target  optional ref to a different element to track. Use this when the
+ *         text is sticky/pinned inside a taller wrapper, since a pinned
+ *         element's own position never changes
+ * finish  progress (0 to 1) at which every word is fully lit. Progress holds
+ *         at full brightness after this point
  */
 function ScrubText({
   as = "p",
@@ -52,15 +57,19 @@ function ScrubText({
   className,
   offset = ["start 0.88", "start 0.4"],
   page = false,
+  target,
+  finish = 1,
 }) {
   const ref = useRef(null);
   const reduceMotion = useReducedMotion();
   const Tag = Motion[as];
 
-  const element = useScroll({ target: ref, offset });
+  const element = useScroll({ target: target ?? ref, offset });
   const pageScroll = useScroll();
   const pageProgress = useTransform(pageScroll.scrollY, [0, 360], [0, 1]);
-  const progress = page ? pageProgress : element.scrollYProgress;
+  const raw = page ? pageProgress : element.scrollYProgress;
+  // Remap so words are fully lit at `finish`; useTransform clamps, so it holds at 1 after
+  const progress = useTransform(raw, [0, finish], [0, 1]);
 
   if (reduceMotion) {
     const Plain = as;

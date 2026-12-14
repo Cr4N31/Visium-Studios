@@ -169,10 +169,10 @@ function Process() {
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
           >
-            <h2 className="text-xs pl-1 font-light uppercase leading-none tracking-[-0.085em] text-[#F4F4F1]/50 md:text-sm">
+            <h2 className="text-xs pl-1 font-light uppercase leading-none tracking-[0.16em] text-[#F4F4F1]/50 md:text-sm">
               <TextScramble>How We Help</TextScramble>
             </h2>
-            <p className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+            <p className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.02em]">
               <TextScramble>From strategy to launch.</TextScramble>
             </p>
           </motion.div>
