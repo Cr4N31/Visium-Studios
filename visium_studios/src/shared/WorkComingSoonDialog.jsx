@@ -44,12 +44,12 @@ function WorkComingSoonDialog() {
           </svg>
         </div>
 
-        <h1
+        <p
           id="work-coming-soon-title"
-          className="text-[clamp(2rem,7vw,3rem)] font-medium leading-none tracking-[-0.05em]"
+          className="text-[clamp(2rem,7vw,3rem)] font-medium leading-none"
         >
           Coming soon
-        </h1>
+        </p>
         <p
           id="work-coming-soon-description"
           className="mx-auto mt-5 max-w-[40ch] text-sm leading-relaxed text-[#0B0B0B]/70 sm:text-base"
