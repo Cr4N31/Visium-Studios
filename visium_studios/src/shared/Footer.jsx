@@ -534,12 +534,14 @@ function Footer({ fixed = false, revealRef = null }) {
           >
             hello@visiumstudios.com
           </a>
+          {/*
           <a
             href="tel:+0000000000"
             className={`mt-1 block text-xl leading-none tracking-tight transition-opacity hover:opacity-50 xl:text-2xl ${themeClasses.primary}`}
           >
             +00 000 000 000
           </a>
+           */}
         </div>
       </div>
 
