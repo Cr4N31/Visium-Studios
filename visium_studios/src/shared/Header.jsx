@@ -866,6 +866,13 @@ function Header({ inverted = false }) {
     ? "md:border-black/10 md:bg-[#F4F4F1]/60"
     : "md:border-white/15 md:bg-[#0B0B0B]/55";
 
+  // Shared by the scrolled pill and the Services dropdown.
+  const glassSurface = `shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150 ${glass}`;
+
+  const dropdownHover = inverted
+    ? "hover:bg-[#0B0B0B] hover:text-[#F4F4F1]"
+    : "hover:bg-[#F4F4F1] hover:text-[#0B0B0B]";
+
   return (
     <header
       className={`fixed left-0 right-0 top-0 z-[100] w-full max-w-full px-2 py-1 md:pointer-events-none motion-safe:transition-[padding] motion-safe:duration-500 ${
@@ -874,12 +881,19 @@ function Header({ inverted = false }) {
     >
       {/* Desktop bar: full width at the top, shrinks into glass on scroll. */}
       <div
-        className={`pointer-events-auto mx-auto hidden w-full items-center justify-between rounded-2xl border ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:transition-[max-width,height,padding,background-color,border-color,box-shadow,backdrop-filter] motion-safe:duration-500 md:flex ${
+        className={`pointer-events-auto relative isolate mx-auto hidden w-full items-center justify-between rounded-2xl border border-transparent ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:transition-[max-width,height,padding] motion-safe:duration-500 md:flex ${
           scrolled
-            ? `h-[56px] max-w-[760px] pl-4 pr-6 shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150 ${glass}`
-            : "h-[72px] max-w-[1600px] border-transparent px-6"
+            ? "h-[56px] max-w-[760px] pl-4 pr-6"
+            : "h-[72px] max-w-[1600px] px-6"
         }`}
       >
+        {/* Glass lives on its own layer so the dropdown can blur the page too. */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-px -z-10 rounded-2xl border motion-safe:transition-[background-color,border-color,box-shadow,backdrop-filter] motion-safe:duration-500 ${
+            scrolled ? glassSurface : "border-transparent"
+          }`}
+        />
         <div className="flex items-center">
           <a
             href="/"
@@ -961,13 +975,13 @@ function Header({ inverted = false }) {
                         }}
                         onMouseEnter={cancelDesktopServicesClose}
                         onMouseLeave={scheduleDesktopServicesClose}
-                        className="absolute right-0 top-[calc(100%+18px)] w-[280px] rounded-[18px] border border-black/10 bg-[#F4F4F1] p-2 text-[#0B0B0B] shadow-[0_18px_50px_rgba(0,0,0,0.18)]"
+                        className={`absolute right-0 top-[calc(100%+30px)] w-[280px] rounded-2xl border p-2 ${glassSurface}`}
                       >
                         <span
                           aria-hidden="true"
-                          className="absolute -top-[18px] left-0 h-[18px] w-full"
+                          className="absolute -top-[30px] left-0 h-[30px] w-full"
                         />
-                        <p className="px-4 pb-2 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-black/45">
+                        <p className="px-4 pb-2 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] opacity-50">
                           Capabilities
                         </p>
                         {capabilities.map((capability) => (
@@ -983,7 +997,7 @@ function Header({ inverted = false }) {
                                 `/capabilities/${capability.id}`,
                               );
                             }}
-                            className="flex items-center justify-between rounded-[12px] px-4 py-3 text-[15px] font-medium transition-colors hover:bg-[#0B0B0B] hover:text-[#F4F4F1]"
+                            className={`flex items-center justify-between rounded-[12px] px-4 py-3 text-[15px] font-medium transition-colors ${dropdownHover}`}
                           >
                             <span>{capability.title}</span>
                             <ArrowIcon />

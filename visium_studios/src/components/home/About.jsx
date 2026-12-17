@@ -2,7 +2,7 @@ import { useRef } from "react";
 import ScrubText from "../../shared/ScrubText";
 
 const INTRO =
-  "Most businesses end up with a brand agency, a web developer, a video freelancer and a social media person, then spend their time getting them to agree. At Visium, strategy, brand, design, development, motion and content sit in one studio, so everything comes from one brief, one team and one direction.";
+  "The best brands aren't assembled from five different vendors. At Visium, strategy, brand, design, development, motion and content sit in one studio, so everything comes from one brief, one team and one direction.";
 
 function About() {
   const sectionRef = useRef(null);

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
-import { gridStyle, useGridSync } from "../../shared/gridBackground";
 import HeaderTagline from "../../shared/HeaderTagline";
 
 // PLACEHOLDERS: pricing and timelines are not confirmed by the business.
@@ -84,6 +83,11 @@ const RIBBON_COLORS = [
   "#f4f4f0",
 ];
 
+// Performance budget: tune these three if it still feels heavy
+const MAX_PIXELS = 1_200_000; // canvas backing store cap
+const FRAME_MS = 32; // about 30fps, plenty for slow ribbons
+const STEP = 24; // horizontal distance between curve points
+
 function RibbonField({ hostRef }) {
   const cvRef = useRef(null);
 
@@ -96,19 +100,22 @@ function RibbonField({ hostRef }) {
     const m = { x: 0, y: 0, sx: 0, sy: 0, on: false };
     let W = 0,
       H = 0,
-      N = 34,
+      N = 18,
       grads = [],
       raf = 0,
-      live = true;
+      last = 0,
+      live = false;
 
     const size = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
       W = host.clientWidth;
       H = host.clientHeight;
-      N = W < 700 ? 20 : 34;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!W || !H) return;
+      N = W < 700 ? 10 : 18;
+      // the lines are a soft glow, so upscaling a smaller canvas is fine
+      const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (W * H)));
+      cv.width = Math.round(W * scale);
+      cv.height = Math.round(H * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       grads = Array.from({ length: N }, (_, i) => {
         const g = ctx.createLinearGradient(0, 0, W, 0);
         const off = (i / N) * 0.9;
@@ -125,72 +132,80 @@ function RibbonField({ hostRef }) {
     const draw = (t) => {
       ctx.clearRect(0, 0, W, H);
       if (m.on) {
-        m.sx += (m.x - m.sx) * 0.08;
-        m.sy += (m.y - m.sy) * 0.08;
+        m.sx += (m.x - m.sx) * 0.15;
+        m.sy += (m.y - m.sy) * 0.15;
       }
       const sig2 = 2 * 260 * 260;
       ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round";
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < N; i++) {
-          const u = i / (N - 1);
-          const base = H * (0.05 + 0.9 * u);
-          ctx.beginPath();
-          for (let x = -20; x <= W + 20; x += 12) {
-            const nx = x / W;
-            const tw = Math.sin(nx * Math.PI * 1.4 + t * 0.25 + u * 2.2);
-            let y =
-              base +
-              Math.sin(nx * 3.1 + t * 0.35 + u * 5.5) * (60 + 120 * u) +
-              Math.sin(nx * 6.4 - t * 0.5 + u * 9) * (18 + 30 * tw * tw) +
-              tw * (H * 0.09) * (1 - Math.abs(u - 0.5) * 1.2);
-            if (m.on) {
-              const dx = x - m.sx;
+      for (let i = 0; i < grads.length; i++) {
+        const u = i / (N - 1);
+        const base = H * (0.05 + 0.9 * u);
+        ctx.beginPath();
+        for (let x = -STEP; x <= W + STEP; x += STEP) {
+          const nx = x / W;
+          const tw = Math.sin(nx * Math.PI * 1.4 + t * 0.25 + u * 2.2);
+          let y =
+            base +
+            Math.sin(nx * 3.1 + t * 0.35 + u * 5.5) * (60 + 120 * u) +
+            Math.sin(nx * 6.4 - t * 0.5 + u * 9) * (18 + 30 * tw * tw) +
+            tw * (H * 0.09) * (1 - Math.abs(u - 0.5) * 1.2);
+          if (m.on) {
+            const dx = x - m.sx;
+            // skip the pointer maths for points too far away to move
+            if (dx > -650 && dx < 650) {
               const w = Math.exp(-(dx * dx) / sig2);
               const dy = m.sy - y;
               y +=
                 dy * 0.42 * w * Math.exp(-(dy * dy) / (2 * 340 * 340)) +
                 Math.sin(t * 2 + u * 8 + x * 0.01) * 6 * w;
             }
-            if (x === -20) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = grads[i];
-          ctx.globalAlpha = pass === 0 ? 0.05 : 0.3;
-          ctx.lineWidth = pass === 0 ? 7 : 1.1;
-          ctx.stroke();
+          if (x === -STEP) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
+        // build the path once, stroke it twice (glow, then core)
+        ctx.strokeStyle = grads[i];
+        ctx.globalAlpha = 0.07;
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
     };
 
     const frame = (ms) => {
-      draw(ms / 1000);
-      raf = live && !still ? requestAnimationFrame(frame) : 0;
-    };
-    const start = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
+      if (!live) {
+        raf = 0;
+        return;
+      }
+      if (ms - last >= FRAME_MS) {
+        last = ms;
+        draw(ms / 1000);
+      }
+      raf = requestAnimationFrame(frame);
     };
 
     size();
     draw(0);
-    if (!still) start();
 
     const ro = new ResizeObserver(() => {
       size();
-      if (still) draw(0);
+      draw(last / 1000);
     });
     ro.observe(host);
 
-    // pause the loop while the section is off screen
-    const io = new IntersectionObserver(([e]) => {
-      live = e.isIntersecting;
-      if (live && !still) start();
+    // run the loop only while the section is on screen
+    const io = new IntersectionObserver((entries) => {
+      live = entries[entries.length - 1].isIntersecting;
+      if (live && !still && !raf) raf = requestAnimationFrame(frame);
     });
     io.observe(host);
 
     const onMove = (e) => {
+      if (e.pointerType === "touch") return;
       const r = host.getBoundingClientRect();
       m.x = e.clientX - r.left;
       m.y = e.clientY - r.top;
@@ -202,7 +217,7 @@ function RibbonField({ hostRef }) {
     };
     const onLeave = () => (m.on = false);
     if (!still) {
-      host.addEventListener("pointermove", onMove);
+      host.addEventListener("pointermove", onMove, { passive: true });
       host.addEventListener("pointerleave", onLeave);
     }
 
@@ -250,11 +265,11 @@ function BookButton({ href, intent, onBook, inverted, children }) {
           ? "bg-[#0a0a0a] text-[#f4f4f0] focus-visible:outline-[#0a0a0a]"
           : "bg-[#f4f4f0] text-[#0a0a0a] focus-visible:outline-[#f4f4f0]",
       ].join(" ")}
-      childrenClassName="inline-flex items-center gap-3.5 transition-[gap] duration-300 group-hover/cta:gap-[18px]"
+      childrenClassName="inline-flex items-center gap-3.5"
     >
       {children}
       <span
-        className={`relative z-[1] grid h-10 w-10 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-[3px] ${
+        className={`relative z-[1] grid h-10 w-10 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-[3px] ${
           inverted
             ? "bg-[#f4f4f0] text-[#0a0a0a]"
             : "bg-[#0a0a0a] text-[#f4f4f0]"
@@ -273,44 +288,48 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
   const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
+  const spotRef = useRef(null);
+
+  // move a pre-painted circle instead of repainting a gradient on every move
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+    spotRef.current.style.transform = `translate3d(${e.clientX - r.left}px, ${e.clientY - r.top}px, 0)`;
   };
+
   return (
     <article
       id={o.intent === "retainer" ? "monthly-plans" : undefined}
       data-card
       onPointerMove={onMove}
       style={{
-        transitionDelay: shown ? `${i * 120}ms, ${i * 120}ms, 0ms, 0ms` : "0ms",
+        transitionDelay: shown ? `${i * 80}ms, ${i * 80}ms, 0ms` : "0ms",
       }}
       className={[
         "group relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border p-7 min-[961px]:p-8",
-        "transition-[opacity,transform,filter,border-color] duration-[350ms] motion-reduce:transition-none",
+        "transition-[opacity,translate,border-color] duration-300 motion-reduce:transition-none",
         shown
-          ? "translate-y-0 opacity-100"
-          : "translate-y-[18px] opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100",
+          ? "translate-y-0"
+          : "translate-y-[18px] !opacity-0 motion-reduce:translate-y-0 motion-reduce:!opacity-100",
         inv
           ? "border-[#f4f4f0] bg-[#f4f4f0] text-[#0a0a0a]"
-          : "border-white/10 bg-[#111113]/60 text-[#f4f4f0] backdrop-blur-[12px] hover:border-white/30",
+          : "border-white/10 bg-[#111113]/90 text-[#f4f4f0] hover:border-white/30",
       ].join(" ")}
     >
       {/* cursor spotlight */}
       <span
+        ref={spotRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-[960px]:hidden"
+        className="pointer-events-none absolute -left-[216px] -top-[216px] h-[432px] w-[432px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-[960px]:hidden"
         style={{
-          background: `radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), ${
+          background: `radial-gradient(closest-side, ${
             inv ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.08)"
-          }, transparent 60%)`,
+          }, transparent)`,
         }}
       />
 
       {/* tag row: stage on the left, engagement type on the right */}
       <div
-        className={`mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] ${muted}`}
+        className={`relative mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] ${muted}`}
       >
         <span className="flex items-center gap-2.5">
           <i className="block h-[7px] w-[7px] rounded-full bg-current" />
@@ -320,16 +339,16 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
       </div>
 
       {/* fixed minimum heights keep title, lead and list aligned across all three cards */}
-      <p className="m-0 mb-3 text-[clamp(24px,2.1vw,30px)] font-normal leading-[1.12] min-[961px]:min-h-[2.24em]">
+      <p className="relative m-0 mb-3 text-[clamp(24px,2.1vw,30px)] font-normal leading-[1.12] min-[961px]:min-h-[2.24em]">
         {o.title}
       </p>
       <p
-        className={`m-0 mb-7 text-base font-light leading-[1.5] min-[961px]:min-h-[4.5em] ${muted}`}
+        className={`relative m-0 mb-7 text-base font-light leading-[1.5] min-[961px]:min-h-[4.5em] ${muted}`}
       >
         {o.lead}
       </p>
 
-      <div className={`border-t pt-6 ${rule}`}>
+      <div className={`relative border-t pt-6 ${rule}`}>
         <p
           className={`m-0 font-mono text-[11px] uppercase tracking-[0.06em] ${muted}`}
         >
@@ -368,10 +387,10 @@ function AuditBand({ shown, bookHref, onBook }) {
   return (
     <div
       data-audit
-      style={{ transitionDelay: shown ? "360ms, 360ms" : "0ms" }}
+      style={{ transitionDelay: shown ? "240ms" : "0ms" }}
       className={[
-        "relative z-[1] mt-4 grid items-center gap-7 rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-[12px]",
-        "transition-[opacity,transform] duration-[350ms] motion-reduce:transition-none",
+        "relative z-[1] mt-4 grid items-center gap-7 rounded-3xl border border-white/10 bg-[#19191b]/90 p-7",
+        "transition-[opacity,translate] duration-300 motion-reduce:transition-none",
         "min-[961px]:grid-cols-[1fr_auto] min-[961px]:p-10",
         shown
           ? "translate-y-0 opacity-100"
@@ -404,7 +423,6 @@ function AuditBand({ shown, bookHref, onBook }) {
 
 export default function Options({ bookHref = "/startaproject", onBook }) {
   const sectionRef = useRef(null);
-  useGridSync(sectionRef);
   const [shown, setShown] = useState(false);
 
   // one-time reveal
@@ -432,8 +450,7 @@ export default function Options({ bookHref = "/startaproject", onBook }) {
       ref={sectionRef}
       id="options"
       aria-labelledby="options-heading"
-      className="relative -mt-12 text-[#f4f4f0]"
-      style={gridStyle}
+      className="relative -mt-12 bg-[#0b0b0b] text-[#f4f4f0]"
     >
       <RibbonField hostRef={sectionRef} />
 
@@ -459,7 +476,8 @@ export default function Options({ bookHref = "/startaproject", onBook }) {
         </div>
 
         <div className="relative">
-          <div className="grid grid-cols-1 gap-4 min-[961px]:grid-cols-3 [&:has([data-card]:hover)_[data-card]:not(:hover)]:min-[961px]:brightness-[.6]">
+          {/* dim siblings with opacity, which is cheaper than a brightness filter */}
+          <div className="grid grid-cols-1 gap-4 min-[961px]:grid-cols-3 min-[961px]:[&:has([data-card]:hover)_[data-card]:not(:hover)]:opacity-60">
             {OPTIONS.map((o, i) => (
               <OptionCard
                 key={o.intent}
