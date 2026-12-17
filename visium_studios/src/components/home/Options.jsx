@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
 import { gridStyle, useGridSync } from "../../shared/gridBackground";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 // PLACEHOLDERS: pricing and timelines are not confirmed by the business.
 // Replace these values once confirmed. Do not publish with placeholders.
@@ -14,47 +15,42 @@ const OPTIONS = [
     note: "Fixed scope",
     title: "I’m starting something new",
     lead: "Brand, website and first product, built together from zero and ready to launch.",
-    price: PRICE_TBC,
-    timeline: TIMELINE_TBC,
     items: [
       "Brand identity and naming",
       "Website or product, built",
       "Launch assets and handover",
     ],
+    foot: `${PRICE_TBC}. Typically ${TIMELINE_TBC}.`,
   },
   {
     intent: "rebrand",
     tag: "Scale up",
     note: "Fixed scope",
     // Card 2 wording is pending confirmation. Replace title and lead when approved.
-    title: "[Card 2 title pending]",
-    lead: "[Card 2 description pending]",
-    price: PRICE_TBC,
-    timeline: TIMELINE_TBC,
+    title: "We’ve outgrown our brand",
+    lead: "A sharper identity and a website to match, rolled out across everything you ship.",
     items: [
       "Brand audit and repositioning",
       "New visual system and website",
       "Rollout across key touchpoints",
     ],
+    foot: `${PRICE_TBC}. Typically ${TIMELINE_TBC}.`,
   },
   {
     intent: "retainer",
     tag: "Retainer",
     note: "Monthly",
-    title: "I need a creative team every month.",
+    title: "I need a creative team every month",
     lead: "One team on call for design, motion, video and content.",
-    price: "From $X/month",
-    timeline: TIMELINE_TBC,
     items: [
       "Design, motion, video, content",
       "One queue, weekly priorities",
       "Change or pause monthly",
     ],
+    foot: "From $X/month. Agreed priorities, flexible renewal.",
     inverted: true,
   },
 ];
-
-const clamp = (n) => Math.max(0, Math.min(1, n));
 
 function Arrow() {
   return (
@@ -76,9 +72,206 @@ function Arrow() {
   );
 }
 
+/* ---------- mouse-reactive ribbon background ---------- */
+
+const RIBBON_COLORS = [
+  "#f4f4f0",
+  "#8a8a94",
+  "#ff6aa0",
+  "#f4f4f0",
+  "#5ee6d0",
+  "#8a8a94",
+  "#f4f4f0",
+];
+
+function RibbonField({ hostRef }) {
+  const cvRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const cv = cvRef.current;
+    if (!host || !cv) return;
+    const ctx = cv.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const m = { x: 0, y: 0, sx: 0, sy: 0, on: false };
+    let W = 0,
+      H = 0,
+      N = 34,
+      grads = [],
+      raf = 0,
+      live = true;
+
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = host.clientWidth;
+      H = host.clientHeight;
+      N = W < 700 ? 20 : 34;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      grads = Array.from({ length: N }, (_, i) => {
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        const off = (i / N) * 0.9;
+        RIBBON_COLORS.map((c, k) => [
+          (k / (RIBBON_COLORS.length - 1) + off) % 1,
+          c,
+        ])
+          .sort((a, b) => a[0] - b[0])
+          .forEach(([p, c]) => g.addColorStop(p, c));
+        return g;
+      });
+    };
+
+    const draw = (t) => {
+      ctx.clearRect(0, 0, W, H);
+      if (m.on) {
+        m.sx += (m.x - m.sx) * 0.08;
+        m.sy += (m.y - m.sy) * 0.08;
+      }
+      const sig2 = 2 * 260 * 260;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < N; i++) {
+          const u = i / (N - 1);
+          const base = H * (0.05 + 0.9 * u);
+          ctx.beginPath();
+          for (let x = -20; x <= W + 20; x += 12) {
+            const nx = x / W;
+            const tw = Math.sin(nx * Math.PI * 1.4 + t * 0.25 + u * 2.2);
+            let y =
+              base +
+              Math.sin(nx * 3.1 + t * 0.35 + u * 5.5) * (60 + 120 * u) +
+              Math.sin(nx * 6.4 - t * 0.5 + u * 9) * (18 + 30 * tw * tw) +
+              tw * (H * 0.09) * (1 - Math.abs(u - 0.5) * 1.2);
+            if (m.on) {
+              const dx = x - m.sx;
+              const w = Math.exp(-(dx * dx) / sig2);
+              const dy = m.sy - y;
+              y +=
+                dy * 0.42 * w * Math.exp(-(dy * dy) / (2 * 340 * 340)) +
+                Math.sin(t * 2 + u * 8 + x * 0.01) * 6 * w;
+            }
+            if (x === -20) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = grads[i];
+          ctx.globalAlpha = pass === 0 ? 0.05 : 0.3;
+          ctx.lineWidth = pass === 0 ? 7 : 1.1;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    const frame = (ms) => {
+      draw(ms / 1000);
+      raf = live && !still ? requestAnimationFrame(frame) : 0;
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    size();
+    draw(0);
+    if (!still) start();
+
+    const ro = new ResizeObserver(() => {
+      size();
+      if (still) draw(0);
+    });
+    ro.observe(host);
+
+    // pause the loop while the section is off screen
+    const io = new IntersectionObserver(([e]) => {
+      live = e.isIntersecting;
+      if (live && !still) start();
+    });
+    io.observe(host);
+
+    const onMove = (e) => {
+      const r = host.getBoundingClientRect();
+      m.x = e.clientX - r.left;
+      m.y = e.clientY - r.top;
+      if (!m.on) {
+        m.sx = m.x;
+        m.sy = m.y;
+      }
+      m.on = true;
+    };
+    const onLeave = () => (m.on = false);
+    if (!still) {
+      host.addEventListener("pointermove", onMove);
+      host.addEventListener("pointerleave", onLeave);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+    };
+  }, [hostRef]);
+
+  return (
+    <>
+      <canvas
+        ref={cvRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(11,11,11,0),rgba(11,11,11,.6)_75%)]"
+      />
+    </>
+  );
+}
+
+/* ---------- shared magnetic CTA ---------- */
+
+function BookButton({ href, intent, onBook, inverted, children }) {
+  return (
+    <MagneticBlobLink
+      href={href}
+      data-intent={intent}
+      onClick={(e) => {
+        if (onBook) {
+          e.preventDefault();
+          onBook(intent);
+        }
+      }}
+      className={[
+        "group/cta inline-flex self-start rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-normal no-underline",
+        "focus-visible:outline-2 focus-visible:outline-offset-[3px]",
+        inverted
+          ? "bg-[#0a0a0a] text-[#f4f4f0] focus-visible:outline-[#0a0a0a]"
+          : "bg-[#f4f4f0] text-[#0a0a0a] focus-visible:outline-[#f4f4f0]",
+      ].join(" ")}
+      childrenClassName="inline-flex items-center gap-3.5 transition-[gap] duration-300 group-hover/cta:gap-[18px]"
+    >
+      {children}
+      <span
+        className={`relative z-[1] grid h-10 w-10 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-[3px] ${
+          inverted
+            ? "bg-[#f4f4f0] text-[#0a0a0a]"
+            : "bg-[#0a0a0a] text-[#f4f4f0]"
+        }`}
+      >
+        <Arrow />
+      </span>
+    </MagneticBlobLink>
+  );
+}
+
+/* ---------- cards ---------- */
+
 function OptionCard({ o, i, shown, bookHref, onBook }) {
   const inv = o.inverted;
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
+  const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -94,14 +287,14 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
         transitionDelay: shown ? `${i * 120}ms, ${i * 120}ms, 0ms, 0ms` : "0ms",
       }}
       className={[
-        "group relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border p-7",
+        "group relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border p-7 min-[961px]:p-8",
         "transition-[opacity,transform,filter,border-color] duration-[350ms] motion-reduce:transition-none",
         shown
           ? "translate-y-0 opacity-100"
           : "translate-y-[18px] opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100",
         inv
           ? "border-[#f4f4f0] bg-[#f4f4f0] text-[#0a0a0a]"
-          : "border-white/10 bg-[#111113] text-[#f4f4f0] hover:border-white/30",
+          : "border-white/10 bg-[#111113]/60 text-[#f4f4f0] backdrop-blur-[12px] hover:border-white/30",
       ].join(" ")}
     >
       {/* cursor spotlight */}
@@ -117,7 +310,7 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
 
       {/* tag row: stage on the left, engagement type on the right */}
       <div
-        className={`mb-8 flex items-center justify-between font-mono text-xs ${muted}`}
+        className={`mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] ${muted}`}
       >
         <span className="flex items-center gap-2.5">
           <i className="block h-[7px] w-[7px] rounded-full bg-current" />
@@ -127,101 +320,97 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
       </div>
 
       {/* fixed minimum heights keep title, lead and list aligned across all three cards */}
-      <h3 className="m-0 mb-3 text-[clamp(22px,2vw,26px)] font-normal leading-[1.1] tracking-[-0.03em] min-[961px]:min-h-[2.2em]">
+      <p className="m-0 mb-3 text-[clamp(24px,2.1vw,30px)] font-normal leading-[1.12] min-[961px]:min-h-[2.24em]">
         {o.title}
-      </h3>
+      </p>
       <p
-        className={`m-0 mb-5 text-base font-light leading-[1.45] min-[961px]:min-h-[4.4em] ${muted}`}
+        className={`m-0 mb-7 text-base font-light leading-[1.5] min-[961px]:min-h-[4.5em] ${muted}`}
       >
         {o.lead}
       </p>
 
-      {/* commercial summary: starting price and typical timeline */}
-      <dl className={`m-0 mb-5 grid grid-cols-2 gap-4 border-t pt-4 ${rule}`}>
-        <div>
-          <dt className={`mb-1 font-mono text-xs ${muted}`}>Starting price</dt>
-          <dd className="m-0 text-lg font-normal leading-[1.2] tracking-[-0.02em]">
-            {o.price}
-          </dd>
-        </div>
-        <div>
-          <dt className={`mb-1 font-mono text-xs ${muted}`}>
-            Typical timeline
-          </dt>
-          <dd className="m-0 text-lg font-normal leading-[1.2] tracking-[-0.02em]">
-            {o.timeline}
-          </dd>
-        </div>
-      </dl>
+      <div className={`border-t pt-6 ${rule}`}>
+        <p
+          className={`m-0 font-mono text-[11px] uppercase tracking-[0.06em] ${muted}`}
+        >
+          Included
+        </p>
+        <ul
+          className={`m-0 mb-7 mt-4 grid list-none gap-3 p-0 text-[15px] font-light leading-[1.35] ${body}`}
+        >
+          {o.items.map((t) => (
+            <li key={t} className="relative pl-7">
+              <span
+                aria-hidden="true"
+                className={`absolute left-[3px] top-[0.28em] h-[10px] w-[5px] rotate-[40deg] border-b-[1.5px] border-r-[1.5px] border-current ${muted}`}
+              />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      <ul
-        className={`m-0 mb-6 grid list-none gap-2 border-t p-0 pt-4 text-sm font-light leading-[1.35] ${rule}`}
-      >
-        {o.items.map((t) => (
-          <li key={t} className="relative pl-[18px]">
-            <span
-              aria-hidden="true"
-              className="absolute left-0 top-[0.6em] h-px w-[7px] bg-current"
-            />
-            {t}
-          </li>
-        ))}
-      </ul>
+      {/* <p className={`m-0 mb-6 mt-auto text-sm font-light ${body}`}>{o.foot}</p> */}
 
-      <MagneticBlobLink
+      <BookButton
         href={bookHref}
-        data-intent={o.intent}
-        onClick={(e) => {
-          if (onBook) {
-            e.preventDefault();
-            onBook(o.intent);
-          }
-        }}
-        className={[
-          "group/cta mt-auto inline-flex self-start rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-normal no-underline",
-          "focus-visible:outline-2 focus-visible:outline-offset-[3px]",
-          inv
-            ? "bg-[#0a0a0a] text-[#f4f4f0] focus-visible:outline-[#0a0a0a]"
-            : "bg-[#f4f4f0] text-[#0a0a0a] focus-visible:outline-[#f4f4f0]",
-        ].join(" ")}
-        childrenClassName="inline-flex items-center gap-3.5 transition-[gap] duration-300 group-hover/cta:gap-[18px]"
+        intent={o.intent}
+        onBook={onBook}
+        inverted={inv}
       >
         Book a free call
-        <span
-          className={`relative z-[1] grid h-10 w-10 place-items-center rounded-full transition-transform duration-300 group-hover/cta:translate-x-[3px] ${
-            inv ? "bg-[#f4f4f0] text-[#0a0a0a]" : "bg-[#0a0a0a] text-[#f4f4f0]"
-          }`}
-        >
-          <Arrow />
-        </span>
-      </MagneticBlobLink>
+      </BookButton>
     </article>
   );
 }
 
-export default function Options({ bookHref = "/call-page", onBook }) {
+function AuditBand({ shown, bookHref, onBook }) {
+  return (
+    <div
+      data-audit
+      style={{ transitionDelay: shown ? "360ms, 360ms" : "0ms" }}
+      className={[
+        "relative z-[1] mt-4 grid items-center gap-7 rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-[12px]",
+        "transition-[opacity,transform] duration-[350ms] motion-reduce:transition-none",
+        "min-[961px]:grid-cols-[1fr_auto] min-[961px]:p-10",
+        shown
+          ? "translate-y-0 opacity-100"
+          : "translate-y-[18px] opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100",
+      ].join(" ")}
+    >
+      <div>
+        <h2 className="m-0 mb-3.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#9a9aa2]">
+          Not ready to commit?
+        </h2>
+        <p className="m-0 mb-3.5 text-[clamp(26px,3vw,38px)] font-normal leading-[1.1]">
+          Let’s find what’s holding your brand back.
+        </p>
+        <p className="m-0 max-w-[34em] text-base font-light leading-[1.5] text-[#9a9aa2]">
+          Get a free expert review of your brand and website. We’ll flag what
+          works, what doesn’t and the practical next steps to make it stronger.
+        </p>
+      </div>
+      <div className="flex flex-col gap-3.5 min-[961px]:items-end min-[961px]:text-right">
+        <BookButton href={bookHref} intent="audit" onBook={onBook}>
+          Get a free audit
+        </BookButton>
+        <small className="text-sm font-light text-[#9a9aa2]">
+          No commitment. Just useful, actionable feedback.
+        </small>
+      </div>
+    </div>
+  );
+}
+
+export default function Options({ bookHref = "/startaproject", onBook }) {
   const sectionRef = useRef(null);
   useGridSync(sectionRef);
-
-  const weaveRef = useRef(null);
-  const footRef = useRef(null);
-  const linkRef = useRef(null);
-  const mainRef = useRef(null);
-  const glowRef = useRef(null);
-  const dotRef = useRef(null);
-  const haloRef = useRef(null);
-  const geoRef = useRef(null);
-  const lenRef = useRef(0);
   const [shown, setShown] = useState(false);
-  const [d, setD] = useState("");
-
-  const reduce = () =>
-    typeof matchMedia !== "undefined" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // one-time reveal
   useEffect(() => {
-    if (reduce() || !("IntersectionObserver" in window)) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
       setShown(true);
       return;
     }
@@ -238,101 +427,6 @@ export default function Options({ bookHref = "/call-page", onBook }) {
     return () => io.disconnect();
   }, []);
 
-  // line progress: draws on scroll, dot leads, pulses on arrival at the CTA
-  const update = useCallback(() => {
-    const len = lenRef.current;
-    const g = geoRef.current;
-    const main = mainRef.current;
-    if (!len || !g || !main) return;
-    const top = weaveRef.current.getBoundingClientRect().top;
-    const p = reduce()
-      ? 1
-      : clamp((0.8 * innerHeight - (top + g.S.y)) / (g.end.y - g.S.y + 60));
-    const vis = p > 0.004 ? 1 : 0;
-    [main, glowRef.current].forEach((el) => {
-      el.style.strokeDashoffset = len * (1 - p);
-      el.style.opacity = vis;
-    });
-    const pt = main.getPointAtLength(len * p);
-    [dotRef.current, haloRef.current].forEach((el) => {
-      el.setAttribute("cx", pt.x);
-      el.setAttribute("cy", pt.y);
-      el.style.opacity = vis;
-    });
-    const done = p > 0.985;
-    haloRef.current.classList.toggle("opt-pulse", done);
-    linkRef.current.classList.toggle("!border-[#f4f4f0]", done);
-  }, []);
-
-  // build the path from real card and footer positions
-  const build = useCallback(() => {
-    const wv = weaveRef.current;
-    if (!wv || innerWidth <= 960) {
-      lenRef.current = 0;
-      setD("");
-      return;
-    }
-    const [c1, c2, c3] = wv.querySelectorAll("[data-card]");
-    const foot = footRef.current;
-    const link = linkRef.current;
-    const g12 = (c1.offsetLeft + c1.offsetWidth + c2.offsetLeft) / 2;
-    const g23 = (c2.offsetLeft + c2.offsetWidth + c3.offsetLeft) / 2;
-    const H = c3.offsetTop + c3.offsetHeight;
-    const k = 0.7; // loop size
-    const r = 60 * k,
-      a = 30.9 * k,
-      h = 18.5 * k,
-      ex = 43 * k,
-      ey = 26 * k;
-    const X1 = { x: g12 - 10, y: -50 };
-    const X2 = { x: g23 - 20, y: H + 60 };
-    const S = { x: X1.x - 190, y: -150 };
-    const end = {
-      x: foot.offsetLeft + link.offsetLeft - 28,
-      y: foot.offsetTop + link.offsetTop + link.offsetHeight / 2,
-    };
-    const E1 = { x: X1.x - ex, y: X1.y + ey },
-      O1 = { x: X1.x + ex, y: X1.y + ey };
-    const E2 = { x: X2.x - ex, y: X2.y - ey },
-      O2 = { x: X2.x + ex, y: X2.y - ey };
-    geoRef.current = { S, end };
-    setD(
-      `M${S.x} ${S.y} C${S.x + 30} ${S.y + 110} ${E1.x - 60} ${E1.y + 36} ${E1.x} ${E1.y}` +
-        ` L${X1.x} ${X1.y} L${X1.x + a} ${X1.y - h} A${r} ${r} 0 1 0 ${X1.x - a} ${X1.y - h} L${X1.x} ${X1.y} L${O1.x} ${O1.y}` +
-        ` C${O1.x + 60} ${O1.y + 36} ${E2.x - 60} ${E2.y - 36} ${E2.x} ${E2.y}` +
-        ` L${X2.x} ${X2.y} L${X2.x + a} ${X2.y + h} A${r} ${r} 0 1 1 ${X2.x - a} ${X2.y + h} L${X2.x} ${X2.y} L${O2.x} ${O2.y}` +
-        ` C${O2.x + 60} ${O2.y - 36} ${end.x - 140} ${end.y} ${end.x} ${end.y}`,
-    );
-  }, []);
-
-  useEffect(() => {
-    build();
-    const ro = new ResizeObserver(build);
-    ro.observe(weaveRef.current);
-    document.fonts?.ready?.then(build);
-    addEventListener("resize", build);
-    return () => {
-      ro.disconnect();
-      removeEventListener("resize", build);
-    };
-  }, [build]);
-
-  // measure the new path, then keep progress in sync with scroll
-  useEffect(() => {
-    if (!d || !mainRef.current) return;
-    const len = mainRef.current.getTotalLength();
-    lenRef.current = len;
-    [mainRef.current, glowRef.current].forEach(
-      (el) => (el.style.strokeDasharray = len),
-    );
-    update();
-  }, [d, update]);
-
-  useEffect(() => {
-    addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
-  }, [update]);
-
   return (
     <section
       ref={sectionRef}
@@ -341,23 +435,21 @@ export default function Options({ bookHref = "/call-page", onBook }) {
       className="relative -mt-12 text-[#f4f4f0]"
       style={gridStyle}
     >
-      <style>{`
-        @keyframes opt-pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
-        .opt-pulse{animation:opt-pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
-        @media (prefers-reduced-motion:reduce){.opt-pulse{animation:none}}
-      `}</style>
+      <RibbonField hostRef={sectionRef} />
 
-      <div className="mx-auto max-w-[1320px] px-5 py-24 min-[961px]:px-8 min-[961px]:py-40">
+      <div className="relative z-[1] mx-auto max-w-[1320px] px-5 py-24 min-[961px]:px-8 min-[961px]:py-40">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-8 min-[961px]:mb-[72px]">
           <div>
-            <p className="m-0 mb-5 text-[13px] uppercase font-light text-[#9a9aa2]">
-              Ways to work with us
-            </p>
+            <h1 className="m-0 mb-5 text-[13px] uppercase font-light text-[#9a9aa2]">
+              <HeaderTagline theme="dark">Ways to work with us</HeaderTagline>
+            </h1>
             <p
               id="options-heading"
-              className="m-0 max-w-[11em] text-[clamp(36px,5.2vw,68px)] font-normal leading-[1.02] tracking-[-0.035em]"
+              className="m-0 max-w-[11em] text-[clamp(36px,5.2vw,68px)] font-normal leading-[1.02]"
             >
-              Pick the one that sounds like you.
+              <span className="font-normal">
+                Pick the one that sounds like you.
+              </span>
             </p>
           </div>
           <p className="m-0 max-w-[300px] text-[17px] font-light leading-[1.45] text-[#9a9aa2] min-[961px]:text-right">
@@ -366,28 +458,7 @@ export default function Options({ bookHref = "/call-page", onBook }) {
           </p>
         </div>
 
-        <div ref={weaveRef} className="relative mt-0 min-[961px]:mt-[150px]">
-          {/* the twirling line sits behind the cards, so it threads through them */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 hidden h-full w-full overflow-visible min-[961px]:block"
-          >
-            {d && (
-              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d={d} stroke="rgba(255,255,255,.07)" strokeWidth="12" />
-                <path
-                  ref={glowRef}
-                  d={d}
-                  stroke="rgba(255,255,255,.16)"
-                  strokeWidth="20"
-                />
-                <path ref={mainRef} d={d} stroke="#f4f4f0" strokeWidth="9" />
-                <circle ref={haloRef} r="20" fill="rgba(255,255,255,.16)" />
-                <circle ref={dotRef} r="9" fill="#f4f4f0" />
-              </g>
-            )}
-          </svg>
-
+        <div className="relative">
           <div className="grid grid-cols-1 gap-4 min-[961px]:grid-cols-3 [&:has([data-card]:hover)_[data-card]:not(:hover)]:min-[961px]:brightness-[.6]">
             {OPTIONS.map((o, i) => (
               <OptionCard
@@ -401,16 +472,14 @@ export default function Options({ bookHref = "/call-page", onBook }) {
             ))}
           </div>
 
-          <div
-            ref={footRef}
-            className="relative z-[1] mt-8 flex flex-wrap items-center justify-between gap-5 px-2 pt-5 text-base font-light text-[#9a9aa2]"
-          >
+          <AuditBand shown={shown} bookHref={bookHref} onBook={onBook} />
+
+          <div className="relative z-[1] mt-8 flex flex-wrap items-center justify-between gap-5 px-2 pt-5 text-base font-light text-[#9a9aa2]">
             <span>
               Not sure which fits? Tell us where you are and we’ll point you to
               the right one.
             </span>
             <a
-              ref={linkRef}
               href={bookHref}
               data-intent="unsure"
               onClick={(e) => {

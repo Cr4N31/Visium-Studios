@@ -61,7 +61,7 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
   }, [onThemeChange]);
 
   return (
-    <main className="home-page">
+    <main className="home-page bg-black">
       <div className="bg-[#0B0B0B]">
         <Hero />
       </div>

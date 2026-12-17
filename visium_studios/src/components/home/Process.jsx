@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import TextScramble from "../../shared/TextScramble";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 const SERVICES = [
   {
@@ -170,10 +171,14 @@ function Process() {
             transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
           >
             <h2 className="text-xs pl-1 font-light uppercase leading-none tracking-[0.16em] text-[#F4F4F1]/50 md:text-sm">
-              <TextScramble>How We Help</TextScramble>
+              <HeaderTagline theme="dark">
+                <TextScramble>How We Help</TextScramble>
+              </HeaderTagline>
             </h2>
-            <p className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.02em]">
-              <TextScramble>From strategy to launch.</TextScramble>
+            <p className="mt-3 max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
+              <span className="font-normal">
+                <TextScramble>From strategy to launch.</TextScramble>
+              </span>
             </p>
           </motion.div>
           <motion.p

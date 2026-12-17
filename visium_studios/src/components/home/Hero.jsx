@@ -5,7 +5,7 @@ function Hero() {
     <section
       id="home"
       data-header-theme="light"
-      className="home-hero relative left-1/2 z-20 isolate flex w-screen max-w-none -translate-x-1/2 flex-col justify-start gap-7 overflow-x-hidden bg-[#0B0B0B] pb-10 pt-24 text-[#0B0B0B] md:gap-8 md:pb-12 md:pt-28"
+      className="home-hero relative left-1/2 z-20 isolate flex w-screen max-w-none -translate-x-1/2 flex-col justify-start gap-7 overflow-x-hidden bg-[#0B0B0B] pt-24 text-[#0B0B0B] md:gap-8 md:pt-28"
     >
       <div
         aria-hidden="true"

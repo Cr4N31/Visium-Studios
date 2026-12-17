@@ -10,6 +10,7 @@ import { studioIntro, director } from "../../data/studio";
 import team from "../../data/team"; // adjust to your path
 import TextScramble from "../../shared/TextScramble";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 /*
   Studio section: plain flow layout, always black.
@@ -79,8 +80,13 @@ function Portrait({ member, className = "" }) {
 }
 
 function Studio() {
+  // Each button gets its own pointer state, so hovering one never moves
+  // or morphs the other.
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
+  const teamMorph = useMorphPointer();
+  const teamMagnetic = useMagnetic();
+
   const textRef = useRef(null);
   const reduce = useReducedMotion();
 
@@ -114,11 +120,13 @@ function Studio() {
         {/* Header: tagline, big headline, supporting text on the right */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-[6vw]">
           <div>
-            <h1 className="mb-4 pl-1 text-xs font-light uppercase tracking-[-0.04em] text-white/50 md:text-[13px]">
-              <TextScramble>{TAGLINE}</TextScramble>
+            <h1 className="mb-4 pl-1 text-xs font-light uppercase text-white/50 md:text-[13px]">
+              <HeaderTagline theme="dark">
+                <TextScramble>{TAGLINE}</TextScramble>
+              </HeaderTagline>
             </h1>
-            <p className="max-w-[17ch] text-[clamp(2.2rem,8vw,3.9rem)] font-normal leading-[0.95] tracking-[-0.02em] md:text-[clamp(2.4rem,4vw,4.4rem)]">
-              {HEADLINE}
+            <p className="max-w-[17ch] text-[clamp(2.2rem,8vw,3.9rem)] leading-[0.95] md:text-[clamp(2.4rem,4vw,4.4rem)]">
+              <span className="font-normal">{HEADLINE}</span>
             </p>
           </div>
           <p className="max-w-[36ch] text-base leading-normal text-white/70 md:text-right md:text-xl">
@@ -173,7 +181,7 @@ function Studio() {
               </MotionLink>
               <Link
                 to={secondaryCta.to}
-                className="flex min-h-11 items-center gap-2 text-base"
+                className="flex rounded-full border border-white/20 px-8 py-3.5 hover:bg-white/10 min-h-11 items-center gap-2 text-base"
               >
                 {secondaryCta.label} <span aria-hidden="true">→</span>
               </Link>
@@ -211,15 +219,15 @@ function Studio() {
             <MotionLink
               to={TEAM_PATH}
               data-blob
-              style={{ x: magnetic.x, y: magnetic.y }}
-              onPointerEnter={morph.onPointerEnter}
+              style={{ x: teamMagnetic.x, y: teamMagnetic.y }}
+              onPointerEnter={teamMorph.onPointerEnter}
               onPointerMove={(event) => {
-                morph.onPointerMove(event);
-                magnetic.onPointerMove(event);
+                teamMorph.onPointerMove(event);
+                teamMagnetic.onPointerMove(event);
               }}
               onPointerLeave={(event) => {
-                morph.onPointerLeave(event);
-                magnetic.onPointerLeave(event);
+                teamMorph.onPointerLeave(event);
+                teamMagnetic.onPointerLeave(event);
               }}
               className="hero-cta group relative isolate flex aspect-[1/1.1] w-[58%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[14px] bg-[#F4F4F1] p-4 text-[#0B0B0B] sm:w-[34%] md:w-full"
             >
@@ -227,9 +235,9 @@ function Studio() {
                 aria-hidden="true"
                 className="cta-morph"
                 style={{
-                  left: morph.left,
-                  top: morph.top,
-                  scale: morph.scale,
+                  left: teamMorph.left,
+                  top: teamMorph.top,
+                  scale: teamMorph.scale,
                 }}
               />
               <span className="relative z-[1] text-[clamp(2rem,3.4vw,3.2rem)] leading-[0.9] tracking-[-0.05em]">

@@ -78,28 +78,29 @@ function StudioEnvironment() {
     <section>
       {/* Tall track gives the scroll distance; the sticky child stays pinned */}
       <div ref={trackRef} className="relative h-[320vh]">
-        <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
+        {/* dvh on mobile so the pin tracks the browser toolbar */}
+        <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden max-sm:h-dvh">
           <Motion.div
             style={{ opacity: uiOpacity }}
-            className="absolute inset-x-0 top-0 z-20 flex items-end justify-between gap-6 px-[var(--content-gutter)] pt-6"
+            className="absolute inset-x-0 top-0 z-20 flex items-end justify-between gap-6 px-[var(--content-gutter)] pt-6 max-sm:gap-3"
           >
-            <p className="text-xs uppercase tracking-[0.2em] text-white/40">
+            <p className="text-xs uppercase tracking-[0.2em] text-white/40 max-sm:text-[9px] max-sm:tracking-[0.12em]">
               A point of view, built together
             </p>
-            <span className="hidden text-[10px] uppercase tracking-[0.18em] text-white/30 sm:block">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/30 max-sm:text-[9px] max-sm:tracking-[0.12em]">
               Visiūm / The studio
             </span>
           </Motion.div>
 
+          {/* On mobile the room is twice the viewport wide and cropped at the
+              sides, so the monitor ends up large enough to read */}
           <Motion.figure
             ref={stageRef}
             style={{
               scale,
               transformOrigin: `${ORIGIN_X}% ${ORIGIN_Y}%`,
-              width:
-                "min(calc(100vw - 4rem), 1600px, calc((100vh - 7rem) * 1.7919))",
             }}
-            className="relative aspect-[3840/2143] overflow-hidden bg-white/5"
+            className="relative aspect-[3840/2143] w-[min(calc(100vw_-_4rem),1600px,calc((100vh_-_7rem)*1.7919))] shrink-0 overflow-hidden bg-white/5 max-sm:w-[200vw]"
           >
             <img
               src="/assets/img/room.webp"
@@ -133,15 +134,16 @@ function StudioEnvironment() {
               </video>
               <Motion.span
                 style={{ opacity: uiOpacity }}
-                className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1 pb-[2%] pt-[8%] text-[clamp(4px,0.8vw,11px)] uppercase tracking-[0.14em] text-white/80"
+                className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1 pb-[2%] pt-[8%] text-[clamp(4px,0.8vw,11px)] uppercase tracking-[0.14em] text-white/80 max-sm:text-[7px]"
               >
                 Space to think / room to make
               </Motion.span>
             </div>
 
+            {/* inset 25% on mobile = the part of the 200vw room that is on screen */}
             <Motion.figcaption
               style={{ opacity: uiOpacity }}
-              className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-[var(--content-gutter)] pb-5 pt-20 sm:flex-row sm:items-end sm:justify-between sm:pb-8"
+              className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-[var(--content-gutter)] pb-5 pt-20 max-sm:inset-x-[25%] max-sm:pt-10 sm:flex-row sm:items-end sm:justify-between sm:pb-8"
             >
               <span className="max-w-2xl text-xl leading-tight tracking-[-0.03em] text-white sm:text-2xl md:text-4xl">
                 Good work comes from looking at the same problem from different
@@ -156,8 +158,8 @@ function StudioEnvironment() {
       <div className="px-[var(--content-gutter)] pb-24 pt-32 md:pb-40 md:pt-52">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center md:gap-10">
           <ScrubText
-            as="h2"
-            className="text-3xl font-normal leading-[1.15] tracking-[-0.04em] md:text-5xl"
+            as="p"
+            className="text-3xl font-normal leading-[1.15] md:text-5xl"
           >
             A studio shaped around the work, not the org chart.
           </ScrubText>

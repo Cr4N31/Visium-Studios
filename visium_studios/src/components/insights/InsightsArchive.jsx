@@ -1,113 +1,91 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion } from "framer-motion";
-import { sortedInsights, categories, formatDate } from "../../data/insights";
+import { sortedInsights, categories } from "../../data/insights";
+import InsightCard from "../home/insights/InsightCard";
 
 const filters = ["All", ...categories];
-const ease = [0.22, 1, 0.36, 1];
+const pad = (n) => String(n).padStart(2, "0");
 
-function InsightRow({ article }) {
-  return (
-    <Motion.li
-      className="border-t border-black/20 last:border-b"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, ease }}
-    >
-      <Link
-        to={`/insights/${article.slug}`}
-        className="group flex flex-col md:flex-row items-start justify-between gap-5 py-4 md:gap-12 md:py-10"
-      >
-        <div className="aspect-[4/3] md:w-24 w-full shrink-0 overflow-hidden bg-black/5 sm:w-40 md:w-72">
-          <img
-            src={article.image}
-            alt={article.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-5">
-          <p className="flex flex-wrap gap-x-3 text-[10px] uppercase tracking-[0.2em] text-white/50">
-            <span>{article.category}</span>
-            <span aria-hidden="true">/</span>
-            <span>{formatDate(article.date)}</span>
-          </p>
-
-          <h2 className="max-w-3xl text-2xl font-medium leading-[1] tracking-[-0.04em] text-white transition-transform duration-500 group-hover:translate-x-1 md:text-5xl">
-            {article.title}
-          </h2>
-
-          <p className="line-clamp-3 max-w-xl text-sm leading-relaxed text-white/60">
-            {article.excerpt}
-          </p>
-
-          <span className="mt-2 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-white">
-            <span className="relative">
-              Read
-              <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[#0B0B0B] transition-transform duration-500 ease-out group-hover:scale-x-100" />
-            </span>
-            <span
-              aria-hidden="true"
-              className="transition-transform duration-500 ease-out group-hover:translate-x-1.5"
-            >
-              →
-            </span>
-          </span>
-        </div>
-      </Link>
-    </Motion.li>
-  );
-}
+const MORE = [
+  { label: "Our work", to: "/work" },
+  { label: "Services", to: "/services" },
+  { label: "The studio", to: "/studio" },
+];
 
 function InsightsArchive() {
   const [active, setActive] = useState("All");
 
-  const list =
-    active === "All"
-      ? sortedInsights
-      : sortedInsights.filter((a) => a.category === active);
+  const list = useMemo(
+    () =>
+      active === "All"
+        ? sortedInsights
+        : sortedInsights.filter((a) => a.category === active),
+    [active],
+  );
 
   return (
-    <section className="site-container pb-24 md:pb-40">
-      <div className="mb-3 flex flex-col gap-6 md:mb-6 md:flex-row md:items-end md:justify-between">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-black/45">
-          Archive (0{list.length})
-        </p>
+    <section className="bg-[#0B0B0B] pb-24 text-[#F4F4F1] md:pb-40">
+      <div className="site-container grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
+        {/* Topic rail: sticky on desktop, scrolling pill row on mobile */}
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <p className="mb-4 flex justify-between text-[11px] font-light uppercase tracking-[0.04em] text-[#F4F4F1]/50">
+            <span>Topics</span>
+            <span>({pad(list.length)})</span>
+          </p>
 
+          <div
+            className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible"
+            role="group"
+            aria-label="Filter by topic"
+          >
+            {filters.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={active === f}
+                onClick={() => setActive(f)}
+                className={`shrink-0 rounded-full px-4 py-2 text-[13.5px] transition-colors duration-300 ${
+                  active === f
+                    ? "bg-[#F4F4F1] text-[#0B0B0B]"
+                    : "bg-white/[0.08] text-[#F4F4F1] hover:bg-white/[0.14]"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-9 hidden border-t border-white/10 pt-5 lg:block">
+            <p className="mb-3 text-[11px] font-light uppercase tracking-[0.04em] text-[#F4F4F1]/50">
+              Explore more
+            </p>
+            {MORE.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="block py-1.5 text-[15px] text-[#F4F4F1]/85 transition-all duration-500 hover:translate-x-1.5 hover:text-[#F4F4F1]"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </aside>
+
+        {/* key remounts the grid on filter change, which replays the reveal */}
         <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filter by category"
+          key={active}
+          className="ins-grid ins-archive grid gap-x-6 gap-y-10 md:grid-cols-2 md:gap-x-9 md:gap-y-14"
         >
-          {filters.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={active === f}
-              onClick={() => setActive(f)}
-              className={`border px-3 py-1.5 text-[10px] rounded-lg uppercase tracking-[0.2em] transition-colors duration-300 ${
-                active === f
-                  ? "border-[#0B0B0B] bg-[#F4F4F1] text-black"
-                  : "border-white/30 text-white/60 hover:border-white hover:text-white"
-              }`}
-            >
-              {f}
-            </button>
+          {list.map((article, i) => (
+            <InsightCard
+              key={article.id}
+              article={article}
+              index={i}
+              featured={i === 0}
+            />
           ))}
         </div>
       </div>
-
-      <Motion.ul
-        key={active}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
-      >
-        {list.map((article) => (
-          <InsightRow key={article.id} article={article} />
-        ))}
-      </Motion.ul>
     </section>
   );
 }

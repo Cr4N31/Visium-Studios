@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { motion as Motion, useReducedMotion } from "framer-motion";
 import { faqs } from "../../data/faqs";
 import TextScramble from "../../shared/TextScramble";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 const EASE = [0.22, 1, 0.36, 1];
 const OVERLAP = 36; // how far the answer card tucks under the front face
@@ -172,8 +173,7 @@ function FAQ() {
         {/* sticky left column */}
         <div className="lg:sticky lg:top-28">
           <div className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em]">
-            <Spark className="size-[18px]" />
-            FAQ
+            <HeaderTagline theme="light" className="font-mono">FAQ</HeaderTagline>
           </div>
           <p className="mb-6 mt-7 text-[clamp(44px,6vw,76px)] font-medium leading-[0.98] tracking-[-0.045em]">
             <TextScramble>Questions before you book.</TextScramble>

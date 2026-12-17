@@ -30,7 +30,6 @@ import BookingCallForm from "./components/project/BookingCallForm";
 import SeoMetadata from "./shared/SeoMetadata";
 import SmoothScroll from "./components/motion/SmoothScroll";
 import Intro from "./components/motion/Intro";
-import WorkComingSoonDialog from "./shared/WorkComingSoonDialog";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
@@ -92,12 +91,14 @@ function App() {
   const isBrandingPage = location.pathname === "/branding";
   const isInsightArticlePage = /^\/insights\/[^/]+\/?$/.test(location.pathname);
   const isCaseStudyPage = /^\/work\/[^/]+\/?$/.test(location.pathname);
-  const isCapabilityDetailPage = /^\/capabilities\/[^/]+\/?$/.test(location.pathname);
-  const isWorkArea = /^\/work(?:\/[^/]+)?\/?$/.test(location.pathname);
-  const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
-  const showFloatingProjectCta = !/^\/(contact|startaproject|booking-call-form)\/?$/.test(
+  const isCapabilityDetailPage = /^\/capabilities\/[^/]+\/?$/.test(
     location.pathname,
   );
+  const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
+  const showFloatingProjectCta =
+    !/^\/(contact|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
+      location.pathname,
+    );
   const showFooter =
     !isCaseStudyPage &&
     !isInsightArticlePage &&
@@ -108,7 +109,7 @@ function App() {
     : isInsightArticlePage
       ? true
       : isCapabilityDetailPage
-        ? false
+        ? true
         : homeInverted;
 
   return (
@@ -116,76 +117,90 @@ function App() {
       <CurtainNavigationProvider>
         <>
           <div className="relative overflow-x-clip bg-[#0B0B0B] text-white">
-          <div
-            ref={mainRef}
-            className="relative z-10 bg-[#0B0B0B] text-white"
-          >
-          <Intro />
-          <ScrollToTop />
-          <ScrollToHash />
-          <SeoMetadata />
-          <CustomCursor inverted={headerInverted} />
-          {!isInsightArticlePage &&
-            !isServiceDetailPage &&
-            !isCapabilityDetailPage && (
-            <Header inverted={headerInverted} />
-          )}
-          {showFloatingProjectCta && (
-            <FloatingProjectCta
-              hideOnMobile={isHomePage && serviceCtaVisible}
-            />
-          )}
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <Home
-                  onThemeChange={setHomeInverted}
-                  onServiceCtaVisibilityChange={setServiceCtaVisible}
+            <div
+              ref={mainRef}
+              className="relative z-10 bg-[#0B0B0B] text-white"
+            >
+              <Intro />
+              <ScrollToTop />
+              <ScrollToHash />
+              <SeoMetadata />
+              <CustomCursor inverted={headerInverted} />
+              {!isInsightArticlePage && !isServiceDetailPage && (
+                <Header inverted={headerInverted} />
+              )}
+              {showFloatingProjectCta && (
+                <FloatingProjectCta
+                  hideOnMobile={isHomePage && serviceCtaVisible}
                 />
-              }
-            />
-            <Route path="/work" element={<Work />} />
-            <Route path="/studio" element={<Studio />} />
-            <Route path="/capabilities" element={<Capabilities />} />
-            <Route path="/capabilities/:slug" element={<CapabilityDetail />} />
-            <Route path="/services/:slug" element={<ServiceDetail />} />
-            <Route path="/insights" element={<Insights />} />
-            <Route path="/insights/:slug" element={<InsightArticle />} />
-            <Route path="/contact" element={<ContactSection />} />
-            <Route path="/startaproject" element={<StartAProject />} />
-            <Route path="/work/:slug" element={<CaseStudy />} />
+              )}
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      onThemeChange={setHomeInverted}
+                      onServiceCtaVisibilityChange={setServiceCtaVisible}
+                    />
+                  }
+                />
+                <Route path="/work" element={<Work />} />
+                <Route path="/studio" element={<Studio />} />
+                <Route path="/capabilities" element={<Capabilities />} />
+                <Route
+                  path="/capabilities/:slug"
+                  element={<CapabilityDetail />}
+                />
+                <Route path="/services/:slug" element={<ServiceDetail />} />
+                <Route path="/insights" element={<Insights />} />
+                <Route path="/insights/:slug" element={<InsightArticle />} />
+                <Route path="/contact" element={<ContactSection />} />
+                <Route path="/startaproject" element={<StartAProject />} />
+                <Route path="/work/:slug" element={<CaseStudy />} />
 
-            {/*Project Component*/}
-            <Route path="/call-page" element={<CallPage />} />
-            <Route path="/projectbriefform" element={<ProjectBriefForm />} />
-            <Route
-              path="/booking-call-form"
-              element={<BookingCallForm />}
-            />
-            {/*footer components*/}
-            <Route path="/branding" element={<Branding />} />
-            <Route path="/branding/logo-creation" element={<LogoCreation />} />
-            <Route
-              path="/branding/visual-identity"
-              element={<VisualIdentity />}
-            />
-            <Route path="/branding/brand-systems" element={<BrandSystems />} />
-            <Route path="/branding/rebranding" element={<Rebranding />} />
-            <Route path="/branding/art-direction" element={<ArtDirection />} />
-            <Route path="/branding/positioning" element={<Positioning />} />
-          </Routes>
+                {/*Project Component*/}
+                <Route path="/call-page" element={<CallPage />} />
+                <Route
+                  path="/projectbriefform"
+                  element={<ProjectBriefForm />}
+                />
+                <Route
+                  path="/booking-call-form"
+                  element={<BookingCallForm />}
+                />
+                {/*footer components*/}
+                <Route path="/branding" element={<Branding />} />
+                <Route
+                  path="/branding/logo-creation"
+                  element={<LogoCreation />}
+                />
+                <Route
+                  path="/branding/visual-identity"
+                  element={<VisualIdentity />}
+                />
+                <Route
+                  path="/branding/brand-systems"
+                  element={<BrandSystems />}
+                />
+                <Route path="/branding/rebranding" element={<Rebranding />} />
+                <Route
+                  path="/branding/art-direction"
+                  element={<ArtDirection />}
+                />
+                <Route path="/branding/positioning" element={<Positioning />} />
+              </Routes>
+            </div>
+            {isHomePage && showFooter && (
+              <div aria-hidden="true" className="h-[100dvh]" />
+            )}
+            {showFooter && (
+              <Footer
+                inverted={false}
+                fixed={isHomePage}
+                revealRef={isHomePage ? mainRef : null}
+              />
+            )}
           </div>
-          {isHomePage && showFooter && <div aria-hidden="true" className="h-[100dvh]" />}
-          {showFooter && (
-            <Footer
-              inverted={false}
-              fixed={isHomePage}
-              revealRef={isHomePage ? mainRef : null}
-            />
-          )}
-          </div>
-          {isWorkArea && <WorkComingSoonDialog />}
         </>
       </CurtainNavigationProvider>
     </SmoothScroll>

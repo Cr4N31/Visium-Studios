@@ -125,7 +125,7 @@ function BookingCallForm() {
       className="mx-auto min-h-screen w-full max-w-3xl px-[var(--content-gutter)] pb-20 pt-28 text-white md:pt-36"
     >
       <Link
-        to="/call-page"
+        to="/startaproject"
         className="inline-flex rounded-full border border-white/20 px-5 py-2 text-sm text-white/70 transition-colors hover:border-white/60 hover:text-white"
       >
         ← Back to call options
@@ -148,7 +148,7 @@ function BookingCallForm() {
             call.
           </p>
           <Link
-            to="/call-page"
+            to="/startaproject"
             className="mt-6 inline-flex rounded-full border border-white/30 px-5 py-2.5 text-sm transition-colors hover:bg-white hover:text-black"
           >
             Back to call options →

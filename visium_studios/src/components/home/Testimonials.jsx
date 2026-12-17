@@ -120,9 +120,9 @@ function ScrubStatement() {
         className={reduce ? "" : "sticky top-0 grid h-svh place-items-center"}
       >
         <div className="mx-auto max-w-[900px] px-6 text-center">
-          <h2 className="text-balance text-[clamp(30px,5vw,56px)] font-medium leading-[1.02] tracking-[-0.045em]">
+          <p className="text-balance text-[clamp(30px,5vw,56px)] font-medium leading-[1.02]">
             Launch is day one, not the finish line.
-          </h2>
+          </p>
           <p className="mx-auto mt-6 max-w-[720px] text-balance text-[clamp(18px,2.4vw,28px)] leading-[1.35] tracking-[-0.02em] text-[#F4F4F1]/80">
             {STATEMENT_WORDS.map((word, index) => (
               <ScrubWord
@@ -478,13 +478,20 @@ function TestimonialsCarousel({ items, statement }) {
                         </div>
 
                         {active.href && (
-                          <a
+                          <MagneticBlobLink
                             href={active.href}
-                            className="rounded text-xs font-medium text-[#0B0B0B] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
+                            className="mt-1 inline-flex h-12 items-center rounded-full bg-[#0B0B0B] pl-6 pr-2 text-sm font-semibold text-[#F4F4F1] no-underline shadow-[0_10px_24px_rgba(11,11,11,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
+                            childrenClassName="inline-flex items-center gap-4"
                             onPointerDown={(event) => event.stopPropagation()}
                           >
-                            View project &rarr;
-                          </a>
+                            <span>View project</span>
+                            <span
+                              aria-hidden="true"
+                              className="grid size-8 place-items-center rounded-full bg-[#F4F4F1] text-base text-[#0B0B0B]"
+                            >
+                              &rarr;
+                            </span>
+                          </MagneticBlobLink>
                         )}
                       </Motion.div>
                     </AnimatePresence>

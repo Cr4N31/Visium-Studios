@@ -10,7 +10,7 @@ function About() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 -mt-12 h-[300svh] bg-[#0B0B0B] text-white md:-mt-4"
+      className="relative z-10 h-[300svh] bg-[#0B0B0B] text-white"
     >
       <div className="sticky top-0 flex h-svh items-center overflow-x-clip">
         <div className="site-container min-w-0">

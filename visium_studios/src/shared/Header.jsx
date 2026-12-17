@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { useCurtainNavigate } from "../context/CurtainNavigationContext";
+import { capabilities } from "../data/capabilitiesPage";
 const header_logo = "/assets/logo/fullWhite.png";
 const header_logo_black = "/assets/logo/Full Logo, Black - VISIŪM™.png";
 const header_logo_white = "/assets/logo/visiumSingleLogoBlack.png";
@@ -42,8 +43,13 @@ const COLLIDER = 0.36;
 const RESTITUTION = 0.28;
 const DESKTOP_LOGO_SIZE = 40; // falling logo size inside the mini desktop panel
 
-// Scroll distance (px) before the desktop bar compacts.
+// Scroll distance (px) before the desktop bar shrinks into the glass pill.
 const SCROLL_COMPACT_THRESHOLD = 40;
+
+// Shared by every desktop nav item (links and the Services button) so they
+// all get identical box metrics and sit on the same vertical center.
+const DESKTOP_NAV_ITEM =
+  "desktop-nav-link inline-flex items-center uppercase text-[13px] font-light leading-none tracking-[0.1em] transition-opacity duration-200 hover:opacity-60";
 
 function waitForElementAndScroll(href, { retries = 30, interval = 50 } = {}) {
   let attempts = 0;
@@ -514,9 +520,13 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
   const navigateWithCurtain = useCurtainNavigate();
   const location = useLocation();
   const [hoveredHref, setHoveredHref] = useState(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
 
   useEffect(() => {
-    if (!open) setHoveredHref(null);
+    if (!open) {
+      setHoveredHref(null);
+      setServicesOpen(false);
+    }
   }, [open]);
 
   useEffect(() => {
@@ -619,6 +629,76 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
                 <div className="mb-8 flex flex-col gap-2 md:mb-7 md:gap-1">
                   {navLinks.map((link) => {
                     const isUnderlined = link.href === underlinedHref;
+                    if (link.name === "Services") {
+                      return (
+                        <motion.div
+                          key={link.href}
+                          variants={linkVariants}
+                          className="flex flex-col items-center"
+                        >
+                          <button
+                            type="button"
+                            data-blob
+                            aria-expanded={servicesOpen}
+                            onClick={() => setServicesOpen((value) => !value)}
+                            onPointerEnter={() => setHoveredHref(link.href)}
+                            onPointerLeave={() => setHoveredHref(null)}
+                            className={`flex items-center gap-3 text-center text-[clamp(3.25rem,7vw,5.5rem)] font-medium leading-[1.15] text-white ${
+                              isUnderlined
+                                ? "underline decoration-2 underline-offset-[10px]"
+                                : ""
+                            }`}
+                          >
+                            {link.name}
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              aria-hidden="true"
+                              className={`shrink-0 transition-transform duration-200 ${
+                                servicesOpen ? "rotate-180" : ""
+                              }`}
+                            >
+                              <path
+                                d="M5 9l7 7 7-7"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </button>
+                          <AnimatePresence initial={false}>
+                            {servicesOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="flex overflow-hidden flex-col items-center gap-2 pb-3 pt-4"
+                              >
+                                {capabilities.map((capability) => (
+                                  <a
+                                    key={capability.id}
+                                    href={`/capabilities/${capability.id}`}
+                                    data-blob
+                                    onClick={(e) =>
+                                      handleNavClick(
+                                        e,
+                                        `/capabilities/${capability.id}`,
+                                      )
+                                    }
+                                    className="text-[clamp(1.35rem,5vw,2rem)] font-normal leading-[1.25] text-white/80 transition-colors hover:text-white"
+                                  >
+                                    {capability.title}
+                                  </a>
+                                ))}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </motion.div>
+                      );
+                    }
                     return (
                       <motion.a
                         key={link.href}
@@ -667,21 +747,39 @@ function MenuOverlay({ open, onClose, activeHref, originRef }) {
 
 function Header({ inverted = false }) {
   const [isOpen, setOpen] = useState(false);
+  const [desktopServicesOpen, setDesktopServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [atTop, setAtTop] = useState(true);
   const navigateWithCurtain = useCurtainNavigate();
   const location = useLocation();
   const [activeSection, setActiveSection] = useState("/");
   const observerRef = useRef(null);
   const menuOriginRef = useRef(null);
+  const desktopServicesCloseRef = useRef(null);
 
-  // Tracks scroll position so the desktop bar can compact slightly and the
-  // header can switch between fully transparent (at top) and blurred (scrolled).
-  // Height only, never an abrupt jump.
+  const cancelDesktopServicesClose = useCallback(() => {
+    if (desktopServicesCloseRef.current) {
+      window.clearTimeout(desktopServicesCloseRef.current);
+      desktopServicesCloseRef.current = null;
+    }
+  }, []);
+
+  const scheduleDesktopServicesClose = useCallback(() => {
+    cancelDesktopServicesClose();
+    desktopServicesCloseRef.current = window.setTimeout(() => {
+      setDesktopServicesOpen(false);
+      desktopServicesCloseRef.current = null;
+    }, 180);
+  }, [cancelDesktopServicesClose]);
+
+  useEffect(
+    () => () => cancelDesktopServicesClose(),
+    [cancelDesktopServicesClose],
+  );
+
+  // Past the threshold the desktop bar shrinks into a frosted glass pill.
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_COMPACT_THRESHOLD);
-      setAtTop(window.scrollY <= 2);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -714,6 +812,11 @@ function Header({ inverted = false }) {
 
     return () => observerRef.current?.disconnect();
   }, [location.pathname]);
+
+  useEffect(() => {
+    cancelDesktopServicesClose();
+    setDesktopServicesOpen(false);
+  }, [location.pathname, cancelDesktopServicesClose]);
 
   const matchedRoute = matchRoute(location.pathname);
   const activeHref = matchedRoute ? matchedRoute.href : activeSection;
@@ -758,22 +861,23 @@ function Header({ inverted = false }) {
     [isOpen],
   );
 
+  // Glass tint follows the page: light on inverted (off-white) pages.
+  const glass = inverted
+    ? "md:border-black/10 md:bg-[#F4F4F1]/60"
+    : "md:border-white/15 md:bg-[#0B0B0B]/55";
+
   return (
     <header
-      className={`fixed left-0 right-0 top-0 z-50 w-full max-w-full px-2 py-1 transition-all duration-300 ease-out ${
-        atTop
-          ? `border-transparent bg-transparent backdrop-blur-none ${
-              inverted ? "text-black" : "text-white"
-            }`
-          : inverted
-            ? "border-black/10 text-black"
-            : "border-white/10  text-white"
-      }`}
+      className={`fixed left-0 right-0 top-0 z-[100] w-full max-w-full px-2 py-1 md:pointer-events-none motion-safe:transition-[padding] motion-safe:duration-500 ${
+        scrolled ? "md:px-4 md:pt-3" : ""
+      } ${inverted ? "text-black" : "text-white"}`}
     >
-      {/* Desktop bar with inline text navigation. */}
+      {/* Desktop bar: full width at the top, shrinks into glass on scroll. */}
       <div
-        className={`mx-auto hidden w-full max-w-[1600px] items-center justify-between px-6 transition-[height] duration-500 ease-out md:flex ${
-          scrolled ? "h-[56px]" : "h-[72px]"
+        className={`pointer-events-auto mx-auto hidden w-full items-center justify-between rounded-2xl border ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:transition-[max-width,height,padding,background-color,border-color,box-shadow,backdrop-filter] motion-safe:duration-500 md:flex ${
+          scrolled
+            ? `h-[56px] max-w-[760px] pl-4 pr-6 shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150 ${glass}`
+            : "h-[72px] max-w-[1600px] border-transparent px-6"
         }`}
       >
         <div className="flex items-center">
@@ -781,7 +885,9 @@ function Header({ inverted = false }) {
             href="/"
             aria-label="Visiūm Studios home"
             onClick={handleLogoClick}
-            className="relative block size-36 shrink-0"
+            className={`relative block shrink-0 motion-safe:transition-[width,height] motion-safe:duration-500 ${
+              scrolled ? "size-28" : "size-36"
+            }`}
           >
             <img
               src={inverted ? header_logo_black : header_logo}
@@ -790,22 +896,117 @@ function Header({ inverted = false }) {
             />
           </a>
         </div>
-        <nav aria-label="Primary" className="flex items-center gap-10">
+        <nav
+          aria-label="Primary"
+          className={`relative flex items-center motion-safe:transition-[gap] motion-safe:duration-500 ${
+            scrolled ? "gap-6 lg:gap-8" : "gap-6 lg:gap-10"
+          }`}
+        >
           {navLinks
             .filter((link) => link.href !== "/")
-            .map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleDesktopNavClick(e, link.href)}
-                aria-current={link.href === activeHref ? "page" : undefined}
-                className={`desktop-nav-link uppercase text-[13px] font-light tracking-[0.1em] transition-opacity duration-200 hover:opacity-60 ${
-                  link.href === activeHref ? "opacity-100" : "opacity-75"
-                }`}
-              >
-                {link.name}
-              </a>
-            ))}
+            .map((link) =>
+              link.name === "Services" ? (
+                <div
+                  key={link.href}
+                  className="relative flex items-center"
+                  onMouseEnter={cancelDesktopServicesClose}
+                  onMouseLeave={scheduleDesktopServicesClose}
+                >
+                  <button
+                    type="button"
+                    data-blob
+                    aria-haspopup="menu"
+                    aria-expanded={desktopServicesOpen}
+                    onMouseEnter={() => {
+                      cancelDesktopServicesClose();
+                      setDesktopServicesOpen(true);
+                    }}
+                    onClick={() => setDesktopServicesOpen((value) => !value)}
+                    aria-current={link.href === activeHref ? "page" : undefined}
+                    className={`${DESKTOP_NAV_ITEM} gap-1 ${
+                      link.href === activeHref ? "opacity-100" : "opacity-75"
+                    }`}
+                  >
+                    {link.name}
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className={`shrink-0 transition-transform duration-200 ${
+                        desktopServicesOpen ? "rotate-180" : ""
+                      }`}
+                    >
+                      <path
+                        d="M5 9l7 7 7-7"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <AnimatePresence>
+                    {desktopServicesOpen && (
+                      <motion.div
+                        role="menu"
+                        aria-label="Capabilities"
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{
+                          duration: 0.18,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        onMouseEnter={cancelDesktopServicesClose}
+                        onMouseLeave={scheduleDesktopServicesClose}
+                        className="absolute right-0 top-[calc(100%+18px)] w-[280px] rounded-[18px] border border-black/10 bg-[#F4F4F1] p-2 text-[#0B0B0B] shadow-[0_18px_50px_rgba(0,0,0,0.18)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-[18px] left-0 h-[18px] w-full"
+                        />
+                        <p className="px-4 pb-2 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-black/45">
+                          Capabilities
+                        </p>
+                        {capabilities.map((capability) => (
+                          <a
+                            key={capability.id}
+                            role="menuitem"
+                            href={`/capabilities/${capability.id}`}
+                            data-blob
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setDesktopServicesOpen(false);
+                              navigateWithCurtain(
+                                `/capabilities/${capability.id}`,
+                              );
+                            }}
+                            className="flex items-center justify-between rounded-[12px] px-4 py-3 text-[15px] font-medium transition-colors hover:bg-[#0B0B0B] hover:text-[#F4F4F1]"
+                          >
+                            <span>{capability.title}</span>
+                            <ArrowIcon />
+                          </a>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleDesktopNavClick(e, link.href)}
+                  aria-current={link.href === activeHref ? "page" : undefined}
+                  className={`${DESKTOP_NAV_ITEM} ${
+                    link.href === activeHref ? "opacity-100" : "opacity-75"
+                  }`}
+                >
+                  {link.name}
+                </a>
+              ),
+            )}
         </nav>
       </div>
 

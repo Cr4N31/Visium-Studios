@@ -19,9 +19,11 @@ function VisiumText() {
       }}
       transition={{ duration: DUR.m, ease: EASE }}
     >
-      <p className="max-w-[24ch] text-[clamp(2.25rem,4.8vw,5.75rem)] font-medium leading-[0.98] tracking-[-0.055em]">
-        One creative, digital and technology partner for scale-ups and
-        established businesses.
+      <p className="max-w-[24ch] text-[clamp(2.25rem,4.8vw,5.75rem)]  leading-[0.98] tracking-[-0.055em]">
+        <span className="font-normal">
+          One creative, digital and technology partner for scale-ups and
+          established businesses.
+        </span>
       </p>
 
       <p className="max-w-[58ch] text-[15px] leading-tight md:text-[16px] lg:text-[18px]">
@@ -31,7 +33,7 @@ function VisiumText() {
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-4 md:gap-x-7">
         <MagneticBlobLink
-          to="/call-page"
+          to="/startaproject"
           className="inline-flex items-center rounded-full bg-[#0B0B0B] py-1.5 pl-6 pr-1.5 text-[15px] font-medium text-[#F4F4F1]"
           childrenClassName="inline-flex items-center gap-3.5"
         >
@@ -60,7 +62,7 @@ function VisiumText() {
 
         <Link
           to="/work"
-          className="hero-cta group inline-flex items-center gap-2.5 text-[15px] font-medium text-[#0B0B0B]"
+          className="hero-cta group inline-flex border border-[#0B0B0B] py-3 px-6 rounded-full items-center gap-2.5 text-[15px] font-medium text-[#0B0B0B]"
         >
           See our work
           <svg

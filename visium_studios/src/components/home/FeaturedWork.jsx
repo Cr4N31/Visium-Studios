@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
@@ -10,19 +10,23 @@ import {
 import projects from "../../data/projects";
 import EditorialProjectCard from "../work/EditorialProjectCard";
 import TextScramble from "../../shared/TextScramble";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 const gridProjects = projects.filter((p) => p.featured).slice(0, 3);
 const MotionDiv = motion.div;
 
-// Scroll-linked, in both directions: elements converge as the section comes
+// Scroll-linked, in both directions: panels converge as the section comes
 // into view and drift apart again as it leaves. Progress runs 0 -> 1 from
 // "element's top meets the viewport bottom" to "element's bottom meets the
 // viewport top". Gathered between IN and OUT, apart outside of them.
-const IN = 0.32;
-const OUT = 0.68;
+const IN = 0.3;
+const OUT = 0.7;
 
 // A light spring smooths wheel/trackpad jitter without making it feel laggy.
 const SMOOTH = { stiffness: 140, damping: 28, mass: 0.4 };
+
+// Width ratio of the open panel against the collapsed ones.
+const OPEN_GROW = 2.6;
 
 // Only opacity + transform are animated (no blur/filter), so it stays cheap
 // over the large project images.
@@ -34,29 +38,39 @@ function useProgress(ref) {
   return useSpring(scrollYProgress, SMOOTH);
 }
 
-function FeaturedProject({ project, linkState, index, reduce }) {
-  const ref = useRef(null);
-  const p = useProgress(ref);
-
-  // Right-hand cards trail slightly so the pair doesn't move as one block.
-  const lag = (index % 2) * 0.05;
+// One panel of the accordion. Progress comes from the whole row so the three
+// panels share a single scroll measurement, and each trails the one before it.
+function FeaturedProject({
+  project,
+  linkState,
+  index,
+  progress,
+  reduce,
+  active,
+  onActivate,
+}) {
+  const lag = index * 0.04;
   const inAt = IN + lag;
   const outAt = OUT - lag;
 
-  const y = useTransform(p, [0, inAt, outAt, 1], [90, 0, 0, -60]);
-  const opacity = useTransform(p, [0, inAt, outAt, 1], [0, 1, 1, 0]);
+  const y = useTransform(progress, [0, inAt, outAt, 1], [90, 0, 0, -60]);
+  const opacity = useTransform(progress, [0, inAt, outAt, 1], [0, 1, 1, 0]);
 
   return (
     <MotionDiv
-      ref={ref}
-      className="relative mb-8 will-change-transform md:mb-12"
-      style={reduce ? undefined : { y, opacity }}
+      className="relative w-full will-change-transform transition-[flex-grow] duration-700 ease-[cubic-bezier(0.2,0.7,0.1,1)] md:h-full md:min-w-0 md:basis-0"
+      style={
+        reduce
+          ? { flexGrow: active ? OPEN_GROW : 1 }
+          : { y, opacity, flexGrow: active ? OPEN_GROW : 1 }
+      }
     >
       <EditorialProjectCard
         project={project}
         linkState={linkState}
-        animateEntrance={false}
-        desktopAspect="md:aspect-[16/10]"
+        variant="result"
+        active={active}
+        onActivate={onActivate}
       />
       <span className="sr-only">
         Project {index + 1} of {gridProjects.length}
@@ -67,6 +81,13 @@ function FeaturedProject({ project, linkState, index, reduce }) {
 
 function FeaturedWork() {
   const reduce = useReducedMotion();
+
+  // The first panel is open by default; hovering or focusing another opens
+  // that one, and leaving the row returns to the first.
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const rowRef = useRef(null);
+  const rowP = useProgress(rowRef);
 
   const ctaRef = useRef(null);
   const ctaP = useProgress(ctaRef);
@@ -88,10 +109,14 @@ function FeaturedWork() {
           transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
         >
           <h2 className="text-xs text-[#F4F4F1]/75 font-light uppercase leading-none tracking-[0.16em] md:text-sm">
-            <TextScramble>Our Work</TextScramble>
+            <HeaderTagline theme="dark">
+              <TextScramble>Selected Work</TextScramble>
+            </HeaderTagline>
           </h2>
-          <p className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
-            <TextScramble>Work built end to end.</TextScramble>
+          <p className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
+            <span className="font-normal">
+              <TextScramble>Work built end to end.</TextScramble>
+            </span>
           </p>
         </MotionDiv>
         <MotionDiv
@@ -112,13 +137,23 @@ function FeaturedWork() {
       </div>
 
       {gridProjects.length > 0 && (
-        <div className="site-container relative mt-4 grid grid-cols-1 gap-2 md:mt-6 md:grid-cols-2 md:gap-4">
+        <div
+          ref={rowRef}
+          className="site-container relative flex flex-col gap-5 pb-8 md:h-[min(78vh,36rem)] md:flex-row md:gap-3 md:pb-12 md:box-content"
+          onMouseLeave={() => setActiveIndex(0)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setActiveIndex(0);
+          }}
+        >
           {gridProjects.map((project, index) => (
             <FeaturedProject
               key={project.id}
               project={project}
               index={index}
+              progress={rowP}
               reduce={reduce}
+              active={activeIndex === index}
+              onActivate={() => setActiveIndex(index)}
               linkState={{ from: "/", hash: "#featured" }}
             />
           ))}
@@ -127,7 +162,7 @@ function FeaturedWork() {
 
       <MotionDiv
         ref={ctaRef}
-        className="mt-24 flex justify-center md:mt-32"
+        className="flex justify-center"
         style={reduce ? undefined : { y: ctaY, opacity: ctaOpacity }}
       >
         <Link

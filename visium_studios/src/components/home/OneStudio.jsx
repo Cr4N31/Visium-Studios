@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import {
+  motion as Motion,
   useReducedMotion,
   useScroll,
   useMotionValueEvent,
 } from "framer-motion";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
+import HeaderTagline from "../../shared/HeaderTagline";
 
 const comparisons = [
   ["Five briefs, five timelines", "One brief, one plan"],
@@ -106,6 +108,7 @@ function OneStudio() {
   const pointerRefs = useRef([]);
   const ctaRef = useRef(null);
   const hintRef = useRef(null);
+  const railRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -182,7 +185,11 @@ function OneStudio() {
       ctaRef.current.style.opacity = cta;
       ctaRef.current.style.pointerEvents = cta > 0.5 ? "auto" : "none";
     }
-    if (hintRef.current) hintRef.current.style.opacity = 1 - clamp(p / 0.06);
+
+    // Scroll cue fades out once the user starts scrolling.
+    if (hintRef.current) hintRef.current.style.opacity = 1 - clamp(p / 0.05);
+    // Progress rail fills as the user scrolls through the section.
+    if (railRef.current) railRef.current.style.transform = `scaleY(${p})`;
   };
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
@@ -209,7 +216,7 @@ function OneStudio() {
       >
         <div>
           <h1 className="mb-3 pl-1 text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F1]/60 md:mb-5">
-            Why one studio
+            <HeaderTagline theme="dark">Why one studio</HeaderTagline>
           </h1>
           <p className="max-w-[14ch] text-[clamp(1.9rem,8vw,2.75rem)] font-medium leading-[0.92] tracking-[-0.02em] md:text-[clamp(2.5rem,5.5vw,5.5rem)]">
             One studio instead of five vendors.
@@ -263,7 +270,7 @@ function OneStudio() {
 
           <div ref={ctaRef} className="mt-4 opacity-0 md:mt-8">
             <MagneticBlobLink
-              to="/call-page"
+              to="/startaproject"
               className="inline-flex items-center rounded-full bg-[#F4F4F1] px-6 py-3 text-sm font-semibold text-[#0B0B0B]"
             >
               Book a free call
@@ -353,12 +360,50 @@ function OneStudio() {
         </div>
 
         {!reduceMotion && (
-          <p
-            ref={hintRef}
-            className="pointer-events-none absolute bottom-6 left-0 right-0 text-center text-xs uppercase tracking-[0.14em] text-[#F4F4F1]/60"
-          >
-            Scroll
-          </p>
+          <>
+            {/* Scroll cue: visible until the user starts scrolling */}
+            <div
+              ref={hintRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-linear-to-t from-[#0B0B0B] via-[#0B0B0B]/80 to-transparent pb-5 pt-10 text-[#F4F4F1]"
+            >
+              <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#F4F4F1]/80">
+                Scroll to explore
+              </span>
+              <Motion.svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                animate={{ y: [0, 6, 0], opacity: [1, 0.35, 1] }}
+                transition={{
+                  duration: 1.6,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Motion.svg>
+            </div>
+
+            {/* Progress rail: shows the section is scroll-driven and how far along it is */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-4 top-1/2 hidden h-24 w-px -translate-y-1/2 bg-[#F4F4F1]/15 md:block"
+            >
+              <div
+                ref={railRef}
+                className="h-full w-full origin-top bg-[#F4F4F1]/70"
+                style={{ transform: "scaleY(0)" }}
+              />
+            </div>
+          </>
         )}
       </div>
     </section>

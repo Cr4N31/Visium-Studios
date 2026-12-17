@@ -81,22 +81,15 @@ function StudioHeader({ bookHref = "/contact" }) {
 
       <div className="mx-auto max-w-[1600px]">
         {/* Opening statement, scrubs against page scroll because it is on screen at load */}
-        <ScrubText
-          as="p"
-          page
-          className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]"
-        >
+        <p className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]">
           Visiūm is a multidisciplinary studio. We work across strategy,
           identity, digital and motion so every expression of a brand feels like
           it belongs to the same ambition.
-        </ScrubText>
+        </p>
 
         {/* First booking prompt, right under the statement */}
         <div className="mt-12 flex flex-wrap items-center gap-x-9 gap-y-5 text-[15px] text-white/50 md:mt-16">
           <BookPill href={bookHref} />
-          <span>
-            <b className="font-normal text-white">Reply within a working day</b>
-          </span>
         </div>
       </div>
 

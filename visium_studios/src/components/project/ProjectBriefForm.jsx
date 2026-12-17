@@ -213,9 +213,10 @@ function StepBody({ step, value, onChange, onSubmitText }) {
   return (
     <div className="flex flex-wrap gap-3">
       {step.options.map((option) => {
-        const selected = step.id === "project"
-          ? Array.isArray(value) && value.includes(option)
-          : value === option;
+        const selected =
+          step.id === "project"
+            ? Array.isArray(value) && value.includes(option)
+            : value === option;
         const handleChipClick = () => {
           if (step.id !== "project") {
             onChange(option);
@@ -389,9 +390,9 @@ function ProjectBriefForm({ onSubmit }) {
             animate="visible"
             exit="exit"
           >
-            <h2 className="text-4xl leading-tight md:text-6xl">
-              <span className="font-semibold">{step.question}</span>
-            </h2>
+            <p className="text-4xl leading-tight md:text-6xl">
+              <span className="font-normal">{step.question}</span>
+            </p>
             <div className="mt-6">
               <StepBody
                 step={step}

@@ -61,7 +61,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
           >
             <span
               id="final-cta-heading"
-              className="font-mono text-[clamp(2.9rem,9vw,5rem)] tracking-[-0.07em] font-normal leading-[1.08] md:leading-[1.06] md:text-[clamp(3rem,5vw,5rem)]"
+              className="text-[clamp(2.9rem,9vw,5rem)] font-normal leading-[1.08] md:leading-[1.06] md:text-[clamp(3rem,5vw,5rem)]"
             >
               <TextScramble>
                 Let&apos;s build something

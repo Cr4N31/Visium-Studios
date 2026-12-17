@@ -7,13 +7,13 @@ import { gridStyle, useGridSync } from "../../shared/gridBackground";
 
 const F = "#F4F4F1";
 const K = "#0B0B0B";
-const VB_H = 2540;
+// Viewbox height. The last 240 units hold the final curve down to the CTA.
+const VB_H = 2640;
 const MotionLink = motion(Link);
 
 // Desktop breakpoint. Below it, the vertical rail layout is used instead.
 const DESKTOP_QUERY = "(min-width: 768px)";
-// Height in px of one stage row on mobile. The rail's `bottom` offset
-// (Tailwind class bottom-[80px]) must always equal ROW_H / 2.
+// Height in px of one stage row on mobile.
 const ROW_H = 160;
 
 // One continuous path: zigzag right / left with a loop-de-loop in every gap.
@@ -26,7 +26,12 @@ const SEGMENTS = [
   "C 780 1520, 720 1640, 600 1640 C 572 1640 550 1618 550 1590 C 550 1562 572 1540 600 1540 C 628 1540 650 1562 650 1590 C 650 1618 588 1654 560 1654 C 400 1654, 220 1740, 220 1880",
   "C 220 2040, 280 2160, 400 2160 C 428 2160 450 2138 450 2110 C 450 2082 428 2060 400 2060 C 372 2060 350 2082 350 2110 C 350 2138 412 2174 440 2174 C 560 2174, 780 2240, 780 2400",
 ];
-const PATH = SEGMENTS.join(" ");
+// After the last stage the line sweeps to the horizontal centre (x = 500,
+// where the CTA sits) and arrives at the bottom edge of the svg. The button
+// is centred on that exact point. It is kept out of SEGMENTS so it isn't
+// counted as a stage.
+const FINAL_SEGMENT = "C 780 2520, 500 2520, 500 2640";
+const PATH = [...SEGMENTS, FINAL_SEGMENT].join(" ");
 
 // Cumulative path length at the end of each segment (= each stage point).
 // Computed once per page load and cached, so remounts and StrictMode's
@@ -251,9 +256,13 @@ function ProcessAnimation() {
     glow.style.strokeDasharray = L;
     glow.style.strokeDashoffset = L;
 
-    // [0, stage 1..5, L]. Same shape the old sampling produced.
+    // [0, stage 1..5, L]. The last interval is the final curve to the CTA.
     const lk = [0, ...getStageLengths(map), L];
     const yk = [0, ...STAGES.map((s) => s.y), VB_H];
+
+    // The button appears once the line is 80% through the final curve,
+    // so it is already there when the line lands on it.
+    const ctaAt = lk[5] + (L - lk[5]) * 0.8;
 
     // Scroll position (y) -> path length, interpolated stage to stage so the
     // loops never make the head jump.
@@ -307,7 +316,7 @@ function ProcessAnimation() {
         });
       }
 
-      const done = d >= L - 4;
+      const done = d >= ctaAt;
       if (done !== lastDone) {
         lastDone = done;
         cta.style.opacity = done ? 1 : 0;
@@ -403,6 +412,44 @@ function ProcessAnimation() {
     };
   }, [isDesktop]);
 
+  // The button is built once and placed differently on desktop and mobile.
+  // On desktop it hangs on the svg's bottom edge, centred on the line's end.
+  // On mobile it sits under the list, pulled up so the rail ends inside it.
+  const ctaButton = (
+    <div
+      ref={ctaRef}
+      className="relative z-[2] whitespace-nowrap max-md:-mt-6"
+      style={{
+        opacity: 0,
+        transform: "translateY(12px)",
+        transition: "opacity .6s, transform .6s",
+      }}
+    >
+      <MotionLink
+        to="/startaproject"
+        data-blob
+        style={{ x: magnetic.x, y: magnetic.y }}
+        onPointerEnter={morph.onPointerEnter}
+        onPointerMove={(event) => {
+          morph.onPointerMove(event);
+          magnetic.onPointerMove(event);
+        }}
+        onPointerLeave={(event) => {
+          morph.onPointerLeave(event);
+          magnetic.onPointerLeave(event);
+        }}
+        className="hero-cta group relative isolate inline-flex items-center gap-5 overflow-hidden rounded-full bg-[#F4F4F1] px-6 py-3.5 text-[15px] font-semibold text-[#0B0B0B]"
+      >
+        <motion.span
+          aria-hidden="true"
+          className="cta-morph"
+          style={{ left: morph.left, top: morph.top, scale: morph.scale }}
+        />
+        <span className="relative z-[1]">Book a free call</span>
+      </MotionLink>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -412,10 +459,12 @@ function ProcessAnimation() {
       style={gridStyle}
     >
       <div className="site-container">
-        <p className="mb-4 max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none tracking-[-0.02em]">
-          <TextScramble>
-            One process, from first brief to every launch after.
-          </TextScramble>
+        <p className="mb-4 max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-none">
+          <span className="font-normal">
+            <TextScramble>
+              One process, from first brief to every launch after.
+            </TextScramble>
+          </span>
         </p>
         <p className="max-w-[40ch] text-base leading-normal text-[#F4F4F1]/60">
           Strategy, brand, design and build run as one workflow, not five
@@ -424,116 +473,126 @@ function ProcessAnimation() {
       </div>
 
       {isDesktop ? (
-        <svg
-          ref={mapRef}
-          viewBox={`0 0 1000 ${VB_H}`}
-          className="mx-auto mt-[2vh] block h-auto w-full max-w-[1600px]"
-          aria-hidden="true"
-        >
-          {/* Faint track */}
-          <path
-            d={PATH}
-            fill="none"
-            stroke="rgba(244,244,241,.07)"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-          {/* Glow: a wide faint stroke instead of a CSS drop-shadow filter,
-              which repainted the whole path on every scroll frame. */}
-          <path
-            ref={glowRef}
-            d={PATH}
-            fill="none"
-            stroke={F}
-            strokeOpacity=".14"
-            strokeWidth="22"
-            strokeLinecap="round"
-          />
-          <path
-            ref={lineRef}
-            d={PATH}
-            fill="none"
-            stroke={F}
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-          <circle
-            ref={headGlowRef}
-            cx="200"
-            cy="0"
-            r="18"
-            fill={F}
-            fillOpacity=".18"
-          />
-          <circle ref={headRef} cx="200" cy="0" r="8" fill={F} />
+        <div className="relative mx-auto mb-10 mt-[2vh] w-full max-w-[1600px]">
+          <svg
+            ref={mapRef}
+            viewBox={`0 0 1000 ${VB_H}`}
+            className="block h-auto w-full overflow-visible"
+            aria-hidden="true"
+          >
+            {/* Faint track */}
+            <path
+              d={PATH}
+              fill="none"
+              stroke="rgba(244,244,241,.07)"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            {/* Glow: a wide faint stroke instead of a CSS drop-shadow filter,
+                which repainted the whole path on every scroll frame. */}
+            <path
+              ref={glowRef}
+              d={PATH}
+              fill="none"
+              stroke={F}
+              strokeOpacity=".14"
+              strokeWidth="22"
+              strokeLinecap="round"
+            />
+            <path
+              ref={lineRef}
+              d={PATH}
+              fill="none"
+              stroke={F}
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            <circle
+              ref={headGlowRef}
+              cx="200"
+              cy="0"
+              r="18"
+              fill={F}
+              fillOpacity=".18"
+            />
+            <circle ref={headRef} cx="200" cy="0" r="8" fill={F} />
 
-          {STAGES.map((s, i) => {
-            const Icon = Icons[i];
-            const right = s.x > 500;
-            const tx = right ? s.x - 80 : s.x + 80;
-            const anchor = right ? "end" : "start";
-            return (
-              <g
-                key={s.label}
-                ref={(el) => (stageRefs.current[i] = el)}
-                style={{ opacity: 0, transition: "opacity .5s" }}
-              >
-                <g transform={`translate(${s.x},${s.y})`}>
-                  <g
-                    data-ic
-                    style={{
-                      transformBox: "fill-box",
-                      transformOrigin: "center",
-                      transform: "scale(.4)",
-                      transition: "transform .6s cubic-bezier(.2,.9,.3,1.3)",
-                    }}
-                  >
-                    <Icon />
+            {STAGES.map((s, i) => {
+              const Icon = Icons[i];
+              const right = s.x > 500;
+              const tx = right ? s.x - 80 : s.x + 80;
+              const anchor = right ? "end" : "start";
+              return (
+                <g
+                  key={s.label}
+                  ref={(el) => (stageRefs.current[i] = el)}
+                  style={{ opacity: 0, transition: "opacity .5s" }}
+                >
+                  <g transform={`translate(${s.x},${s.y})`}>
+                    <g
+                      data-ic
+                      style={{
+                        transformBox: "fill-box",
+                        transformOrigin: "center",
+                        transform: "scale(.4)",
+                        transition: "transform .6s cubic-bezier(.2,.9,.3,1.3)",
+                      }}
+                    >
+                      <Icon />
+                    </g>
                   </g>
+                  <text
+                    x={tx}
+                    y={s.y - 24}
+                    fontSize="15"
+                    textAnchor={anchor}
+                    fill={F}
+                    fillOpacity=".6"
+                    fontFamily="ui-monospace, Menlo, monospace"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </text>
+                  <text
+                    x={tx}
+                    y={s.y + 6}
+                    fontSize="34"
+                    fontWeight="500"
+                    textAnchor={anchor}
+                    fill={F}
+                  >
+                    {s.label}
+                  </text>
+                  <text
+                    x={tx}
+                    y={s.y + 34}
+                    fontSize="17"
+                    textAnchor={anchor}
+                    fill={F}
+                    fillOpacity=".6"
+                  >
+                    {s.sub}
+                  </text>
                 </g>
-                <text
-                  x={tx}
-                  y={s.y - 24}
-                  fontSize="15"
-                  textAnchor={anchor}
-                  fill={F}
-                  fillOpacity=".6"
-                  fontFamily="ui-monospace, Menlo, monospace"
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </text>
-                <text
-                  x={tx}
-                  y={s.y + 6}
-                  fontSize="34"
-                  fontWeight="500"
-                  textAnchor={anchor}
-                  fill={F}
-                >
-                  {s.label}
-                </text>
-                <text
-                  x={tx}
-                  y={s.y + 34}
-                  fontSize="17"
-                  textAnchor={anchor}
-                  fill={F}
-                  fillOpacity=".6"
-                >
-                  {s.sub}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+              );
+            })}
+          </svg>
+
+          {/* Button centre sits exactly where the line ends (svg bottom, x = 500).
+              A separate wrapper holds the centring transform, because ctaRef
+              writes its own transform for the fade. */}
+          <div className="absolute left-1/2 top-full z-[2] -translate-x-1/2 -translate-y-1/2">
+            {ctaButton}
+          </div>
+        </div>
       ) : (
         <div className="site-container mt-10">
           <ol className="relative">
-            {/* Rail: faint track, glow, progress line, head */}
+            {/* Rail: faint track, glow, progress line, head.
+                It runs past the list so it ends inside the CTA. */}
             <div
               ref={trackRef}
               aria-hidden="true"
-              className="absolute bottom-[80px] left-7 top-0 w-4"
+              className="absolute -bottom-6 left-7 top-0 w-4"
             >
               <div className="absolute inset-y-0 left-[5px] w-[6px] rounded-full bg-[#F4F4F1]/[.07]" />
               <div
@@ -595,41 +654,10 @@ function ProcessAnimation() {
               );
             })}
           </ol>
+
+          {ctaButton}
         </div>
       )}
-
-      <div
-        ref={ctaRef}
-        className="mt-[4vh] text-center"
-        style={{
-          opacity: 0,
-          transform: "translateY(12px)",
-          transition: "opacity .6s, transform .6s",
-        }}
-      >
-        <MotionLink
-          to="/call-page"
-          data-blob
-          style={{ x: magnetic.x, y: magnetic.y }}
-          onPointerEnter={morph.onPointerEnter}
-          onPointerMove={(event) => {
-            morph.onPointerMove(event);
-            magnetic.onPointerMove(event);
-          }}
-          onPointerLeave={(event) => {
-            morph.onPointerLeave(event);
-            magnetic.onPointerLeave(event);
-          }}
-          className="hero-cta group relative isolate inline-flex items-center gap-5 overflow-hidden rounded-full bg-[#F4F4F1] px-6 py-3.5 text-[15px] font-semibold text-[#0B0B0B]"
-        >
-          <motion.span
-            aria-hidden="true"
-            className="cta-morph"
-            style={{ left: morph.left, top: morph.top, scale: morph.scale }}
-          />
-          <span className="relative z-[1]">Book a free call</span>
-        </MotionLink>
-      </div>
     </section>
   );
 }

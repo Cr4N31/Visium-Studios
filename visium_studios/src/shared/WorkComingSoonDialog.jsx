@@ -1,29 +1,29 @@
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { useLenis } from "../components/motion/lenisContext";
 
+/**
+ * Overlay scoped to its parent, NOT the viewport.
+ *
+ * Render it inside the Work page's main wrapper, which must be `relative`
+ * (and ideally `overflow-clip` + a min-height), e.g.:
+ *
+ *   <main className="relative min-h-[100dvh] overflow-clip">
+ *     ...work page content...
+ *     <WorkComingSoonDialog />
+ *   </main>
+ *
+ * Because it is `absolute inset-0` inside <main> (no portal, no `fixed`),
+ * the header (z-[100]) and the footer sit outside it and stay unblurred.
+ */
 function WorkComingSoonDialog() {
-  const lenis = useLenis();
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      lenis?.start();
-    };
-  }, [lenis]);
-
-  return createPortal(
-    <div className="fixed inset-x-0 bottom-0 top-20 z-[100] grid min-h-[calc(100dvh-5rem)] place-items-center overflow-y-auto bg-[#0B0B0B]/55 p-4 backdrop-blur-lg sm:p-6">
+  return (
+    <div className="absolute inset-0 z-10 flex items-start justify-center overflow-clip bg-[#0B0B0B]/55 p-4 backdrop-blur-lg sm:p-6">
       <section
         role="dialog"
         aria-labelledby="work-coming-soon-title"
         aria-describedby="work-coming-soon-description"
-        className="w-full max-w-[34rem] rounded-3xl border border-black/10 bg-[#F4F4F1] px-6 py-10 text-center text-[#0B0B0B] shadow-[0_32px_120px_rgba(0,0,0,0.35)] sm:px-12 sm:py-12"
+        // sticky keeps the card centered in the viewport even when <main>
+        // is taller than the screen. top-28 clears the fixed header.
+        className="sticky top-[max(7rem,calc(50dvh-12rem))] w-full max-w-[34rem] rounded-3xl border border-black/10 bg-[#F4F4F1] px-6 py-10 text-center text-[#0B0B0B] shadow-[0_32px_120px_rgba(0,0,0,0.35)] sm:px-12 sm:py-12"
       >
         <div
           aria-hidden="true"
@@ -60,7 +60,7 @@ function WorkComingSoonDialog() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/call-page"
+            to="/startaproject"
             className="inline-flex items-center gap-3 rounded-full bg-[#0B0B0B] px-6 py-3.5 text-sm font-semibold text-[#F4F4F1] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
           >
             Book a free call <span aria-hidden="true">→</span>
@@ -73,8 +73,7 @@ function WorkComingSoonDialog() {
           </Link>
         </div>
       </section>
-    </div>,
-    document.body,
+    </div>
   );
 }
 

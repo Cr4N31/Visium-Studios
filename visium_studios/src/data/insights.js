@@ -9,6 +9,7 @@ export const insights = [
     date: "2026-09-18",
     author: "Visiūm Studios",
     image: "/assets/img/five-vendors.svg",
+    cover: "vendors",
     featured: true,
     body: [
       {
@@ -57,6 +58,7 @@ export const insights = [
     date: "2026-09-11",
     author: "Visiūm Studios",
     image: "/assets/img/one-brief.svg",
+    cover: "brief",
     body: [
       {
         type: "p",
@@ -94,6 +96,7 @@ export const insights = [
     date: "2026-09-04",
     author: "Visiūm Studios",
     image: "/assets/img/five-vendors.svg",
+    cover: "consolidate",
     body: [
       {
         type: "p",

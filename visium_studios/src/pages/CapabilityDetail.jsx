@@ -200,18 +200,12 @@ function CapabilityDetail() {
       {/* Hero: text left, visual right */}
       <header className="grid items-center gap-12 px-[var(--content-gutter)] pb-20 pt-32 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-16 md:pb-28 md:pt-40">
         <div>
-          <Link
-            to="/capabilities"
-            className="mb-9 inline-flex text-[10px] uppercase tracking-[0.2em] text-[#0B0B0B]/55 transition-colors hover:text-[#0B0B0B]"
-          >
-            ← All capabilities
-          </Link>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0B0B0B]/55">
             0{index + 1} / Capability
           </p>
-          <h1 className="mt-4 font-mono text-[clamp(2.6rem,6.4vw,5.6rem)] font-normal leading-[0.95] tracking-[-0.06em]">
+          <p className="mt-4 font-mono text-[clamp(2.6rem,6.4vw,5.6rem)] font-normal leading-[0.95]">
             {item.title}
-          </h1>
+          </p>
           <p className="mt-6 max-w-[30ch] text-[clamp(1.3rem,2.4vw,2rem)] leading-[1.15] tracking-[-0.03em] text-[#0B0B0B]/80">
             {item.statement}
           </p>

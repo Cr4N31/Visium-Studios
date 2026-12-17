@@ -8,6 +8,7 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+import HeaderTagline from "../../shared/HeaderTagline";
 import { serviceList } from "../../data/serviceList";
 import { capabilities } from "../../data/capabilitiesPage";
 import TextScramble from "../../shared/TextScramble";
@@ -24,7 +25,7 @@ const MotionDiv = motion.div;
 const STICKY_TOP = 96;
 
 // ---- Conversion copy: edit here ------------------------------------------
-const CALL_PATH = "/call-page";
+const CALL_PATH = "/startaproject";
 const CTA_PRIMARY = "Book a free call";
 const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
@@ -150,7 +151,7 @@ function Row({ s, index, reduce }) {
         }}
       >
         <MotionDiv
-          className="relative grid h-full w-full grid-rows-[1fr_auto] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.5fr_0.8fr] md:rounded-[2.25rem]"
+          className="relative grid h-full w-full grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-[1.5rem] bg-[#141414] md:grid-rows-1 md:grid-cols-[1.5fr_0.8fr] md:rounded-[2.25rem]"
           whileHover={
             reduce || isTouch ? undefined : { scale: 1.01, opacity: 0.96 }
           }
@@ -160,10 +161,10 @@ function Row({ s, index, reduce }) {
             <Note className="text-white/60">
               {String(index + 1).padStart(2, "0")} / {s.note}
             </Note>
-            <h3 className="mt-4 max-w-[11ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88] tracking-[-0.065em]">
+            <p className="mt-3 max-w-[11ch] text-[clamp(2rem,5vw,5rem)] leading-[0.88] md:mt-4">
               {s.title}
-            </h3>
-            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/85 md:text-lg">
+            </p>
+            <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-white/85 md:mt-4 md:text-lg">
               {HOME_SERVICE_DESCRIPTIONS[s.slug] ?? s.description}
             </p>
 
@@ -190,16 +191,8 @@ function Row({ s, index, reduce }) {
 
             {/* One primary CTA per card (pre-tagged with the service),
                 one quiet secondary link */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <CtaButton to={bookingCallPath(s.title)}>
-                Book a free call
-              </CtaButton>
-              <Link
-                to={`/services/${s.slug}`}
-                className="inline-flex items-center rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/35 hover:bg-white/[0.06] hover:text-white"
-              >
-                See our work
-              </Link>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-6">
+              <CtaButton to={`/services/${s.slug}`}>See our work</CtaButton>
             </div>
           </div>
 
@@ -207,7 +200,7 @@ function Row({ s, index, reduce }) {
               corner. The animated stack fills it; if a service has no
               capability images, or motion is reduced, the original single
               image is shown instead. */}
-          <div className="relative order-1 m-3 min-h-[14rem] overflow-hidden rounded-tl-none rounded-bl-none rounded-br-none rounded-tr-[2.5rem] bg-black md:order-2 md:m-0 md:my-5 md:mr-5 md:min-h-0 md:rounded-tr-[7rem]">
+          <div className="relative order-1 m-3 min-h-0 overflow-hidden rounded-tl-none rounded-bl-none rounded-br-none rounded-tr-[2.5rem] bg-black md:order-2 md:m-0 md:my-5 md:mr-5 md:rounded-tr-[7rem]">
             <ServiceImageStack
               images={stack?.images}
               variant={stack?.variant}
@@ -235,15 +228,15 @@ function FinalCard({ index, innerRef }) {
     <article
       ref={innerRef}
       id="book"
-      className="sticky top-[var(--card-top)] h-[var(--card-h)]"
+      className="sticky top-[var(--card-top)] h-[calc(100svh-var(--card-top)-1rem)] lg:h-[var(--card-h)]"
       style={{ zIndex: index + 1, marginTop: "var(--gap)" }}
     >
       <div className="grid h-full w-full grid-rows-[auto_1fr] overflow-hidden rounded-[1.5rem] border border-white/40 bg-[#141414] md:grid-rows-1 md:grid-cols-[1.1fr_0.9fr] md:rounded-[2.25rem]">
         <div className="flex flex-col justify-center p-5 sm:p-7 md:px-10 md:py-7 lg:px-12 lg:py-8">
           <Note className="text-white/60">Last step</Note>
-          <h3 className="mt-4 max-w-[12ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88] tracking-[-0.065em]">
+          <p className="mt-4 max-w-[12ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88]">
             Tell us what you need
-          </h3>
+          </p>
           <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
             A focused conversation about your objectives, the expertise
             required, and a practical next step.
@@ -336,14 +329,16 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
       >
         <div className="flex flex-col items-start gap-2">
           <h2 className="flex text-[#F4F4F1]/50 flex-col text-xs pl-1 font-light uppercase leading-[0.72] mb-2 tracking-[0.16em] md:text-sm">
-            <span>
+            <HeaderTagline theme="dark">
               <TextScramble>Our Services</TextScramble>
-            </span>
+            </HeaderTagline>
           </h2>
-          <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9] tracking-[-0.02em]">
-            <TextScramble>
-              Expertise, <br /> brought together.
-            </TextScramble>
+          <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
+            <span className="font-normal">
+              <TextScramble>
+                Expertise, <br /> brought together.
+              </TextScramble>
+            </span>
           </p>
         </div>
 
@@ -356,17 +351,17 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
       </MotionDiv>
 
       {/* Do NOT add overflow-hidden here or on any ancestor: it breaks sticky.
-          --card-h = card height, --gap = breathing room between cards */}
+          --card-h = card height, --gap = scroll distance between cards.
+          Below lg, card-h leaves 5.5rem free for the floating CTA bar. */}
       <div
         ref={containerRef}
-        className="site-container relative [--card-top:6rem] [--card-h:90vh] [--gap:12vh] md:[--card-h:82vh] md:[--gap:20vh] lg:grid lg:grid-cols-[16rem_1fr] lg:gap-10"
+        className="site-container relative [--card-top:6rem] [--card-h:calc(100svh-var(--card-top)-5.5rem)] [--gap:50svh] md:[--gap:40svh] lg:[--card-h:82vh] lg:[--gap:20vh] lg:grid lg:grid-cols-[16rem_1fr] lg:gap-10"
       >
         {/* Sticky rail (desktop only): keeps the CTA in view for the whole stack */}
         <aside className="hidden lg:block">
           <div className="sticky top-[var(--card-top)] flex flex-col gap-4 rounded-[1.5rem] border border-white/15 bg-[#141414] p-5">
             <p className="text-sm leading-snug text-white/70">{RAIL_LABEL}</p>
             <CtaButton to={CALL_PATH}>{CTA_PRIMARY}</CtaButton>
-            <Note className="text-white/50">{TRUST_LINE}</Note>
           </div>
         </aside>
 

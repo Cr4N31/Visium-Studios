@@ -5,7 +5,7 @@ import MagneticBlobLink from "../../shared/MagneticBlobLink";
 
 const ease = [0.22, 1, 0.36, 1];
 
-const CALL_PATH = "/call-page";
+const CALL_PATH = "/startaproject";
 const TRUST_LINE = "Reply within 1 business day";
 const capabilities = [
   { label: "Brand", href: "#brand" },

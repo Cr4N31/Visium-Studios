@@ -8,8 +8,7 @@ const MotionLink = motion(Link);
 function FloatingProjectCta({ hideOnMobile = false }) {
   const { pathname } = useLocation();
   const isHomePage = pathname === "/";
-  const isCapabilityDetailPage =
-    /^\/capabilities\/[^/]+\/?$/.test(pathname);
+  const isCapabilityDetailPage = /^\/capabilities\/[^/]+\/?$/.test(pathname);
   const [homeHeroVisible, setHomeHeroVisible] = useState(isHomePage);
   const [ctaSectionVisible, setCtaSectionVisible] = useState(false);
   const morph = useMorphPointer();
@@ -37,9 +36,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
       ...document.querySelectorAll(
         "[data-floating-cta-suppress], a.hero-cta, button.hero-cta",
       ),
-    ].filter(
-      (element) => !element.closest("[data-floating-project-cta]"),
-    );
+    ].filter((element) => !element.closest("[data-floating-project-cta]"));
     if (!ctaElements.length) return undefined;
 
     const visibleElements = new Set();
@@ -59,9 +56,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
   }, [pathname]);
 
   const hidden =
-    (isHomePage && homeHeroVisible) ||
-    ctaSectionVisible ||
-    hideOnMobile;
+    (isHomePage && homeHeroVisible) || ctaSectionVisible || hideOnMobile;
 
   return (
     <MotionLink
@@ -76,7 +71,9 @@ function FloatingProjectCta({ hideOnMobile = false }) {
           ? "bg-[#0B0B0B] text-white focus-visible:outline-[#0B0B0B]"
           : "bg-white text-black focus-visible:outline-white"
       } ${
-        hidden ? "pointer-events-none invisible opacity-0" : "visible opacity-100"
+        hidden
+          ? "pointer-events-none invisible opacity-0"
+          : "visible opacity-100"
       } ${hideOnMobile ? "max-md:hidden" : ""}`}
       style={{
         x: magnetic.x,
@@ -111,7 +108,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
         }`}
       />
       <span className="relative z-[1] whitespace-nowrap text-sm font-semibold tracking-tight">
-        Start a project →
+        Book a free call →
       </span>
     </MotionLink>
   );

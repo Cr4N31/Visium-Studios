@@ -4,14 +4,18 @@ import { motion as Motion } from "framer-motion";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 import TextScramble from "../../shared/TextScramble";
 
-const initialForm = {
-  name: "",
-  email: "",
-  company: "",
-  project: "",
-  services: [],
+// Replace these with real details
+const MANAGER = {
+  name: "Contact Director",
+  role: "Your first conversation at Visium",
+  src: "/assets/team/Jace O. Kayode.jpg",
 };
+const CONTACT_EMAIL = "hello@visiumstudios.com";
+const BOOKING_URL = ""; // the "Book a call" link shows once this is set
 
+const PROMISES = ["A clear next step, even if we’re not the right fit"];
+
+const UNSURE = "Several / not sure yet";
 const SERVICES = [
   "Strategy & Identity",
   "Design",
@@ -19,49 +23,95 @@ const SERVICES = [
   "Motion, 3D & Video",
   "Photo & Content",
   "Social & Growth",
-  "Several / not sure yet",
+  UNSURE,
 ];
+const BUDGETS = [
+  "Under $2k",
+  "$2k to $5k",
+  "$5k to $15k",
+  "$15k+",
+  "Not sure yet",
+];
+
+const initialForm = {
+  name: "",
+  email: "",
+  company: "",
+  project: "",
+  services: [],
+  budget: "",
+};
+
+// Must match the section background so the button notch reads as a cut-out
+const NOTCH_BG = "#0b0b0b";
+const inverseCorner = {
+  background: `radial-gradient(circle at 0 0, transparent 23.5px, ${NOTCH_BG} 24px)`,
+};
+
+const fieldLabel = "flex flex-col gap-1 text-sm text-black";
+const fieldInput =
+  "w-full border-b border-black/20 bg-transparent py-2 text-base text-black outline-none transition-colors placeholder:text-black/40 focus:border-black";
+
+function Chip({ label, selected, onClick }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`rounded-full px-4 py-2 text-[13px] transition-colors ${
+        selected
+          ? "bg-black text-white"
+          : "bg-black/[0.06] text-black hover:bg-black/10"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
 
 function ContactSection({ onSubmit }) {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
+  const [copied, setCopied] = useState(false);
   const ctaMorph = useMorphPointer();
   const ctaMagnetic = useMagnetic();
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
+  const update = (changes) => {
+    setForm((current) => ({ ...current, ...changes }));
     setSubmitted(false);
     setError(false);
   };
 
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    update({ [name]: value });
+  };
+
   const handleServiceToggle = (service) => {
-    setForm((current) => {
-      const selected = current.services.includes(service);
-      let services;
+    const selected = form.services.includes(service);
 
-      if (service === "Several / not sure yet") {
-        services = selected ? [] : ["Several / not sure yet"];
-      } else {
-        const withoutUnsure = current.services.filter(
-          (item) => item !== "Several / not sure yet",
-        );
-        services = selected
-          ? withoutUnsure.filter((item) => item !== service)
-          : [...withoutUnsure, service];
-      }
+    if (service === UNSURE) {
+      update({ services: selected ? [] : [UNSURE] });
+      return;
+    }
 
-      return { ...current, services };
+    const others = form.services.filter((item) => item !== UNSURE);
+    update({
+      services: selected
+        ? others.filter((item) => item !== service)
+        : [...others, service],
     });
-    setSubmitted(false);
-    setError(false);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -81,13 +131,13 @@ function ContactSection({ onSubmit }) {
           company: form.company,
           project: [
             form.project,
-            form.services.length
-              ? `Services: ${form.services.join(", ")}`
-              : "",
+            form.services.length ? `Services: ${form.services.join(", ")}` : "",
+            form.budget ? `Budget: ${form.budget}` : "",
           ]
             .filter(Boolean)
             .join("\n"),
           services: form.services.join(", "),
+          budget: form.budget,
         },
         "Z0kwV0vRdbvJqqVZ0",
       );
@@ -108,149 +158,223 @@ function ContactSection({ onSubmit }) {
     <section
       id="contact"
       data-floating-cta-suppress
-      className="border-t border-white/10 py-20 md:py-32"
+      className="border-t border-white/10 bg-[#0b0b0b] py-20 md:py-32"
       aria-labelledby="contact-heading"
     >
-      <div className="site-container grid gap-16 md:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] md:gap-20 lg:gap-28">
-        <div>
-          <h2
-            id="contact-heading"
-            className="max-w-4xl text-[clamp(2.9rem,9vw,5rem)] font-normal leading-[1.08] md:leading-[1.06] md:text-[clamp(3rem,5vw,5rem)]"
-          >
-            <TextScramble>
-              Let&apos;s build something worth looking at.
-            </TextScramble>
-          </h2>
-
-          <p className="mt-8 max-w-md text-base leading-relaxed text-white/50 md:text-lg">
-            Tell us what you&apos;re building, where it needs to go, and what
-            should feel different when it gets there.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-          <div className="grid gap-8 sm:grid-cols-2">
-            <label className="flex flex-col gap-3 text-xs uppercase tracking-[0.16em] text-white/50">
-              Name
-              <input
-                required
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                className="border-b border-white/25 bg-transparent pb-3 text-base normal-case tracking-normal text-white outline-none transition-colors placeholder:text-white/25 focus:border-white"
-                placeholder="Your name"
-              />
-            </label>
-
-            <label className="flex flex-col gap-3 text-xs uppercase tracking-[0.16em] text-white/50">
-              Email
-              <input
-                required
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                className="border-b border-white/25 bg-transparent pb-3 text-base normal-case tracking-normal text-white outline-none transition-colors placeholder:text-white/25 focus:border-white"
-                placeholder="you@company.com"
-              />
-            </label>
+      <div className="site-container grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+        <div className="flex flex-col justify-between gap-10">
+          <div>
+            <p
+              id="contact-heading"
+              className="text-[clamp(2.75rem,5.4vw,4.4rem)] font-light leading-[1.02] tracking-tight text-white"
+            >
+              <TextScramble>
+                Let&apos;s build something worth looking at.
+              </TextScramble>
+            </p>
+            <p className="mt-6 max-w-sm text-base leading-relaxed text-white/50">
+              Tell us what you&apos;re building, where it needs to go, and what
+              should feel different when it gets there.
+            </p>
           </div>
 
-          <label className="flex flex-col gap-3 text-xs uppercase tracking-[0.16em] text-white/50">
-            Company / project
+          <ul className="text-white">
+            {PROMISES.map((promise) => (
+              <li key={promise} className="border-t border-white/15 py-3">
+                {promise}
+              </li>
+            ))}
+          </ul>
+
+          <div>
+            <div className="flex items-center gap-4">
+              <img
+                src={MANAGER.src}
+                alt={MANAGER.name}
+                loading="lazy"
+                className="h-16 w-16 rounded-full bg-white/10 object-cover grayscale"
+              />
+              <div>
+                <p className="text-white">{MANAGER.name}</p>
+                <p className="text-sm text-white/50">{MANAGER.role}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2 text-sm text-white">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="rounded-full border border-white/20 px-4 py-2.5 transition-colors hover:border-white"
+              >
+                {copied ? "Email copied" : `Copy ${CONTACT_EMAIL}`}
+              </button>
+              {BOOKING_URL && (
+                <a
+                  href={BOOKING_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full border border-white/20 px-4 py-2.5 transition-colors hover:border-white"
+                >
+                  Book a call
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="relative grid content-start gap-7 rounded-[28px] rounded-br-none bg-[#f4f4f1] px-6 pt-7 sm:grid-cols-2 md:px-11 md:pt-11"
+        >
+          <p className="text-2xl tracking-tight text-black sm:col-span-2 md:text-3xl">
+            Tell us about your project
+          </p>
+
+          <label className={fieldLabel}>
+            Name
+            <input
+              required
+              name="name"
+              autoComplete="name"
+              value={form.name}
+              onChange={handleChange}
+              className={fieldInput}
+              placeholder="Your name"
+            />
+          </label>
+
+          <label className={fieldLabel}>
+            Email
+            <input
+              required
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={handleChange}
+              className={fieldInput}
+              placeholder="you@company.com"
+            />
+          </label>
+
+          <label className={`${fieldLabel} sm:col-span-2`}>
+            Company or project
             <input
               name="company"
               value={form.company}
               onChange={handleChange}
-              className="border-b border-white/25 bg-transparent pb-3 text-base normal-case tracking-normal text-white outline-none transition-colors placeholder:text-white/25 focus:border-white"
+              className={fieldInput}
               placeholder="What are we building?"
             />
           </label>
 
-          <label className="flex flex-col gap-3 text-xs uppercase tracking-[0.16em] text-white/50">
+          <fieldset className="min-w-0 sm:col-span-2">
+            <legend className="mb-3 text-sm text-black">
+              What do you need?
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {SERVICES.map((service) => (
+                <Chip
+                  key={service}
+                  label={service}
+                  selected={form.services.includes(service)}
+                  onClick={() => handleServiceToggle(service)}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="min-w-0 sm:col-span-2">
+            <legend className="mb-3 text-sm text-black">Budget in USD</legend>
+            <div className="flex flex-wrap gap-2">
+              {BUDGETS.map((budget) => (
+                <Chip
+                  key={budget}
+                  label={budget}
+                  selected={form.budget === budget}
+                  onClick={() =>
+                    update({ budget: form.budget === budget ? "" : budget })
+                  }
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <label className={`${fieldLabel} sm:col-span-2`}>
             A little context
             <textarea
               required
               name="project"
               value={form.project}
               onChange={handleChange}
-              rows="4"
-              className="resize-y border-b border-white/25 bg-transparent pb-3 text-base normal-case tracking-normal text-white outline-none transition-colors placeholder:text-white/25 focus:border-white"
+              rows="3"
+              className={`${fieldInput} resize-y`}
               placeholder="Tell us about the opportunity"
             />
           </label>
 
-          <fieldset className="flex flex-col gap-4">
-            <legend className="text-xs uppercase tracking-[0.16em] text-white/50">
-              Services you need
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {SERVICES.map((service) => (
-                <button
-                  key={service}
-                  type="button"
-                  aria-pressed={form.services.includes(service)}
-                  onClick={() => handleServiceToggle(service)}
-                  className={`rounded-full border px-4 py-2.5 text-sm transition-colors ${
-                    form.services.includes(service)
-                      ? "border-white bg-white text-black"
-                      : "border-white/20 text-white/70 hover:border-white/50"
-                  }`}
-                >
-                  {service}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <Motion.button
-              type="submit"
-              disabled={sending || form.services.length === 0}
-              data-blob
-              style={{ x: ctaMagnetic.x, y: ctaMagnetic.y }}
-              onPointerEnter={ctaMorph.onPointerEnter}
-              onPointerLeave={(event) => {
-                ctaMorph.onPointerLeave(event);
-                ctaMagnetic.onPointerLeave(event);
-              }}
-              onPointerMove={(event) => {
-                ctaMorph.onPointerMove(event);
-                ctaMagnetic.onPointerMove(event);
-              }}
-              className="group relative isolate flex items-center gap-6 overflow-hidden rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-tight text-black transition-colors hero-cta disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Motion.span
-                aria-hidden="true"
-                className="cta-morph"
-                style={{
-                  left: ctaMorph.left,
-                  top: ctaMorph.top,
-                  scale: ctaMorph.scale,
-                }}
-              />
-              <span className="relative z-[1]">
-                {sending ? "Sending..." : "Start a project"}
-              </span>
-
-              {!sending && (
-                <span className="relative z-[1] text-xl leading-none transition-transform group-hover:translate-x-1">
-                  →
-                </span>
+          <div className="-mr-6 flex flex-col-reverse items-end gap-3 sm:col-span-2 sm:flex-row sm:justify-between md:-mr-11">
+            <div className="self-start pb-5 text-sm text-black/60 sm:self-end">
+              {submitted ? (
+                <p role="status">Thanks. We&apos;ll be in touch soon.</p>
+              ) : error ? (
+                <p role="alert">Something went wrong. Please try again.</p>
+              ) : (
+                form.services.length === 0 && <p>Pick a service to send.</p>
               )}
-            </Motion.button>
+            </div>
 
-            {submitted && (
-              <p className="text-sm text-white/60" role="status">
-                Thanks. We&apos;ll be in touch soon.
-              </p>
-            )}
+            <div
+              className="relative shrink-0 rounded-tl-[30px] pl-3 pt-3"
+              style={{ background: NOTCH_BG }}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -top-6 right-0 h-6 w-6"
+                style={inverseCorner}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-6 bottom-0 h-6 w-6"
+                style={inverseCorner}
+              />
 
-            {error && (
-              <p className="text-sm text-white/60" role="alert">
-                Something went wrong. Please try again.
-              </p>
-            )}
+              <Motion.button
+                type="submit"
+                disabled={sending || form.services.length === 0}
+                data-blob
+                style={{ x: ctaMagnetic.x, y: ctaMagnetic.y }}
+                onPointerEnter={ctaMorph.onPointerEnter}
+                onPointerLeave={(event) => {
+                  ctaMorph.onPointerLeave(event);
+                  ctaMagnetic.onPointerLeave(event);
+                }}
+                onPointerMove={(event) => {
+                  ctaMorph.onPointerMove(event);
+                  ctaMagnetic.onPointerMove(event);
+                }}
+                className="group relative isolate flex items-center gap-6 overflow-hidden rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-tight text-black transition-colors hero-cta disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Motion.span
+                  aria-hidden="true"
+                  className="cta-morph"
+                  style={{
+                    left: ctaMorph.left,
+                    top: ctaMorph.top,
+                    scale: ctaMorph.scale,
+                  }}
+                />
+                <span className="relative z-[1]">
+                  {sending ? "Sending..." : "Start a project"}
+                </span>
+
+                {!sending && (
+                  <span className="relative z-[1] text-xl leading-none transition-transform group-hover:translate-x-1">
+                    →
+                  </span>
+                )}
+              </Motion.button>
+            </div>
           </div>
         </form>
       </div>

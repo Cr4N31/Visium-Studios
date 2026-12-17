@@ -16,7 +16,7 @@ function HeroCTA({ variant = "default" }) {
             Let&apos;s talk with our director Jace K.
           </p>
           <a
-            href="/call-page"
+            href="/startaproject"
             className="mt-2 inline-flex min-h-8 items-center justify-center rounded-md border border-black px-4 text-xs transition-colors hover:bg-[#0B0B0B] hover:text-white"
           >
             Book Call
@@ -41,7 +41,7 @@ function HeroCTA({ variant = "default" }) {
             </p>
           </div>
           <a
-            href="/call-page"
+            href="/startaproject"
             className="hero-curtain-cta group border border-2 border-[#0b0b0b] relative isolate flex h-10 items-center justify-center overflow-hidden rounded-md bg-[#F4F4F1] uppercase tracking-wide text-[#0B0B0B]"
           >
             <span

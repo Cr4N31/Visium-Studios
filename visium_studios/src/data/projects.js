@@ -143,6 +143,13 @@ const projects = [
     id: "01",
     slug: "rallow",
     title: "Rallow™",
+    // Rallow
+    metric: {
+      value: "+38%",
+      label: "online sales after relaunch",
+      direction: "up",
+    },
+
     subtitle: "Streetwear",
     featured: true,
     category: "Brand Identity",
@@ -342,6 +349,13 @@ const projects = [
     id: "02",
     slug: "horizona",
     title: "Horizona",
+
+    metric: {
+      value: "2.4×",
+      label: "qualified enquiries in 90 days",
+      direction: "up",
+    },
+
     subtitle: "",
     featured: true,
     category: "Brand Identity",

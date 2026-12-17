@@ -1,93 +1,178 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion as Motion } from "framer-motion";
+import {
+  motion as Motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import MagneticBlobLink from "../../shared/MagneticBlobLink";
 
 // Mock content. Move this into data/footer.js so it can be swapped later.
 const ctaData = {
-  background: "/assets/img/footer-bg.webp", // any image, it gets desaturated
-  to: "/call-page",
+  background: "/assets/img/bg.jfif", // any image, it gets desaturated
+  to: "/startaproject",
+  headline: ["Book a free call", "with our Director."],
+  intro:
+    "Tell us what you're building. We'll tell you how we'd approach it, no pitch deck required.",
   manager: {
-    name: "Jace k.",
-    avatar: "/assets/img/img.png",
+    name: "Jace Kayode",
+    role: "Director, Visiūm Studios",
+    avatar: "/assets/team/Jace O. Kayode.jpg",
+    status: "Taking on new projects",
   },
 };
 
+const EASE = [0.22, 1, 0.36, 1];
+
+// Headline: each word slides up out of its own mask.
+const headlineContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+};
+const headlineWord = {
+  hidden: { y: "115%" },
+  show: { y: "0%", transition: { duration: 0.95, ease: EASE } },
+};
+
+// Everything else: a single quiet rise.
+const rise = (delay = 0) => ({
+  hidden: { opacity: 0, y: 24 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, delay, ease: EASE },
+  },
+});
+
+function Arrow({ className = "" }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M4 12h15M13 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Footer() {
-  const { background, to, manager } = ctaData;
+  const { background, to, headline, intro, manager } = ctaData;
+  const footerRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  // Slow parallax on the backdrop as the footer scrolls into view.
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end start"],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
+
+  const initial = reduceMotion ? false : "hidden";
 
   return (
-    <footer className="relative isolate mt-12 overflow-hidden bg-neutral-950 text-white">
-      {/* monochrome backdrop: grayscale image over a soft gray glow */}
+    <footer
+      ref={footerRef}
+      className="relative isolate mt-12 overflow-hidden rounded-[28px] bg-[#0B0B0B] text-[#F4F4F1] md:rounded-[40px]"
+    >
+      {/* Backdrop: soft glow, grayscale image with parallax, then a scrim. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_70%_30%,#525252_0%,#171717_55%,#0a0a0a_100%)]"
       />
-      <img
-        src="/assets/img/bg.jfif"
-        alt=""
+      <Motion.div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 h-full w-full object-cover opacity-80 contrast-125 grayscale"
-      />
+        style={{ y: reduceMotion ? 0 : imageY }}
+        className="absolute inset-x-0 bottom-[-10%] top-[-10%] -z-10"
+      >
+        <img
+          src={background}
+          alt=""
+          className="h-full w-full object-cover opacity-70 contrast-125 grayscale"
+        />
+      </Motion.div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-transparent to-black/60"
+        className="absolute inset-0 -z-10 bg-gradient-to-b from-black/65 via-black/10 to-black/75"
       />
 
-      <div className="flex min-h-[80svh] flex-col justify-between gap-16 px-[var(--content-gutter)] py-8 md:py-10">
-        <p className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-neutral-300">
-          <span className="block h-2 w-2 rounded-full bg-white" />
-          Book a free call
-        </p>
+      <div className="flex min-h-[80svh] flex-col justify-between gap-20 px-6 py-8 md:px-12 md:py-12">
+        <Motion.p
+          variants={rise(0.2)}
+          initial={initial}
+          whileInView="show"
+          viewport={{ once: true, amount: 0.4 }}
+          className="max-w-[32ch] text-sm leading-relaxed text-[#F4F4F1]/70 md:text-base"
+        >
+          {intro}
+        </Motion.p>
 
-        <div className="grid items-end gap-10 md:grid-cols-[1fr_auto] md:gap-16">
-          <Motion.h2
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
+        <div className="grid items-end gap-12 md:grid-cols-[1fr_auto] md:gap-16">
+          <Motion.p
+            variants={headlineContainer}
+            initial={initial}
+            whileInView="show"
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-4xl text-[clamp(2.5rem,8vw,7.5rem)] font-normal leading-[0.95] tracking-[-0.04em]"
+            aria-label={headline.join(" ")}
+            className="max-w-4xl text-[clamp(2.75rem,8.5vw,7.5rem)] font-normal leading-[0.95] tracking-[-0.045em]"
           >
-            Book a free call with our Director.
-          </Motion.h2>
+            {headline.map((line) => (
+              <span key={line} aria-hidden="true" className="block">
+                {line.split(" ").map((word, index) => (
+                  // Descenders would be clipped by the mask, so the padding is
+                  // added and cancelled out with a negative margin.
+                  <span
+                    key={`${word}-${index}`}
+                    className="-mb-[0.14em] mr-[0.22em] inline-block overflow-hidden pb-[0.14em] align-bottom"
+                  >
+                    <Motion.span
+                      variants={headlineWord}
+                      className="inline-block"
+                    >
+                      {word}
+                    </Motion.span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </Motion.p>
 
           <Motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            variants={rise(0.45)}
+            initial={initial}
+            whileInView="show"
             viewport={{ once: true, amount: 0.4 }}
-            transition={{
-              duration: 0.9,
-              delay: 0.15,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="flex w-full max-w-sm flex-col gap-5 rounded-2xl bg-white p-5 text-black md:w-80"
+            className="w-full max-w-sm rounded-[28px] bg-[#F4F4F1] p-3 text-[#0B0B0B] shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:w-[22rem]"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 p-3">
               <img
                 src={manager.avatar}
                 alt={manager.name}
-                className="h-16 w-16 shrink-0 rounded-full bg-neutral-300 object-cover grayscale"
+                className="size-16 shrink-0 rounded-full bg-neutral-300 object-cover grayscale"
               />
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs uppercase tracking-[0.14em] text-neutral-500">
-                  Jace Kayode
-                </span>
-                <span className="text-lg leading-tight tracking-tight">
+                <span className="text-xl leading-tight tracking-tight">
                   {manager.name}
                 </span>
+                <span className="text-sm text-black/55">{manager.role}</span>
               </div>
             </div>
-
-            <Link
+            <MagneticBlobLink
               to={to}
-              className="group flex items-center justify-between rounded-full bg-[#0B0B0B] px-6 py-3 text-sm text-white transition-colors duration-300 hover:bg-neutral-800"
+              className="group relative flex items-center justify-between overflow-hidden rounded-full bg-[#0B0B0B] py-3 pl-6 pr-3 text-[15px] font-medium text-[#F4F4F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
             >
-              Book a free call
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              >
-                →
-              </span>
-            </Link>
+              <span className="relative">Book a free call</span>
+            </MagneticBlobLink>
           </Motion.div>
         </div>
       </div>
