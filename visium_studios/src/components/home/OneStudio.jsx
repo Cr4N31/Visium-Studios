@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion as Motion,
   useReducedMotion,
@@ -65,6 +65,8 @@ const PIECES = [
 ];
 
 const END = [320, 250, 0, 1.7];
+// Progress ring: sits just outside the assembled circle (r = 170).
+const RING = 184;
 const WHITE = [244, 244, 241];
 const INK = [11, 11, 11];
 
@@ -95,6 +97,7 @@ const PointerIcon = () => (
 
 function OneStudio() {
   const reduceMotion = useReducedMotion();
+  const [started, setStarted] = useState(false);
   const sectionRef = useRef(null);
   const pieceRefs = useRef([]);
   const nameRefs = useRef([]);
@@ -107,8 +110,9 @@ function OneStudio() {
   const numRefs = useRef([]);
   const pointerRefs = useRef([]);
   const ctaRef = useRef(null);
-  const hintRef = useRef(null);
-  const railRef = useRef(null);
+  const cueRef = useRef(null);
+  const arcRef = useRef(null);
+  const headRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -149,8 +153,6 @@ function OneStudio() {
       }
     });
 
-    if (ghostRef.current)
-      ghostRef.current.setAttribute("opacity", 1 - clamp(p / 0.6));
     if (usualStatusRef.current)
       usualStatusRef.current.style.opacity = 1 - clamp((p - 0.6) / 0.12);
     if (visiumStatusRef.current)
@@ -186,14 +188,27 @@ function OneStudio() {
       ctaRef.current.style.pointerEvents = cta > 0.5 ? "auto" : "none";
     }
 
-    // Scroll cue fades out once the user starts scrolling.
-    if (hintRef.current) hintRef.current.style.opacity = 1 - clamp(p / 0.05);
-    // Progress rail fills as the user scrolls through the section.
-    if (railRef.current) railRef.current.style.transform = `scaleY(${p})`;
+    // The cue in the middle clears out before the pieces reach it.
+    if (cueRef.current) cueRef.current.style.opacity = 1 - clamp(p / 0.14);
+
+    // The ring is the scroll indicator. It starts slightly drawn so the dot
+    // reads as "there is further to go".
+    const drawn = Math.max(p, 0.04);
+    if (arcRef.current)
+      arcRef.current.setAttribute("stroke-dashoffset", 1 - drawn);
+    if (headRef.current) {
+      const a = drawn * Math.PI * 2;
+      headRef.current.setAttribute("cx", 320 + RING * Math.sin(a));
+      headRef.current.setAttribute("cy", 250 - RING * Math.cos(a));
+    }
+    if (ghostRef.current)
+      ghostRef.current.setAttribute("opacity", 1 - clamp((p - 0.8) / 0.2));
   };
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    if (!reduceMotion) update(v);
+    if (reduceMotion) return;
+    update(v);
+    setStarted(v > 0.01);
   });
 
   useEffect(() => {
@@ -219,7 +234,7 @@ function OneStudio() {
             <HeaderTagline theme="dark">Why one studio</HeaderTagline>
           </h1>
           <p className="max-w-[14ch] text-[clamp(1.9rem,8vw,2.75rem)] font-medium leading-[0.92] tracking-[-0.02em] md:text-[clamp(2.5rem,5.5vw,5.5rem)]">
-            One studio instead of five vendors.
+            One studio. Five vendors.
           </p>
 
           <ol className="mt-4 md:mt-10">
@@ -299,112 +314,134 @@ function OneStudio() {
             </div>
           </div>
 
-          <svg
-            viewBox="0 0 640 520"
-            role="img"
-            aria-label="Five loose pieces of a circle drift together as you scroll until they form one complete circle"
-            className="block h-auto max-h-[36svh] w-full md:max-h-[70svh]"
-          >
-            <circle
-              ref={ghostRef}
-              cx="320"
-              cy="250"
-              r="150"
-              fill="none"
-              stroke="#5E5E5B"
-              strokeWidth="1.5"
-              strokeDasharray="3 7"
-            />
-            {PIECES.map((piece, i) => (
-              <path
-                key={piece.name}
-                ref={(el) => {
-                  pieceRefs.current[i] = el;
-                }}
-                d={piece.d}
-                fill={mix(piece.color, piece.color, 0)}
-                stroke="#0B0B0B"
-                strokeWidth="1.5"
-                transform={`translate(${piece.from[0]} ${piece.from[1]}) rotate(${piece.from[2]}) scale(${piece.from[3]})`}
-              />
-            ))}
-            <g textAnchor="middle" fontFamily="inherit">
-              {PIECES.map((piece, i) => (
-                <g key={piece.name}>
-                  <text
-                    ref={(el) => {
-                      nameRefs.current[i] = el;
-                    }}
-                    x={piece.labelFrom[0]}
-                    y={piece.labelFrom[1]}
-                    fontSize="14"
-                    fill="#F4F4F1"
-                  >
-                    {piece.name}
-                  </text>
-                  <text
-                    ref={(el) => {
-                      briefRefs.current[i] = el;
-                    }}
-                    x={piece.labelFrom[0]}
-                    y={piece.labelFrom[1] + 16}
-                    fontSize="11"
-                    fill="#B5B5B1"
-                  >
-                    {`Brief ${i + 1}`}
-                  </text>
-                </g>
-              ))}
-            </g>
-          </svg>
-        </div>
-
-        {!reduceMotion && (
-          <>
-            {/* Scroll cue: visible until the user starts scrolling */}
-            <div
-              ref={hintRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-linear-to-t from-[#0B0B0B] via-[#0B0B0B]/80 to-transparent pb-5 pt-10 text-[#F4F4F1]"
+          <div className="relative">
+            <svg
+              viewBox="0 0 640 520"
+              role="img"
+              aria-label="Five loose pieces of a circle drift together as you scroll until they form one complete circle"
+              className="block h-auto max-h-[36svh] w-full md:max-h-[70svh]"
             >
-              <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#F4F4F1]/80">
-                Scroll to explore
-              </span>
-              <Motion.svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
+              <circle
+                ref={ghostRef}
+                cx="320"
+                cy="250"
+                r={RING}
                 fill="none"
-                animate={{ y: [0, 6, 0], opacity: [1, 0.35, 1] }}
-                transition={{
-                  duration: 1.6,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                <path
-                  d="M6 9l6 6 6-6"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Motion.svg>
-            </div>
-
-            {/* Progress rail: shows the section is scroll-driven and how far along it is */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 hidden h-24 w-px -translate-y-1/2 bg-[#F4F4F1]/15 md:block"
-            >
-              <div
-                ref={railRef}
-                className="h-full w-full origin-top bg-[#F4F4F1]/70"
-                style={{ transform: "scaleY(0)" }}
+                stroke="#5E5E5B"
+                strokeWidth="1.5"
+                strokeDasharray="3 7"
               />
-            </div>
-          </>
-        )}
+              <circle
+                ref={arcRef}
+                cx="320"
+                cy="250"
+                r={RING}
+                fill="none"
+                stroke="#F4F4F1"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                pathLength="1"
+                strokeDasharray="1 1"
+                strokeDashoffset="0.96"
+                transform="rotate(-90 320 250)"
+              />
+              <circle ref={headRef} cx="366" cy="72" r="7" fill="#F4F4F1" />
+
+              {PIECES.map((piece, i) => (
+                // Until the first scroll, each piece leans toward the centre
+                // and falls back, hinting at what scrolling will do.
+                <Motion.g
+                  key={piece.name}
+                  animate={
+                    started || reduceMotion
+                      ? { x: 0, y: 0 }
+                      : {
+                          x: [0, (END[0] - piece.from[0]) * 0.07, 0],
+                          y: [0, (END[1] - piece.from[1]) * 0.07, 0],
+                        }
+                  }
+                  transition={
+                    started
+                      ? { duration: 0.3 }
+                      : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
+                  }
+                >
+                  <path
+                    ref={(el) => {
+                      pieceRefs.current[i] = el;
+                    }}
+                    d={piece.d}
+                    fill={mix(piece.color, piece.color, 0)}
+                    stroke="#0B0B0B"
+                    strokeWidth="1.5"
+                    transform={`translate(${piece.from[0]} ${piece.from[1]}) rotate(${piece.from[2]}) scale(${piece.from[3]})`}
+                  />
+                </Motion.g>
+              ))}
+              <g textAnchor="middle" fontFamily="inherit">
+                {PIECES.map((piece, i) => (
+                  <g key={piece.name}>
+                    <text
+                      ref={(el) => {
+                        nameRefs.current[i] = el;
+                      }}
+                      x={piece.labelFrom[0]}
+                      y={piece.labelFrom[1]}
+                      fontSize="14"
+                      fill="#F4F4F1"
+                    >
+                      {piece.name}
+                    </text>
+                    <text
+                      ref={(el) => {
+                        briefRefs.current[i] = el;
+                      }}
+                      x={piece.labelFrom[0]}
+                      y={piece.labelFrom[1] + 16}
+                      fontSize="11"
+                      fill="#B5B5B1"
+                    >
+                      {`Brief ${i + 1}`}
+                    </text>
+                  </g>
+                ))}
+              </g>
+            </svg>
+
+            {/* The directive sits in the empty middle the pieces are heading for */}
+            {!reduceMotion && (
+              <div
+                ref={cueRef}
+                className="pointer-events-none absolute left-1/2 top-[48%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center"
+              >
+                <p className="w-max max-w-[13ch] text-xs font-medium leading-tight md:text-lg">
+                  Scroll to see the difference
+                </p>
+                <Motion.svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  animate={{ y: [0, 5, 0] }}
+                  transition={{
+                    duration: 1.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  <path
+                    d="M12 5v14M6 13l6 6 6-6"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Motion.svg>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
