@@ -1,181 +1,154 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  motion as Motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import MagneticBlobLink from "../../shared/MagneticBlobLink";
+import { motion as Motion, useInView, useReducedMotion } from "framer-motion";
 
 // Mock content. Move this into data/footer.js so it can be swapped later.
 const ctaData = {
-  background: "/assets/img/bg.jfif", // any image, it gets desaturated
   to: "/startaproject",
-  headline: ["Book a free call", "with our Director."],
+  headline: ["Your seat", "is open."],
   intro:
-    "Tell us what you're building. We'll tell you how we'd approach it, no pitch deck required.",
+    "Tell us what you’re building. We’ll tell you how we’d approach it, no pitch deck required.",
+  action: "Book a free call",
   manager: {
     name: "Jace Kayode",
     role: "Director, Visiūm Studios",
     avatar: "/assets/team/Jace O. Kayode.jpg",
-    status: "Taking on new projects",
   },
 };
 
 const EASE = [0.22, 1, 0.36, 1];
+const CIRCLE = "aspect-square w-[clamp(8.5rem,19vw,15.5rem)] rounded-full";
 
-// Headline: each word slides up out of its own mask.
+// Headline: each line slides up out of its own mask.
 const headlineContainer = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.1 } },
 };
-const headlineWord = {
+const headlineLine = {
   hidden: { y: "115%" },
   show: { y: "0%", transition: { duration: 0.95, ease: EASE } },
 };
 
-// Everything else: a single quiet rise.
-const rise = (delay = 0) => ({
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, delay, ease: EASE },
-  },
-});
-
-function Arrow({ className = "" }) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d="M4 12h15M13 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+// Touch screens have no hover, so the seat fills once it is in view.
+function useTouchOnly() {
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: none)");
+    const sync = () => setTouch(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  return touch;
 }
 
 function Footer() {
-  const { background, to, headline, intro, manager } = ctaData;
-  const footerRef = useRef(null);
+  const { to, headline, intro, action, manager } = ctaData;
   const reduceMotion = useReducedMotion();
-
-  // Slow parallax on the backdrop as the footer scrolls into view.
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ["start end", "end start"],
-  });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
-
-  const initial = reduceMotion ? false : "hidden";
+  const seatsRef = useRef(null);
+  const seatsInView = useInView(seatsRef, { amount: 0.9 });
+  const touch = useTouchOnly();
+  const [engaged, setEngaged] = useState(false);
+  const joined = engaged || (touch && seatsInView);
 
   return (
-    <footer
-      ref={footerRef}
-      className="relative isolate mt-12 overflow-hidden rounded-[28px] bg-[#0B0B0B] text-[#F4F4F1] md:rounded-[40px]"
-    >
-      {/* Backdrop: soft glow, grayscale image with parallax, then a scrim. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_70%_30%,#525252_0%,#171717_55%,#0a0a0a_100%)]"
-      />
-      <Motion.div
-        aria-hidden="true"
-        style={{ y: reduceMotion ? 0 : imageY }}
-        className="absolute inset-x-0 bottom-[-10%] top-[-10%] -z-10"
-      >
-        <img
-          src={background}
-          alt=""
-          className="h-full w-full object-cover opacity-70 contrast-125 grayscale"
-        />
-      </Motion.div>
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-black/65 via-black/10 to-black/75"
-      />
-
-      <div className="flex min-h-[80svh] flex-col justify-between gap-20 px-6 py-8 md:px-12 md:py-12">
-        <Motion.p
-          variants={rise(0.2)}
-          initial={initial}
-          whileInView="show"
-          viewport={{ once: true, amount: 0.4 }}
-          className="max-w-[32ch] text-sm leading-relaxed text-[#F4F4F1]/70 md:text-base"
-        >
-          {intro}
-        </Motion.p>
-
-        <div className="grid items-end gap-12 md:grid-cols-[1fr_auto] md:gap-16">
-          <Motion.p
+    <footer className="mt-12 flex min-h-[80svh] flex-col justify-between bg-[#F4F4F1] text-[#0B0B0B]">
+      <div className="flex flex-1 flex-col items-start justify-center gap-12 px-[var(--content-gutter)] py-16 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-8">
+          <Motion.h2
             variants={headlineContainer}
-            initial={initial}
+            initial={reduceMotion ? false : "hidden"}
             whileInView="show"
             viewport={{ once: true, amount: 0.4 }}
             aria-label={headline.join(" ")}
-            className="max-w-4xl text-[clamp(2.75rem,8.5vw,7.5rem)] font-normal leading-[0.95] tracking-[-0.045em]"
+            className="text-[clamp(4rem,10vw,9rem)] font-medium leading-[0.9] tracking-[-0.045em]"
           >
             {headline.map((line) => (
-              <span key={line} aria-hidden="true" className="block">
-                {line.split(" ").map((word, index) => (
-                  // Descenders would be clipped by the mask, so the padding is
-                  // added and cancelled out with a negative margin.
-                  <span
-                    key={`${word}-${index}`}
-                    className="-mb-[0.14em] mr-[0.22em] inline-block overflow-hidden pb-[0.14em] align-bottom"
-                  >
-                    <Motion.span
-                      variants={headlineWord}
-                      className="inline-block"
-                    >
-                      {word}
-                    </Motion.span>
-                  </span>
-                ))}
+              // Padding stops the mask clipping descenders.
+              <span
+                key={line}
+                aria-hidden="true"
+                className="-mb-[0.14em] block overflow-hidden pb-[0.14em]"
+              >
+                <Motion.span variants={headlineLine} className="block">
+                  {line}
+                </Motion.span>
               </span>
             ))}
-          </Motion.p>
+          </Motion.h2>
+          <p className="max-w-[38ch] text-base leading-relaxed text-[#0B0B0B]/70 md:text-lg">
+            {intro}
+          </p>
+        </div>
+
+        <div
+          ref={seatsRef}
+          className="flex items-start gap-6 self-center lg:self-auto"
+        >
+          <figure className="flex flex-col items-center gap-5">
+            <img
+              src={manager.avatar}
+              alt={manager.name}
+              className={`${CIRCLE} bg-neutral-300 object-cover grayscale`}
+            />
+            <figcaption className="text-center text-sm leading-relaxed md:text-base">
+              {manager.name}
+              <span className="block text-[#0B0B0B]/60">{manager.role}</span>
+            </figcaption>
+          </figure>
 
           <Motion.div
-            variants={rise(0.45)}
-            initial={initial}
-            whileInView="show"
-            viewport={{ once: true, amount: 0.4 }}
-            className="w-full max-w-sm rounded-[28px] bg-[#F4F4F1] p-3 text-[#0B0B0B] shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:w-[22rem]"
+            aria-hidden="true"
+            animate={{ x: joined ? "-30%" : "0%" }}
+            transition={
+              reduceMotion ? { duration: 0 } : { duration: 0.6, ease: EASE }
+            }
+            className={`${CIRCLE} relative flex items-center justify-center border-2 text-3xl tracking-tight transition-colors duration-500 md:text-4xl ${
+              joined
+                ? "border-[#0B0B0B] bg-[#0B0B0B] text-[#F4F4F1]"
+                : "border-dashed border-[#0B0B0B]"
+            }`}
           >
-            <div className="flex items-center gap-4 p-3">
-              <img
-                src={manager.avatar}
-                alt={manager.name}
-                className="size-16 shrink-0 rounded-full bg-neutral-300 object-cover grayscale"
+            You
+            {!joined && !reduceMotion && (
+              <Motion.span
+                className="absolute inset-0 rounded-full border border-[#0B0B0B]"
+                animate={{ scale: [1, 1.25], opacity: [0.7, 0] }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                }}
               />
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xl leading-tight tracking-tight">
-                  {manager.name}
-                </span>
-                <span className="text-sm text-black/55">{manager.role}</span>
-              </div>
-            </div>
-            <MagneticBlobLink
-              to={to}
-              className="group relative flex items-center justify-between overflow-hidden rounded-full bg-[#0B0B0B] py-3 pl-6 pr-3 text-[15px] font-medium text-[#F4F4F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
-            >
-              <span className="relative">Book a free call</span>
-            </MagneticBlobLink>
+            )}
           </Motion.div>
         </div>
       </div>
+
+      <Link
+        to={to}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setEngaged(true)}
+        onPointerLeave={() => setEngaged(false)}
+        onFocus={() => setEngaged(true)}
+        onBlur={() => setEngaged(false)}
+        className="group flex items-center justify-between gap-6 bg-[#0B0B0B] px-[var(--content-gutter)] py-8 text-[clamp(2rem,5vw,4.25rem)] font-medium leading-none tracking-[-0.03em] text-[#F4F4F1] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-[#F4F4F1] md:py-11"
+      >
+        {action}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="size-10 shrink-0 transition-transform duration-500 group-hover:translate-x-3 motion-reduce:transition-none md:size-16"
+        >
+          <path
+            d="M3 12h17M13 5l7 7-7 7"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Link>
     </footer>
   );
 }

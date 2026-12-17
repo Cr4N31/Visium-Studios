@@ -96,7 +96,7 @@ function App() {
   );
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
   const showFloatingProjectCta =
-    !/^\/(contact|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
+    !/^\/(work|contact|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
       location.pathname,
     );
   const showFooter =
