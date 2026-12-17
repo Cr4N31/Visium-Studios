@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import InsightCover, { COVER_KEYS, TONE_KEYS } from "./InsightCover";
-import "./insights.css";
+import "./Insights.css";
 
 const shortDate = (iso) =>
   new Intl.DateTimeFormat("en-GB", {
