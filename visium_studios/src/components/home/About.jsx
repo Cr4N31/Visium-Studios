@@ -13,13 +13,13 @@ function About() {
       className="relative z-10 h-[300svh] bg-[#0B0B0B] text-white"
     >
       <div className="sticky top-0 flex h-svh items-center overflow-x-clip">
-        <div className="site-container min-w-0">
+        <div className="site-container text-center min-w-0">
           <ScrubText
-            as="p"
+            as="span"
             target={sectionRef}
             offset={["start start", "end end"]}
             finish={0.85}
-            className="mx-auto max-w-[36ch] text-center text-[clamp(1.75rem,3.4vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.03em]"
+            className="mx-auto max-w-[36ch] text-center text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal leading-[1.2] tracking-[-0.03em]"
           >
             {INTRO}
           </ScrubText>
