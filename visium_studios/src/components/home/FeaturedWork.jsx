@@ -108,7 +108,7 @@ function FeaturedWork() {
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: reduce ? 0 : 0.7, ease: "easeOut" }}
         >
-          <h2 className="text-xs text-[#F4F4F1]/75 font-light uppercase leading-none tracking-[0.16em] md:text-sm">
+          <h2 className="text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm">
             <HeaderTagline theme="dark">
               <TextScramble>Selected Work</TextScramble>
             </HeaderTagline>

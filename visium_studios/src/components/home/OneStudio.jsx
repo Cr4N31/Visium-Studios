@@ -215,7 +215,7 @@ function OneStudio() {
         } mx-auto grid max-w-[90rem] grid-cols-1 content-center gap-4 px-[var(--content-gutter)] pt-24 md:grid-cols-2 md:items-center md:gap-12 md:pt-28`}
       >
         <div>
-          <h1 className="mb-3 pl-1 text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F1]/60 md:mb-5">
+          <h1 className="mb-3 pl-1 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm md:mb-5">
             <HeaderTagline theme="dark">Why one studio</HeaderTagline>
           </h1>
           <p className="max-w-[14ch] text-[clamp(1.9rem,8vw,2.75rem)] font-medium leading-[0.92] tracking-[-0.02em] md:text-[clamp(2.5rem,5.5vw,5.5rem)]">

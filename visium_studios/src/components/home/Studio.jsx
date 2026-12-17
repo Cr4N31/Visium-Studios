@@ -120,7 +120,7 @@ function Studio() {
         {/* Header: tagline, big headline, supporting text on the right */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-[6vw]">
           <div>
-            <h1 className="mb-4 pl-1 text-xs font-light uppercase text-white/50 md:text-[13px]">
+            <h1 className="mb-4 pl-1 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm">
               <HeaderTagline theme="dark">
                 <TextScramble>{TAGLINE}</TextScramble>
               </HeaderTagline>

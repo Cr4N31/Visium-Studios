@@ -16,7 +16,7 @@ function StudioNotes() {
     <section className="bg-[#0B0B0B] px-[var(--content-gutter)] py-8 text-white md:py-10">
       <div className="mx-auto max-w-[90rem]">
         <header className="mb-10 md:mb-16">
-          <h2 className="mb-4 flex items-start gap-2 text-xs font-light uppercase leading-none tracking-[-0.02em] text-[#F4F4F1]/50 md:mb-5 md:text-sm">
+          <h2 className="mb-4 flex items-start gap-2 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm md:mb-5">
             <HeaderTagline theme="dark">
               <TextScramble>{LABEL}</TextScramble>
             </HeaderTagline>

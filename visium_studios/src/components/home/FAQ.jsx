@@ -172,8 +172,10 @@ function FAQ() {
       <div className="mx-auto grid max-w-[1240px] items-start gap-11 lg:grid-cols-[5fr_7fr] lg:gap-[72px]">
         {/* sticky left column */}
         <div className="lg:sticky lg:top-28">
-          <div className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em]">
-            <HeaderTagline theme="light" className="font-mono">FAQ</HeaderTagline>
+          <div className="flex items-center gap-2.5 font-mono text-xs font-light uppercase leading-none md:text-sm">
+            <HeaderTagline theme="light" className="font-mono">
+              FAQ
+            </HeaderTagline>
           </div>
           <p className="mb-6 mt-7 text-[clamp(44px,6vw,76px)] font-medium leading-[0.98] tracking-[-0.045em]">
             <TextScramble>Questions before you book.</TextScramble>

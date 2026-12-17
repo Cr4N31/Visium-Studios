@@ -51,7 +51,8 @@ function ResultCard({ project, active, onActivate, linkState }) {
       onFocus={onActivate}
     >
       <ProjectZoomLink
-        to={`/work/${project.slug}`}
+        //to={`/work/${project.slug}`}
+        to={"/work"}
         state={linkState}
         image={imageSrc}
         alt={project.title}
@@ -244,7 +245,8 @@ function ResultCard({ project, active, onActivate, linkState }) {
         )}
 
         <MagneticBlobLink
-          to={`/work/${project.slug}`}
+          //to={`/work/${project.slug}`}
+          to={"/work"}
           state={linkState}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#0B0B0B] py-3.5 text-sm font-semibold text-[#F4F4F1] transition-colors hover:bg-black active:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0B]"
         >

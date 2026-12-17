@@ -457,7 +457,7 @@ export default function Options({ bookHref = "/startaproject", onBook }) {
       <div className="relative z-[1] mx-auto max-w-[1320px] px-5 py-24 min-[961px]:px-8 min-[961px]:py-40">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-8 min-[961px]:mb-[72px]">
           <div>
-            <h1 className="m-0 mb-5 text-[13px] uppercase font-light text-[#9a9aa2]">
+            <h1 className="m-0 mb-5 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm">
               <HeaderTagline theme="dark">Ways to work with us</HeaderTagline>
             </h1>
             <p
