@@ -1,7 +1,8 @@
 // src/App.jsx
 import { useEffect, useRef, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { CurtainNavigationProvider } from "./context/CurtainNavigationContext";
+import Privacy from "./pages/Privacy";
 import Header from "./shared/Header";
 import Footer from "./shared/Footer";
 import FloatingProjectCta from "./shared/FloatingProjectCta";
@@ -32,6 +33,7 @@ import SmoothScroll from "./components/motion/SmoothScroll";
 import Intro from "./components/motion/Intro";
 import AOS from "aos";
 import "aos/dist/aos.css";
+import ConsentBanner from "./components/ConsentBanner";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -96,7 +98,7 @@ function App() {
   );
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
   const showFloatingProjectCta =
-    !/^\/(work|contact|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
+    !/^\/(work|contact|privacy|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
       location.pathname,
     );
   const showFooter =
@@ -155,6 +157,7 @@ function App() {
                 <Route path="/insights" element={<Insights />} />
                 <Route path="/insights/:slug" element={<InsightArticle />} />
                 <Route path="/contact" element={<ContactSection />} />
+                <Route path="/privacy" element={<Privacy />} />
                 <Route path="/startaproject" element={<StartAProject />} />
                 <Route path="/work/:slug" element={<CaseStudy />} />
 
@@ -188,8 +191,10 @@ function App() {
                   element={<ArtDirection />}
                 />
                 <Route path="/branding/positioning" element={<Positioning />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </div>
+            <ConsentBanner />
             {isHomePage && showFooter && (
               <div aria-hidden="true" className="h-[100dvh]" />
             )}

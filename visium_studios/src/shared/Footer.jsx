@@ -9,6 +9,10 @@ import {
 import useTouch from "../components/motion/useTouch";
 
 import footer_img from "/assets/logo/fullWhite.png";
+import { CONSENT_ACTIVE } from "../lib/consent";
+
+// Shown in production only once an ads or analytics ID is set; always in dev
+const SHOW_COOKIE_SETTINGS = CONSENT_ACTIVE || import.meta.env.DEV;
 
 // Flip these to true when you are ready to bring the columns back
 const SHOW_BRANDING = false;
@@ -517,12 +521,21 @@ function Footer({ fixed = false, revealRef = null }) {
           <p className={`mt-2 text-sm ${themeClasses.muted}`}>
             © {new Date().getFullYear()} Visiūm Studios™
           </p>
-          <a
-            href="#"
+          <Link
+            to="/privacy"
             className={`mt-3 block text-sm transition-opacity hover:opacity-60 ${themeClasses.soft}`}
           >
-            Privacy & Cookies
-          </a>
+            Privacy Policy
+          </Link>
+          {SHOW_COOKIE_SETTINGS && (
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-consent"))}
+              className={`mt-1 block text-sm transition-opacity hover:opacity-60 ${themeClasses.soft}`}
+            >
+              Cookie settings
+            </button>
+          )}
         </div>
 
         {/* Contact */}
