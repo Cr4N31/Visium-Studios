@@ -316,7 +316,7 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
     <section
       id="services"
       data-floating-cta-suppress
-      className="relative rounded-t-[2rem] border-t border-white/10 bg-[#0B0B0B] py-8 text-white shadow-[0_-40px_80px_rgba(0,0,0,0.7)] md:rounded-t-[3rem] md:py-12"
+      className="relative mt-24 rounded-t-[2rem] border-t border-white/10 bg-[#0B0B0B] py-12 text-white shadow-[0_-40px_80px_rgba(0,0,0,0.7)] md:rounded-t-[3rem] md:py-12"
     >
       {/* Header: same pattern as the other sections.
           Big left title, supporting text on the right. */}

@@ -9,22 +9,19 @@ import {
 /**
  * Stacks a section over the previous one.
  *
- * `under` stays pinned once its bottom edge reaches the bottom of the screen
- * (it can be taller than the viewport, so it pins by its bottom, not its top),
- * and the children scroll up over it. While it is being covered, the pinned
- * section settles back a little: slightly smaller and dimmer.
+ * `under` pins once its bottom edge reaches the bottom of the screen, then
+ * stays completely still while the user scrolls through `gap`. Only after
+ * that does `children` start rising over it.
  *
- *   <StackUnder under={<Process />}>
+ *   <StackUnder under={<Process />} gap="100vh">
  *     <Services />
  *   </StackUnder>
  */
-export default function StackUnder({ under, children }) {
+export default function StackUnder({ under, children, gap = "100vh" }) {
   const reduce = useReducedMotion();
   const stickyRef = useRef(null);
   const overRef = useRef(null);
 
-  // Sticky `top` = viewport height - section height (negative when taller),
-  // so the section pins when its bottom meets the bottom of the screen.
   useLayoutEffect(() => {
     const el = stickyRef.current;
     if (!el) return;
@@ -41,8 +38,6 @@ export default function StackUnder({ under, children }) {
     };
   }, []);
 
-  // 0 = the covering section's top edge is at the bottom of the screen,
-  // 1 = it has reached the top.
   const { scrollYProgress } = useScroll({
     target: overRef,
     offset: ["start end", "start start"],
@@ -60,6 +55,14 @@ export default function StackUnder({ under, children }) {
           {under}
         </motion.div>
       </div>
+
+      {/* Dead scroll zone: the pinned section holds still while this passes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none"
+        style={{ height: gap }}
+      />
+
       <div ref={overRef} className="relative z-10">
         {children}
       </div>
