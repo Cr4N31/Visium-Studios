@@ -77,11 +77,10 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
             <HowWeWork />
           </div>*/}
 
-          <StackUnder under={<Process />}>
-            <Services
-              onFloatingCtaVisibilityChange={onServiceCtaVisibilityChange}
-            />
-          </StackUnder>
+          <Process />
+          <Services
+            onFloatingCtaVisibilityChange={onServiceCtaVisibilityChange}
+          />
 
           <ProcessAnimation />
           <Options />
