@@ -60,6 +60,8 @@ function tokenise(children) {
  * target  optional ref to a different element to track. Use this when the
  *         text is sticky/pinned inside a taller wrapper, since a pinned
  *         element's own position never changes
+ * start   progress (0 to 1) at which the first word begins to light. Use it
+ *         to run several ScrubText blocks one after another
  * finish  progress (0 to 1) at which every word is fully lit. Progress holds
  *         at full brightness after this point
  * smooth  true = run progress through a light spring
@@ -72,6 +74,7 @@ function ScrubText({
   page = false,
   pageDistance = 240,
   target,
+  start = 0,
   finish = 0.9,
   smooth = true,
 }) {
@@ -88,8 +91,9 @@ function ScrubText({
   const pageProgress = useTransform(scrollY, [0, pageDistance], [0, 1]);
   const raw = page ? pageProgress : scrollYProgress;
 
-  // Remap so words are fully lit at `finish`; useTransform clamps, so it holds at 1 after
-  const remapped = useTransform(raw, [0, finish], [0, 1]);
+  // Remap so words begin lighting at `start` and are fully lit at `finish`;
+  // useTransform clamps, so it holds at 0 before and 1 after
+  const remapped = useTransform(raw, [start, finish], [0, 1]);
   const springed = useSpring(remapped, SPRING);
   const progress = smooth ? springed : remapped;
 

@@ -16,13 +16,14 @@ function About() {
       ref={sectionRef}
       className="relative z-10 h-[300svh] bg-[#0B0B0B] text-white"
     >
-      <div className="sticky top-0 flex h-svh text-left md:text-center items-center overflow-x-clip">
-        <div className="site-container flex min-w-0 flex-col gap-[0.9em] ">
+      <div className="sticky top-0 flex h-svh items-center overflow-x-clip">
+        <div className="site-container flex min-w-0 flex-col gap-[0.9em] text-center">
           <ScrubText
             as="p"
             target={sectionRef}
             offset={["start start", "end end"]}
-            finish={0.45}
+            start={0}
+            finish={0.35}
             className={scrubClass}
           >
             {INTRO_A}
@@ -31,6 +32,7 @@ function About() {
             as="p"
             target={sectionRef}
             offset={["start start", "end end"]}
+            start={0.35}
             finish={0.85}
             className={scrubClass}
           >

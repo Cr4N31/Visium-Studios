@@ -161,7 +161,7 @@ function Process() {
   return (
     // overflow-x-clip hides the sideways offset without creating a scroll
     // container (overflow-hidden would break sticky elements elsewhere).
-    <section className="overflow-x-clip bg-[#0B0B0B] py-10 text-[#F4F4F1] md:py-16">
+    <section className="overflow-x-clip bg-[#0B0B0B] pb-32 pt-10 text-[#F4F4F1] md:pb-64 md:pt-16">
       <div className="site-container">
         <div className="mb-12 grid grid-cols-1 items-start gap-8 md:mb-16 md:grid-cols-2 md:items-center md:gap-12">
           <motion.div
