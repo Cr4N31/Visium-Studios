@@ -5,7 +5,8 @@ export const ADS_ID = import.meta.env.VITE_GADS_ID;
 export const GA_ID = import.meta.env.VITE_GA_ID;
 export const HAS_ADS = !!ADS_ID;
 export const HAS_ANALYTICS = !!GA_ID;
-export const CONSENT_ACTIVE = HAS_ADS || HAS_ANALYTICS;
+export const CONSENT_ACTIVE =
+  HAS_ADS || HAS_ANALYTICS || import.meta.env.VITE_SHOW_BANNER === "true";
 
 export const gpcOn = () =>
   typeof navigator !== "undefined" && navigator.globalPrivacyControl === true;
