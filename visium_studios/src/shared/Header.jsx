@@ -648,11 +648,15 @@ function MenuOverlay({
                       if (link.name === "Services") {
                         return (
                           <motion.div key={link.href} variants={itemVariants}>
-                            <button
-                              type="button"
+                            <a
+                              href={link.href}
+                              role="button"
                               data-blob
                               aria-expanded={servicesOpen}
-                              onClick={() => setServicesOpen((v) => !v)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setServicesOpen((v) => !v);
+                              }}
                               className={rowClass}
                             >
                               {link.name}
@@ -674,7 +678,7 @@ function MenuOverlay({
                                   strokeLinejoin="round"
                                 />
                               </svg>
-                            </button>
+                            </a>
                             <AnimatePresence initial={false}>
                               {servicesOpen && (
                                 <motion.div
@@ -728,8 +732,8 @@ function MenuOverlay({
                     onClick={(e) => handleNavClick(e, "/contact")}
                     className={`mt-2 flex items-center justify-between rounded-[12px] border px-4 py-3 text-sm transition-colors ${
                       inverted
-                        ? "border-black/25 hover:bg-black hover:text-white"
-                        : "border-white/30 hover:bg-white hover:text-black"
+                        ? "border-white/30 bg-[#0B0B0B] hover:bg-white text-white"
+                        : "border-black/25 bg-[#F4F4F1] hover:bg-black text-black"
                     }`}
                   >
                     Book a free call
