@@ -76,18 +76,34 @@ const HOME_SERVICES = {
 // variant    = shuffle | deck | marquee | float | orbit | fan
 // reverse    = flip the image order (lets two cards share one capability)
 const SERVICE_STACK = {
-  "visual-systems": { capability: "brand", variant: "marquee", reverse: true },
-  "brand-identity": { capability: "brand", variant: "fan" },
-  "web-design": { capability: "digital", variant: "marquee", reverse: true },
-  "web-development": { capability: "development", variant: "orbit" },
-  "motion-3d": { capability: "motion", variant: "deck" },
-  "product-design": { capability: "product", variant: "deck" },
+  "visual-systems": {
+    capability: "strategy-identity",
+    variant: "marquee",
+    reverse: true,
+  },
+  "brand-identity": { capability: "design", variant: "fan" },
+  "web-design": {
+    capability: "websites-apps",
+    variant: "marquee",
+    reverse: true,
+  },
+  "web-development": { capability: "motion-3d-video", variant: "orbit" },
+  // Photo & Content and Social & Growth have no images of their own yet.
+  // These borrow existing work so the cards still animate. Swap to
+  // "photo-content" / "social-growth" once you add images to slctdWrk.
+  "motion-3d": { capability: "strategy-identity", variant: "deck" },
+  "product-design": { capability: "design", variant: "deck", reverse: true },
 };
 
 function stackFor(slug) {
   const cfg = SERVICE_STACK[slug];
   const cap = capabilities.find((c) => c.id === cfg?.capability);
-  if (!cfg || !cap) return null;
+  if (!cap && import.meta.env.DEV) {
+    console.warn(
+      `Services: no capability "${cfg?.capability}" for "${slug}". Check SERVICE_STACK against data/capabilitiesPage.js.`,
+    );
+  }
+  if (!cfg || !cap || cap.slctdWrk.length === 0) return null;
   const images = cfg.reverse ? [...cap.slctdWrk].reverse() : cap.slctdWrk;
   return { variant: cfg.variant, images };
 }
