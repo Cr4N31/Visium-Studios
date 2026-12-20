@@ -18,6 +18,14 @@ const team = [
     ],
   },
   {
+    name: "Chioma Okoye",
+    role: "Social & Client experience manager",
+    roleShort: "Social & CEM",
+    bio: "Looks after social channels and makes every client touchpoint feel considered.",
+    image: "/assets/team/Chioma Okoye.jpg",
+    disciplines: ["motion", "video"],
+  },
+  {
     name: "Kenechukwu Godswill",
     role: "Studio operations lead",
     roleShort: "Studio Lead",
@@ -39,14 +47,6 @@ const team = [
     bio: "Finds the positioning and story that make a brand clear and memorable.",
     image: "/assets/team/Gold Wuraola.jpg",
     disciplines: ["strategy", "brand"],
-  },
-  {
-    name: "Chioma Okoye",
-    role: "Social & Client experience manager",
-    roleShort: "Social & CEM",
-    bio: "Looks after social channels and makes every client touchpoint feel considered.",
-    image: "/assets/team/Chioma Okoye.jpg",
-    disciplines: ["motion", "video"],
   },
   {
     name: "Wisdom Chukwu",
