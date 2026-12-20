@@ -7,7 +7,7 @@ import { bookingCallPath } from "../../shared/bookingCallPath";
 const ease = [0.22, 1, 0.36, 1];
 
 // ---- Conversion config: edit here ----------------------------------------
-const CALL_PATH = "/startaproject";
+const CALL_PATH = "https://cal.com/jacekayode/30min";
 const TRUST_LINE = "Reply within 1 business day";
 // ---------------------------------------------------------------------------
 

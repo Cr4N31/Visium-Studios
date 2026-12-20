@@ -54,7 +54,7 @@ function getStageLengths(svg) {
 
 // Icons are matched to STAGES by index.
 const Icons = [
-  // Strategy
+  // Discover
   () => (
     <>
       <circle cx="0" cy="-8" r="22" fill={F} />
@@ -142,7 +142,7 @@ const Icons = [
       </text>
     </>
   ),
-  // Launch & grow
+  // Launch & Care
   () => (
     <g transform="rotate(40)">
       <path d="M0-44c16 12 18 34 14 56h-28c-4-22-2-44 14-56z" fill={F} />
@@ -168,8 +168,8 @@ const STAGES = [
   {
     x: 780,
     y: 320,
-    label: "Strategy",
-    sub: "We clarify who you serve, what you offer and what to build first.",
+    label: "Discover",
+    sub: "We learn the business, the audience and what has to change, then agree one plan.",
   },
   {
     x: 220,
@@ -181,7 +181,7 @@ const STAGES = [
     x: 780,
     y: 1360,
     label: "Design",
-    sub: "We design the website, product and campaign assets from that system.",
+    sub: "We turn the identity into the layouts, interfaces and assets people actually use.",
   },
   {
     x: 220,
@@ -192,10 +192,13 @@ const STAGES = [
   {
     x: 780,
     y: 2400,
-    label: "Launch & grow",
-    sub: "We launch, then stay on to maintain, improve and create every month.",
+    label: "Launch & Care",
+    sub: "We launch, then stay on to maintain, improve and keep producing every month.",
   },
 ];
+
+// "Step 01" … "Step 05"
+const stepLabel = (i) => `Step ${String(i + 1).padStart(2, "0")}`;
 
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(
@@ -426,7 +429,7 @@ function ProcessAnimation() {
       }}
     >
       <MotionLink
-        to="/startaproject"
+        to="https://cal.com/jacekayode/30min"
         data-blob
         style={{ x: magnetic.x, y: magnetic.y }}
         onPointerEnter={morph.onPointerEnter}
@@ -550,7 +553,7 @@ function ProcessAnimation() {
                     fillOpacity=".6"
                     fontFamily="ui-monospace, Menlo, monospace"
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    {stepLabel(i)}
                   </text>
                   <text
                     x={tx}
@@ -641,7 +644,7 @@ function ProcessAnimation() {
                   </span>
                   <div>
                     <p className="font-mono text-xs text-[#F4F4F1]/60">
-                      {String(i + 1).padStart(2, "0")}
+                      {stepLabel(i)}
                     </p>
                     <h4 className="mt-1 text-[28px] font-medium leading-none tracking-[-0.02em]">
                       {s.label}

@@ -5,8 +5,8 @@ import ScrubText from "../../shared/ScrubText";
 const SERVICES = {
   strategy:
     "Positioning, naming and direction that give the work a reason to exist.",
-  identity: "Logos, type and systems that hold together on every surface.",
-  digital: "Sites and products built to the same standard as the brand.",
+  design: "Logos, type and systems that hold together on every surface.",
+  development: "Sites and products built to the same standard as the brand.",
   motion:
     "Motion and post production that carry the idea past the first frame.",
 };
@@ -58,7 +58,7 @@ function BookPill({ href }) {
   );
 }
 
-function StudioHeader({ bookHref = "/contact" }) {
+function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
   const [active, setActive] = useState(null);
   const svc = (name) => (
     <ServiceWord name={name} active={active} onActive={setActive} />
@@ -93,18 +93,16 @@ function StudioHeader({ bookHref = "/contact" }) {
         </div>
       </div>
 
-      {/* Centered services line with hover captions */}
+      {/* Centered statement with hover captions */}
       <div className="mx-auto mt-32 max-w-2xl text-center md:mt-52">
         <ScrubText
           as="p"
           className="text-2xl leading-snug tracking-[-0.03em] md:text-4xl"
         >
-          We bring clarity to ambition through {svc("strategy")}, give it form
-          through {svc("identity")} and {svc("digital")}, and make it move
-          through {svc("motion")}. We also work closely, think across
-          disciplines and stay involved from the first question to the final
-          detail. The result is more than a set of assets: it is a visual system
-          built to move a business forward.
+          Most good ideas get lost in the handoffs between {svc("strategy")},{" "}
+          {svc("design")}, {svc("development")} and {svc("motion")}. At Visiūm
+          those are one team. The people who shape the idea also build, shoot
+          and launch it, from the first question to the final detail.
         </ScrubText>
 
         {/* Caption: discipline name above its description, fixed height so nothing jumps */}

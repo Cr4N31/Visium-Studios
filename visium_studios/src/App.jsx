@@ -98,7 +98,7 @@ function App() {
   );
   const isServiceDetailPage = /^\/services\/[^/]+\/?$/.test(location.pathname);
   const showFloatingProjectCta =
-    !/^\/(work|contact|privacy|startaproject|call-page|projectbriefform|booking-call-form)\/?$/i.test(
+    !/^\/(work|contact|privacy|startaproject|call-page|projectbriefform|booking-call-form|capabilities\/[^/]+)\/?$/i.test(
       location.pathname,
     );
   const showFooter =
@@ -195,16 +195,7 @@ function App() {
               </Routes>
             </div>
             <ConsentBanner />
-            {isHomePage && showFooter && (
-              <div aria-hidden="true" className="h-[100dvh]" />
-            )}
-            {showFooter && (
-              <Footer
-                inverted={false}
-                fixed={isHomePage}
-                revealRef={isHomePage ? mainRef : null}
-              />
-            )}
+            {showFooter && <Footer inverted={false} />}
           </div>
         </>
       </CurtainNavigationProvider>

@@ -3,16 +3,29 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { motion as Motion, useReducedMotion } from "framer-motion";
 import { capabilities } from "../data/capabilitiesPage";
 import MagneticBlobLink from "../shared/MagneticBlobLink";
-import { bookingCallPath } from "../shared/bookingCallPath";
 
 const ease = [0.22, 1, 0.36, 1];
 
-// Optional one-line notes shown after each deliverable, keyed by the exact
-// string in `item.does`. Anything without a note renders as a name only.
+const CAL_URL = "https://cal.com/jacekayode/30min";
+
+const CTA_CLASS =
+  "inline-flex items-center rounded-full border border-[#0B0B0B] bg-[#0B0B0B] px-6 py-3 text-sm font-semibold text-[#F4F4F1] transition-colors hover:bg-transparent hover:text-[#0B0B0B]";
+
+// Old slugs keep working and land on the new pages.
+const LEGACY_SLUGS = {
+  brand: "strategy-identity",
+  digital: "design",
+  product: "design",
+  development: "websites-apps",
+  motion: "motion-3d-video",
+};
+
+// Long-form copy, keyed by section id (or block id for Design's two blocks).
+// Sections without an entry (Photo & Content, Social & Growth) simply skip
+// this part of the page. The short paragraph shown in the hero comes from
+// `what` in the data file.
 const capabilityStories = {
-  brand: {
-    intro:
-      "A brand is the set of choices that makes a business feel distinct, credible and consistent. We define those choices and turn them into a system your team can use.",
+  "strategy-identity": {
     lead: "What does a brand have to do once the business around it starts to change?",
     challenge:
       "As a business grows, its identity can stop reflecting its ambition. When imagery, type and tone change from one touchpoint to the next, the brand gets harder to recognize, and the team is left making disconnected decisions without a clear standard.",
@@ -22,15 +35,12 @@ const capabilityStories = {
       "The result is a brand people can recognize and a team can use with confidence. A clear system brings consistency without making every expression look the same.",
     workIntro: "Look beyond the logo. The work covers four areas:",
     notes: {
-      "Identity systems": "Logo, type, colour and imagery.",
+      "Brand identity": "Logo, type, colour and imagery.",
       "Brand strategy": "Positioning and audience.",
       "Art direction": "Visual rules for every channel.",
-      "Campaign systems": "Launch and ongoing assets.",
     },
   },
-  digital: {
-    intro:
-      "A website has to do more than look like the brand. It needs to make the offer clear, help people find their way and make every interaction feel considered.",
+  "web-digital": {
     lead: "What does a visitor need to understand in the first few seconds on your site?",
     challenge:
       "A visitor arrives with a question, often before they know much about the business. If the message is buried, the route through the site is confusing, or the design could belong to anyone, that first moment creates friction instead of understanding. A polished page alone cannot fix a confused experience.",
@@ -42,9 +52,7 @@ const capabilityStories = {
       "The visual language carries from the first impression into structure, content and the small interactions that guide people through. The work covers:",
     notes: {},
   },
-  product: {
-    intro:
-      "Product design is felt in the moments people repeat: finding a feature, completing a task and knowing what will happen next. Clarity has to hold up as the product grows.",
+  "apps-products": {
     lead: "What keeps a product easy to use as it grows?",
     challenge:
       "As new features accumulate, familiar tasks can become buried beneath more choices and inconsistent patterns. People have to stop and work out where to go or what a control will do. Adding capability without improving the experience can make a product feel more powerful to its makers and less usable to the people who rely on it.",
@@ -56,9 +64,7 @@ const capabilityStories = {
       "The interface and its underlying patterns work as one: familiar enough for repeated use, clear enough to make complex tasks manageable. The work covers:",
     notes: {},
   },
-  motion: {
-    intro:
-      "A brand does not stop at a still image. The way it moves (its pace, transitions and gestures) can make its character recognizable in a different way.",
+  "motion-3d-video": {
     lead: "What should a brand's movement say about it?",
     challenge:
       "When motion is added as an effect after the design is finished, it can feel disconnected from the identity or distract from the message. A fast reveal, a slow transition and a looping graphic each set a different tone, and without a shared point of view those moments make the brand feel inconsistent.",
@@ -70,9 +76,7 @@ const capabilityStories = {
       "The timing, transitions and gestures give movement a recognizable voice rather than treating it as decoration. The work covers:",
     notes: {},
   },
-  development: {
-    intro:
-      "The final experience is the design people actually use, not the mockup. Development keeps the idea intact as it becomes a responsive, working product.",
+  "websites-apps": {
     lead: "What happens to a design on the way to a working product?",
     challenge:
       "A visual detail can be easy to approve in a static layout and difficult to preserve across screen sizes, browsers and real interactions. When development begins after design is considered finished, small compromises accumulate: the intended rhythm disappears, behavior feels bolted on and what ships no longer feels like the original idea.",
@@ -183,13 +187,24 @@ function CapabilityDetail() {
     window.scrollTo(0, 0);
   }, [slug]);
 
+  if (LEGACY_SLUGS[slug]) {
+    return <Navigate to={`/capabilities/${LEGACY_SLUGS[slug]}`} replace />;
+  }
   if (!item) return <Navigate to="/capabilities" replace />;
 
   const index = capabilities.indexOf(item);
-  const story = capabilityStories[item.id];
   const others = capabilities.filter((capability) => capability.id !== item.id);
+  const hasWork = item.slctdWrk.length > 0;
+
+  // Design has two sub-blocks; every other section is a single block.
+  const blocks = item.blocks
+    ? item.blocks
+    : [{ id: item.id, title: null, does: item.does }];
+  const storyBlocks = blocks.filter((block) => capabilityStories[block.id]);
 
   const bodyText = "text-[17px] leading-[1.65] text-[#0B0B0B]/70";
+  const metaLabel =
+    "font-mono text-[11px] uppercase tracking-[0.14em] text-[#0B0B0B]/50";
 
   return (
     <main
@@ -197,8 +212,12 @@ function CapabilityDetail() {
       data-cursor-theme="light"
       className="bg-[#F4F4F1] text-[#0B0B0B]"
     >
-      {/* Hero: text left, visual right */}
-      <header className="grid items-center gap-12 px-[var(--content-gutter)] pb-20 pt-32 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-16 md:pb-28 md:pt-40">
+      {/* Hero: text left, visual right (text only when there is no work yet) */}
+      <header
+        className={`grid items-center gap-12 px-[var(--content-gutter)] pb-20 pt-32 md:gap-16 md:pb-28 md:pt-40 ${
+          hasWork ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" : ""
+        }`}
+      >
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0B0B0B]/55">
             0{index + 1} / Capability
@@ -210,7 +229,7 @@ function CapabilityDetail() {
             {item.statement}
           </p>
           <p className="mt-5 max-w-[46ch] text-base text-[#0B0B0B]/60">
-            {story.intro}
+            {item.what}
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {item.does.map((tag) => (
@@ -222,75 +241,100 @@ function CapabilityDetail() {
               </li>
             ))}
           </ul>
+          {item.definition && (
+            <p className="mt-6 max-w-[46ch] text-sm leading-[1.6] text-[#0B0B0B]/60">
+              <b className="font-medium text-[#0B0B0B]">
+                {item.definition.term}
+              </b>{" "}
+              {item.definition.text}
+            </p>
+          )}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <MagneticBlobLink
-              to={bookingCallPath(item.title)}
-              className="inline-flex items-center rounded-full border border-[#0B0B0B] bg-[#0B0B0B] px-6 py-3 text-sm font-semibold text-[#F4F4F1] transition-colors"
+              href={CAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-blob
+              className={CTA_CLASS}
             >
               Book a free call →
             </MagneticBlobLink>
-            <a
-              href="#work"
-              className="inline-flex items-center rounded-full border border-[#0B0B0B]/25 px-6 py-3 text-sm text-[#0B0B0B]/75 transition-colors hover:border-[#0B0B0B] hover:text-[#0B0B0B]"
-            >
-              See the work
-            </a>
+            {hasWork && (
+              <a
+                href="#work"
+                className="inline-flex items-center rounded-full border border-[#0B0B0B]/25 px-6 py-3 text-sm text-[#0B0B0B]/75 transition-colors hover:border-[#0B0B0B] hover:text-[#0B0B0B]"
+              >
+                See the work
+              </a>
+            )}
           </div>
         </div>
 
-        <HeroVisual item={item} reduce={reduce} />
+        {hasWork && <HeroVisual item={item} reduce={reduce} />}
       </header>
 
-      {/* Reading column: challenge, approach, outcome, deliverables */}
-      <section className="border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-20 md:py-28">
-        <div className="max-w-[640px] md:ml-[clamp(0px,16vw,240px)]">
-          <p className="mb-[1.35em] text-[17px] leading-[1.65] text-[#0B0B0B]">
-            {story.lead}
-          </p>
-          <p className={`mb-[1.35em] ${bodyText}`}>{story.challenge}</p>
-          <p className={`mb-[1.35em] ${bodyText}`}>{story.approach}</p>
-          <p className={`mb-[1.35em] ${bodyText}`}>{story.outcome}</p>
-          <p className={`mb-[1.35em] ${bodyText}`}>{story.workIntro}</p>
-          <ul className="mt-6">
-            {item.does.map((service) => (
-              <li key={service} className={`py-[7px] ${bodyText}`}>
-                <b className="font-medium text-[#0B0B0B]">{service}.</b>
-                {story.notes?.[service] ? ` ${story.notes[service]}` : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Reading column: one block per story (two for Design) */}
+      {storyBlocks.length > 0 && (
+        <section className="border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-20 md:py-28">
+          <div className="max-w-[640px] md:ml-[clamp(0px,16vw,240px)]">
+            {storyBlocks.map((block, blockIndex) => {
+              const story = capabilityStories[block.id];
+              return (
+                <div key={block.id} className={blockIndex > 0 ? "mt-20" : ""}>
+                  {block.title && (
+                    <p className={`mb-8 ${metaLabel}`}>{block.title}</p>
+                  )}
+                  <p className="mb-[1.35em] text-[17px] leading-[1.65] text-[#0B0B0B]">
+                    {story.lead}
+                  </p>
+                  <p className={`mb-[1.35em] ${bodyText}`}>{story.challenge}</p>
+                  <p className={`mb-[1.35em] ${bodyText}`}>{story.approach}</p>
+                  <p className={`mb-[1.35em] ${bodyText}`}>{story.outcome}</p>
+                  <p className={`mb-[1.35em] ${bodyText}`}>{story.workIntro}</p>
+                  <ul className="mt-6">
+                    {block.does.map((service) => (
+                      <li key={service} className={`py-[7px] ${bodyText}`}>
+                        <b className="font-medium text-[#0B0B0B]">{service}.</b>
+                        {story.notes?.[service]
+                          ? ` ${story.notes[service]}`
+                          : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Selected work */}
-      <section
-        id="work"
-        className="scroll-mt-24 border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-20 md:py-28"
-      >
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.14em] text-[#0B0B0B]/50">
-          Selected work / {item.label}
-        </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
-          {item.slctdWrk.map((src, imageIndex) => (
-            <div
-              key={`${src}-${imageIndex}`}
-              className="group aspect-[4/3] overflow-hidden rounded-xl"
-            >
-              <Media
-                src={src}
-                alt={`${item.title} selected work ${imageIndex + 1}`}
-                className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
-              />
-            </div>
-          ))}
-        </div>
-      </section>
+      {hasWork && (
+        <section
+          id="work"
+          className="scroll-mt-24 border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-20 md:py-28"
+        >
+          <p className={`mb-8 ${metaLabel}`}>Selected work / {item.label}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
+            {item.slctdWrk.map((src, imageIndex) => (
+              <div
+                key={`${src}-${imageIndex}`}
+                className="group aspect-[4/3] overflow-hidden rounded-xl"
+              >
+                <Media
+                  src={src}
+                  alt={`${item.title} selected work ${imageIndex + 1}`}
+                  className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Other capabilities */}
       <section className="border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-16 md:py-20">
-        <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#0B0B0B]/50">
-          Other capabilities
-        </p>
+        <p className={`mb-6 ${metaLabel}`}>Other capabilities</p>
         <ul className="flex flex-wrap gap-2.5">
           {others.map((capability) => (
             <li key={capability.id}>
@@ -308,18 +352,21 @@ function CapabilityDetail() {
       {/* Closing CTA */}
       <section className="flex flex-col items-start gap-8 border-t border-[#0B0B0B]/12 px-[var(--content-gutter)] py-20 md:flex-row md:items-center md:justify-between md:py-28">
         <p className="max-w-[20ch] text-[clamp(1.6rem,3.4vw,2.8rem)] leading-[1.08] tracking-[-0.04em]">
-          Have a project that needs {item.label.toLowerCase()}?
+          Have a project that needs {item.needs}?
         </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex flex-col items-start gap-3">
           <MagneticBlobLink
-            to="/startaproject"
-            className="inline-flex items-center rounded-full border border-[#0B0B0B] bg-[#0B0B0B] px-6 py-3 text-sm font-semibold text-[#F4F4F1] transition-colors"
+            href={CAL_URL}
+            target="_blank"
+            rel="noreferrer"
+            data-blob
+            className={CTA_CLASS}
           >
-            Start a project →
+            Book a free call →
           </MagneticBlobLink>
-          <span className="font-mono text-[11px] uppercase tracking-wide text-[#0B0B0B]/55">
-            Reply within 1 business day
-          </span>
+          <p className="text-sm text-[#0B0B0B]/55">
+            We reply within one business day.
+          </p>
         </div>
       </section>
     </main>

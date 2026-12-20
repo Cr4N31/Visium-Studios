@@ -25,24 +25,50 @@ const MotionDiv = motion.div;
 const STICKY_TOP = 96;
 
 // ---- Conversion copy: edit here ------------------------------------------
-const CALL_PATH = "/startaproject";
+const CALL_PATH = "https://cal.com/jacekayode/30min";
 const CTA_PRIMARY = "Book a free call";
-const RAIL_LABEL = "Discuss the expertise your business needs with our team.";
+const RAIL_LABEL = "Not sure what you need? Talk to us.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
 const TESTIMONIAL = null; // e.g. { quote: "…", name: "Name, Company" }
-const HOME_SERVICE_DESCRIPTIONS = {
-  "visual-systems":
-    "Positioning, identity and voice that make a business easy to understand and hard to confuse.",
-  "brand-identity":
-    "Interfaces, campaigns and systems designed from one brand, not retrofitted to it.",
-  "web-design":
-    "Designed and built by the same team, so what we design is what ships.",
-  "web-development":
-    "Launch films, product visuals and brand motion made inside the same system.",
-  "motion-3d":
-    "Photography and content that keep the brand moving every month.",
-  "product-design":
-    "Social and marketing run by the team that built the brand.",
+
+// Home-page card content, keyed by serviceList slug (in serviceList order).
+// title       = card heading (also used for the "I'm interested in" chips)
+// description = card body copy
+// chips       = optional pills under the description; omit for none
+const HOME_SERVICES = {
+  "visual-systems": {
+    title: "Strategy & Identity",
+    description:
+      "Positioning, identity and voice that make a business easy to understand and hard to confuse.",
+    chips: ["Brand strategy", "Brand identity", "Art direction", "Packaging"],
+  },
+  "brand-identity": {
+    title: "Design",
+    description:
+      "Websites, apps and products designed as one system, so every screen feels like the same company.",
+    chips: ["Websites", "UX/UI", "Product design", "Design systems"],
+  },
+  "web-design": {
+    title: "Websites & Apps",
+    description:
+      "Fast, dependable websites and apps built straight from the design, so what launches is what we designed.",
+    chips: ["Websites", "Apps", "CMS", "Integrations"],
+  },
+  "web-development": {
+    title: "Motion, 3D & Video",
+    description:
+      "Launch films, product visuals and brand motion made inside the same system.",
+  },
+  "motion-3d": {
+    title: "Photo & Content",
+    description:
+      "Photography and content made in the brand’s voice, so everything you publish looks like one company.",
+  },
+  "product-design": {
+    title: "Social & Growth",
+    description:
+      "Social and marketing run from the same brief, so what you post and what you promise never drift apart.",
+  },
 };
 
 // Which capability images each service card uses, and which animation it gets.
@@ -116,6 +142,11 @@ function Row({ s, index, reduce }) {
   const isTouch = useTouch();
   const stack = stackFor(s.slug);
 
+  // Card content: new home copy first, serviceList data as fallback.
+  const content = HOME_SERVICES[s.slug];
+  const title = content?.title ?? s.title;
+  const chips = content?.chips ?? [s.timeline, s.price].filter(Boolean);
+
   // Progress of the NEXT card travelling from the bottom of the viewport
   // to its pinned position:
   // 0 = next card starts entering, 1 = next card has reached the pin point.
@@ -162,10 +193,10 @@ function Row({ s, index, reduce }) {
               {String(index + 1).padStart(2, "0")} / {s.note}
             </Note>
             <p className="mt-3 max-w-[11ch] text-[clamp(2rem,5vw,5rem)] leading-[0.88] md:mt-4">
-              {s.title}
+              {title}
             </p>
             <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-white/85 md:mt-4 md:text-lg">
-              {HOME_SERVICE_DESCRIPTIONS[s.slug] ?? s.description}
+              {content?.description ?? s.description}
             </p>
 
             {/* Result the visitor wants: add `outcome` to each serviceList item */}
@@ -175,10 +206,10 @@ function Row({ s, index, reduce }) {
               </p>
             )}
 
-            {/* Optional anchors that pre-qualify leads: `timeline`, `price` */}
-            {(s.timeline || s.price) && (
+            {/* Chips: from HOME_SERVICES, else `timeline` / `price` if present */}
+            {chips.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wide md:text-xs">
-                {[s.timeline, s.price].filter(Boolean).map((item) => (
+                {chips.map((item) => (
                   <li
                     key={item}
                     className="rounded-full border border-white/25 px-3 py-1"
@@ -238,8 +269,8 @@ function FinalCard({ index, innerRef }) {
             Tell us what you need
           </p>
           <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
-            A focused conversation about your objectives, the expertise
-            required, and a practical next step.
+            A short conversation about what you’re building, what you need and
+            what happens next.
           </p>
           <div className="mt-6">
             <CtaButton to={CALL_PATH}>Book a free call</CtaButton>
@@ -258,22 +289,25 @@ function FinalCard({ index, innerRef }) {
         <div className="flex flex-col justify-center gap-4 bg-[#1c1c1c] p-5 sm:p-7 md:px-10 lg:px-12">
           <Note className="text-white/60">I’m interested in</Note>
           <ul className="flex flex-wrap gap-2">
-            {serviceList.map((s) => (
-              <li key={s.slug}>
-                <Link
-                  to={bookingCallPath(s.title)}
-                  className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
-                >
-                  {s.title}
-                </Link>
-              </li>
-            ))}
+            {serviceList.map((s) => {
+              const title = HOME_SERVICES[s.slug]?.title ?? s.title;
+              return (
+                <li key={s.slug}>
+                  <Link
+                    to={bookingCallPath(title)}
+                    className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
+                  >
+                    {title}
+                  </Link>
+                </li>
+              );
+            })}
             <li>
               <Link
                 to={CALL_PATH}
                 className="inline-block rounded-full border border-white/25 px-4 py-2 text-sm transition-colors hover:bg-white hover:text-black"
               >
-                Not sure
+                Not sure yet
               </Link>
             </li>
           </ul>
@@ -336,7 +370,8 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
           <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
             <span className="font-normal">
               <TextScramble>
-                Expertise, <br /> brought together.
+                Six disciplines.
+                <br /> One team.
               </TextScramble>
             </span>
           </p>
@@ -344,8 +379,8 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
 
         <div className="min-w-0">
           <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/70 md:text-base">
-            We coordinate strategy, creative, digital and technology
-            capabilities around your business and the work ahead.
+            Strategy, brand, design, development, motion and content work
+            together, from the first brief through launch and the months after
           </p>
         </div>
       </MotionDiv>

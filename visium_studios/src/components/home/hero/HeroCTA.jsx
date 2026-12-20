@@ -16,7 +16,7 @@ function HeroCTA({ variant = "default" }) {
             Let&apos;s talk with our director Jace K.
           </p>
           <a
-            href="/startaproject"
+            href="https://cal.com/jacekayode/30min"
             className="mt-2 inline-flex min-h-8 items-center justify-center rounded-md border border-black px-4 text-xs transition-colors hover:bg-[#0B0B0B] hover:text-white"
           >
             Book Call

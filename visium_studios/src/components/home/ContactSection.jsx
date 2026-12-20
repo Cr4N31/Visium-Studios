@@ -3,19 +3,23 @@ import emailjs from "@emailjs/browser";
 import { motion as Motion } from "framer-motion";
 import { useMagnetic, useMorphPointer } from "../../shared/useCtaPointer";
 import TextScramble from "../../shared/TextScramble";
+import { Link } from "react-router-dom";
 
 // Replace these with real details
 const MANAGER = {
-  name: "Contact Director",
-  role: "Your first conversation at Visium",
+  name: "Jace Kayode, Founder & Director",
+  role: "Your first conversation at Visiūm",
   src: "/assets/team/Jace O. Kayode.jpg",
 };
-const CONTACT_EMAIL = "hello@visiumstudios.com";
-const BOOKING_URL = ""; // the "Book a call" link shows once this is set
+const CONTACT_EMAIL = "hello@visiumstudios.co";
+const BOOKING_URL = "/projectbriefform"; // the "Book a call" link shows once this is set
+
+// Absolute link used in the confirmation email (a relative path won't work there)
+const CALENDAR_URL = "https://cal.com/jacekayode/30min";
 
 const PROMISES = ["A clear next step, even if we’re not the right fit"];
 
-const UNSURE = "Several / not sure yet";
+const UNSURE = "Not sure yet";
 const SERVICES = [
   "Strategy & Identity",
   "Design",
@@ -127,17 +131,14 @@ function ContactSection({ onSubmit }) {
         "template_7l9xkee",
         {
           name: form.name,
+          first_name: form.name.trim().split(/\s+/)[0] || "there",
           email: form.email,
-          company: form.company,
-          project: [
-            form.project,
-            form.services.length ? `Services: ${form.services.join(", ")}` : "",
-            form.budget ? `Budget: ${form.budget}` : "",
-          ]
-            .filter(Boolean)
-            .join("\n"),
+          company: form.company || "Not provided",
+          project: form.project,
           services: form.services.join(", "),
-          budget: form.budget,
+          budget: form.budget || "Not provided",
+          deadline: "Not provided",
+          booking_link: CALENDAR_URL,
         },
         "Z0kwV0vRdbvJqqVZ0",
       );
@@ -169,12 +170,12 @@ function ContactSection({ onSubmit }) {
               className="text-[clamp(2.75rem,5.4vw,4.4rem)] font-light leading-[1.02] tracking-tight text-white"
             >
               <TextScramble>
-                Let&apos;s build something worth looking at.
+                Let&apos;s talk about what you&apos;re building.
               </TextScramble>
             </p>
             <p className="mt-6 max-w-sm text-base leading-relaxed text-white/50">
-              Tell us what you&apos;re building, where it needs to go, and what
-              should feel different when it gets there.
+              Tell us where it needs to go and what should feel different when
+              it gets there.
             </p>
           </div>
 
@@ -209,14 +210,13 @@ function ContactSection({ onSubmit }) {
                 {copied ? "Email copied" : `Copy ${CONTACT_EMAIL}`}
               </button>
               {BOOKING_URL && (
-                <a
-                  href={BOOKING_URL}
-                  target="_blank"
+                <Link
+                  to={BOOKING_URL}
                   rel="noreferrer"
                   className="rounded-full border border-white/20 px-4 py-2.5 transition-colors hover:border-white"
                 >
                   Book a call
-                </a>
+                </Link>
               )}
             </div>
           </div>
@@ -320,7 +320,9 @@ function ContactSection({ onSubmit }) {
               ) : error ? (
                 <p role="alert">Something went wrong. Please try again.</p>
               ) : (
-                form.services.length === 0 && <p>Pick a service to send.</p>
+                form.services.length === 0 && (
+                  <p>Choose at least one option, or ‘Not sure yet’.</p>
+                )
               )}
             </div>
 
@@ -365,7 +367,7 @@ function ContactSection({ onSubmit }) {
                   }}
                 />
                 <span className="relative z-[1]">
-                  {sending ? "Sending..." : "Start a project"}
+                  {sending ? "Sending..." : "Send project details"}
                 </span>
 
                 {!sending && (

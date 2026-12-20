@@ -1,28 +1,43 @@
 import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
+import emailjs from "@emailjs/browser";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 // Accent used for the selected chip state and the primary action button —
 const ACCENT = "#F4F4F1";
 
+// EmailJS (same service and template as the contact form)
+const SERVICE_ID = "service_dngp5p9";
+const TEMPLATE_ID = "template_7l9xkee";
+const PUBLIC_KEY = "Z0kwV0vRdbvJqqVZ0";
+
+// Links used on the thank-you screen and in the confirmation email.
+// WhatsApp, film and insight links render only once they are set.
+const BOOKING_URL = "https://cal.com/jacekayode/30min";
+const WHATSAPP_URL = "";
+const FILM_URL = "";
+const INSIGHT_URL = "";
+
+const UNSURE = "Not sure yet";
+
 const STEPS = [
   {
     id: "name",
     type: "text",
-    question: "What is your name?",
+    question: "What’s your name?",
     placeholder: "Your name",
     helper: "Press Enter ↵ to continue.",
   },
   {
     id: "email",
     type: "text",
-    question: "Your email?",
+    question: "What’s your email?",
     placeholder: "you@email.com",
     helper: "So we can answer you. No spam, we promise.",
   },
   {
     id: "project",
     type: "chips",
-    question: "What are we building together?",
+    question: "What do you need?",
     options: [
       "Strategy & Identity",
       "Design",
@@ -30,14 +45,14 @@ const STEPS = [
       "Motion, 3D & Video",
       "Photo & Content",
       "Social & Growth",
-      "Several / not sure yet",
+      UNSURE,
     ],
   },
   {
     id: "budget",
     type: "chips",
-    question: "What is the budget?",
-    options: ["under 2K€", "2–5K€", "5–10K€", "10–20K€", "€20K+"],
+    question: "What budget are you working with?",
+    options: ["Under $2k", "$2k to $5k", "$5k to $15k", "$15k+", UNSURE],
   },
   {
     id: "deadline",
@@ -56,11 +71,13 @@ const STEPS = [
 const SUMMARY_LABELS = {
   name: "Name",
   email: "Email",
-  project: "Project",
+  project: "Needs",
   budget: "Budget",
   deadline: "Deadline",
   details: "Details",
 };
+
+const getFirstName = (name = "") => name.trim().split(/\s+/)[0] || "there";
 
 const fade = {
   hidden: { opacity: 0 },
@@ -224,14 +241,12 @@ function StepBody({ step, value, onChange, onSubmitText }) {
           }
 
           const current = Array.isArray(value) ? value : [];
-          if (option === "Several / not sure yet") {
-            onChange(selected ? [] : ["Several / not sure yet"]);
+          if (option === UNSURE) {
+            onChange(selected ? [] : [UNSURE]);
             return;
           }
 
-          const withoutUnsure = current.filter(
-            (item) => item !== "Several / not sure yet",
-          );
+          const withoutUnsure = current.filter((item) => item !== UNSURE);
           onChange(
             selected
               ? withoutUnsure.filter((item) => item !== option)
@@ -281,10 +296,15 @@ function SparkIcon() {
   );
 }
 
+const thankYouLink =
+  "text-sm underline decoration-1 underline-offset-[6px] transition-opacity hover:opacity-70";
+
 function ProjectBriefForm({ onSubmit }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
   const containerRef = useRef(null);
 
   const step = STEPS[stepIndex];
@@ -303,6 +323,7 @@ function ProjectBriefForm({ onSubmit }) {
   const handleChange = useCallback(
     (value) => {
       setAnswers((prev) => ({ ...prev, [step?.id]: value }));
+      setError(false);
     },
     [step],
   );
@@ -314,25 +335,62 @@ function ProjectBriefForm({ onSubmit }) {
 
   const goBack = useCallback(() => {
     setStepIndex((i) => Math.max(i - 1, 0));
+    setError(false);
   }, []);
 
-  const handleSend = useCallback(() => {
-    onSubmit?.({
-      ...answers,
-      project: Array.isArray(answers.project)
-        ? answers.project.join(", ")
-        : answers.project,
-    });
-    setSubmitted(true);
-  }, [answers, onSubmit]);
+  const handleSend = useCallback(async () => {
+    if (sending) return;
+    setSending(true);
+    setError(false);
+
+    const services = Array.isArray(answers.project)
+      ? answers.project.join(", ")
+      : answers.project || "";
+
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          name: answers.name,
+          first_name: getFirstName(answers.name),
+          email: answers.email,
+          company: "",
+          project: [
+            answers.details,
+            services && `Services: ${services}`,
+            answers.budget && `Budget: ${answers.budget}`,
+            answers.deadline && `Launch: ${answers.deadline}`,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          services,
+          budget: answers.budget || "",
+          deadline: answers.deadline || "",
+          booking_link: BOOKING_URL,
+        },
+        PUBLIC_KEY,
+      );
+
+      onSubmit?.({ ...answers, project: services });
+      setSubmitted(true);
+    } catch (err) {
+      console.error("EmailJS Error:", err);
+      setError(true);
+    } finally {
+      setSending(false);
+    }
+  }, [answers, onSubmit, sending]);
 
   const buttonLabel = submitted
     ? null
-    : onSummary
-      ? "Send →"
-      : stepIndex === STEPS.length - 1
-        ? "See the summary →"
-        : "Continue →";
+    : sending
+      ? "Sending..."
+      : onSummary
+        ? "Send →"
+        : stepIndex === STEPS.length - 1
+          ? "See the summary →"
+          : "Continue →";
 
   return (
     <section
@@ -350,11 +408,47 @@ function ProjectBriefForm({ onSubmit }) {
             animate="visible"
             exit="exit"
           >
-            <h2 className="text-4xl font-bold md:text-6xl">Thank you.</h2>
+            <h2 className="text-4xl font-bold md:text-6xl">
+              Thank you, {getFirstName(answers.name)}.
+            </h2>
             <p className="mt-4 text-black/60">
-              We received it — expect a reply at{" "}
-              <span className="font-medium text-black">{answers.email}</span>.
+              We’ve got your details and will reply to{" "}
+              <span className="font-medium text-black">{answers.email}</span>{" "}
+              within one business day. If it’s urgent, message us on{" "}
+              {WHATSAPP_URL ? (
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-black underline underline-offset-4"
+                >
+                  WhatsApp
+                </a>
+              ) : (
+                "WhatsApp"
+              )}
+              .
             </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+              {FILM_URL && (
+                <a
+                  href={FILM_URL}
+                  data-blob
+                  className={`${thankYouLink} text-black`}
+                >
+                  Watch the film
+                </a>
+              )}
+              {INSIGHT_URL && (
+                <a
+                  href={INSIGHT_URL}
+                  data-blob
+                  className={`${thankYouLink} text-black`}
+                >
+                  Read our latest insight
+                </a>
+              )}
+            </div>
           </motion.div>
         ) : onSummary ? (
           <motion.div
@@ -405,6 +499,12 @@ function ProjectBriefForm({ onSubmit }) {
         )}
       </AnimatePresence>
 
+      {error && !submitted && (
+        <p role="alert" className="mt-8 text-sm text-black/60">
+          Something went wrong. Please try again.
+        </p>
+      )}
+
       {!submitted && (
         <div className="mt-12 flex items-center justify-between">
           <button
@@ -421,7 +521,7 @@ function ProjectBriefForm({ onSubmit }) {
           <button
             type="button"
             data-blob
-            disabled={!canAdvance}
+            disabled={!canAdvance || sending}
             onClick={onSummary ? handleSend : goNext}
             className="rounded-full px-6 py-3 text-sm font-semibold text-black transition-opacity disabled:opacity-40"
             style={{ backgroundColor: ACCENT }}

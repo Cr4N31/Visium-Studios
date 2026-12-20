@@ -285,7 +285,7 @@ function OneStudio() {
 
           <div ref={ctaRef} className="mt-4 opacity-0 md:mt-8">
             <MagneticBlobLink
-              to="/startaproject"
+              to="https://cal.com/jacekayode/30min"
               className="inline-flex items-center rounded-full bg-[#F4F4F1] px-6 py-3 text-sm font-semibold text-[#0B0B0B]"
             >
               Book a free call
@@ -309,7 +309,7 @@ function OneStudio() {
               ref={visiumStatusRef}
               className="col-start-1 row-start-1 flex justify-between gap-4 opacity-0"
             >
-              <span>With Visium</span>
+              <span>With Visiūm</span>
               <span>One whole</span>
             </div>
           </div>

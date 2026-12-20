@@ -8,7 +8,7 @@
 export const testimonials = [
   {
     quote:
-      "Clear process, fast delivery and a design that speaks to clinics. Visium turned our idea into a website we’re proud to send to every new client.",
+      "Clear process, fast delivery and a design that speaks to clinics. Visiūm turned our idea into a website we’re proud to send to every new client.",
     // MOCK: replace with the real founder's full name and title.
     name: "Jonas Weber",
     title: "Co-founder",

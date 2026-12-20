@@ -3,7 +3,7 @@ import ScrubText from "../../shared/ScrubText";
 
 const INTRO_A = "The best brands aren't assembled from five different vendors.";
 const INTRO_B =
-  "At Visium, strategy, brand, design, development, motion and content sit in one studio, so everything comes from one brief, one team and one direction.";
+  "At Visiūm, strategy, brand, design, development, motion and content sit in one studio, so everything comes from one brief, one team and one direction.";
 
 const scrubClass =
   "mx-auto max-w-[36ch] text-center text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal leading-[1.2] tracking-[-0.03em]";

@@ -4,14 +4,14 @@ import { motion as Motion, useInView, useReducedMotion } from "framer-motion";
 
 // Mock content. Move this into data/footer.js so it can be swapped later.
 const ctaData = {
-  to: "/startaproject",
+  to: "https://cal.com/jacekayode/30min",
   headline: ["Your seat", "is open."],
   intro:
     "Tell us what you’re building. We’ll tell you how we’d approach it, no pitch deck required.",
   action: "Book a free call",
   manager: {
     name: "Jace Kayode",
-    role: "Director, Visiūm Studios",
+    role: "Founder & Creative Director",
     avatar: "/assets/team/Jace O. Kayode.jpg",
   },
 };

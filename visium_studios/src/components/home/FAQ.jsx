@@ -85,7 +85,7 @@ function FAQItem({ item, index, open, onToggle }) {
               <span className="grid size-[22px] place-items-center rounded-full bg-[#0B0B0B] text-[#F4F4F1]">
                 <Spark className="size-3" />
               </span>
-              Visium
+              Visiūm
             </div>
             {item.a}
           </Motion.div>

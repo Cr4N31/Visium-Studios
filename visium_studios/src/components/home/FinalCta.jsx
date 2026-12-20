@@ -80,7 +80,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
           </p>
 
           <MotionLink
-            to="/startaproject"
+            to="https://cal.com/jacekayode/30min"
             data-blob
             style={{ x: ctaMagnetic.x, y: ctaMagnetic.y }}
             onPointerEnter={ctaMorph.onPointerEnter}

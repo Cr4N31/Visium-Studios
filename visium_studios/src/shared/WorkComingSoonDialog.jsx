@@ -60,7 +60,7 @@ function WorkComingSoonDialog() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/startaproject"
+            to="https://cal.com/jacekayode/30min"
             className="inline-flex items-center gap-3 rounded-full bg-[#0B0B0B] px-6 py-3.5 text-sm font-semibold text-[#F4F4F1] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]"
           >
             Book a free call <span aria-hidden="true">→</span>

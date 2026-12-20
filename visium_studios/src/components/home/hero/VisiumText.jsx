@@ -33,7 +33,7 @@ function VisiumText() {
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-4 md:gap-x-7">
         <MagneticBlobLink
-          to="/startaproject"
+          to="https://cal.com/jacekayode/30min"
           className="inline-flex items-center rounded-full bg-[#0B0B0B] py-1.5 pl-6 pr-1.5 text-[15px] font-medium text-[#F4F4F1]"
           childrenClassName="inline-flex items-center gap-3.5"
         >

@@ -83,10 +83,18 @@ const RIBBON_COLORS = [
   "#f4f4f0",
 ];
 
-// Performance budget: tune these three if it still feels heavy
-const MAX_PIXELS = 1_200_000; // canvas backing store cap
-const FRAME_MS = 32; // about 30fps, plenty for slow ribbons
-const STEP = 24; // horizontal distance between curve points
+// Performance budget
+const MAX_PIXELS = 320_000; // canvas backing store cap (was 1.2M)
+const FRAME_ACTIVE = 33; // ms between draws while the pointer is over the section
+const FRAME_IDLE = 50; // ms between draws otherwise
+const STEP = 40; // horizontal distance between curve points
+const SCROLL_IDLE = 120; // ms without scroll before animation resumes
+// quality ladder: [desktop ribbons, mobile ribbons], glow pass on/off
+const LEVELS = [
+  { n: [12, 7], glow: true },
+  { n: [9, 5], glow: false },
+  { n: [6, 4], glow: false },
+];
 
 function RibbonField({ hostRef }) {
   const cvRef = useRef(null);
@@ -100,18 +108,27 @@ function RibbonField({ hostRef }) {
     const m = { x: 0, y: 0, sx: 0, sy: 0, on: false };
     let W = 0,
       H = 0,
-      N = 18,
+      N = 12,
+      glow = true,
+      lvl = 0,
       grads = [],
       raf = 0,
+      resizeRaf = 0,
       last = 0,
-      live = false;
+      prev = 0,
+      frames = 0,
+      slow = 0,
+      live = false,
+      scrolling = false,
+      scrollTimer = 0;
 
     const size = () => {
       W = host.clientWidth;
       H = host.clientHeight;
       if (!W || !H) return;
-      N = W < 700 ? 10 : 18;
-      // the lines are a soft glow, so upscaling a smaller canvas is fine
+      const L = LEVELS[lvl];
+      N = W < 700 ? L.n[1] : L.n[0];
+      glow = L.glow;
       const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (W * H)));
       cv.width = Math.round(W * scale);
       cv.height = Math.round(H * scale);
@@ -136,10 +153,12 @@ function RibbonField({ hostRef }) {
         m.sy += (m.y - m.sy) * 0.15;
       }
       const sig2 = 2 * 260 * 260;
-      ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < grads.length; i++) {
         const u = i / (N - 1);
         const base = H * (0.05 + 0.9 * u);
+        let px = 0,
+          py = 0,
+          first = true;
         ctx.beginPath();
         for (let x = -STEP; x <= W + STEP; x += STEP) {
           const nx = x / W;
@@ -151,7 +170,6 @@ function RibbonField({ hostRef }) {
             tw * (H * 0.09) * (1 - Math.abs(u - 0.5) * 1.2);
           if (m.on) {
             const dx = x - m.sx;
-            // skip the pointer maths for points too far away to move
             if (dx > -650 && dx < 650) {
               const w = Math.exp(-(dx * dx) / sig2);
               const dy = m.sy - y;
@@ -160,20 +178,28 @@ function RibbonField({ hostRef }) {
                 Math.sin(t * 2 + u * 8 + x * 0.01) * 6 * w;
             }
           }
-          if (x === -STEP) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          // midpoint quadratics keep the wider step looking smooth
+          if (first) {
+            ctx.moveTo(x, y);
+            first = false;
+          } else {
+            ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+          }
+          px = x;
+          py = y;
         }
-        // build the path once, stroke it twice (glow, then core)
+        ctx.lineTo(px, py);
         ctx.strokeStyle = grads[i];
-        ctx.globalAlpha = 0.07;
-        ctx.lineWidth = 7;
-        ctx.stroke();
-        ctx.globalAlpha = 0.42;
+        if (glow) {
+          ctx.globalAlpha = 0.08;
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.5;
         ctx.lineWidth = 1.3;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
     };
 
     const frame = (ms) => {
@@ -181,28 +207,59 @@ function RibbonField({ hostRef }) {
         raf = 0;
         return;
       }
-      if (ms - last >= FRAME_MS) {
+      raf = requestAnimationFrame(frame);
+      const gap = ms - prev;
+      prev = ms;
+      if (scrolling) return; // no drawing while the page is scrolling
+
+      // adaptive quality: if frames keep arriving late, step down a level
+      if (gap < 100) {
+        frames++;
+        if (gap > 28) slow++;
+        if (frames >= 60) {
+          if (slow > 18 && lvl < LEVELS.length - 1) {
+            lvl++;
+            size();
+          }
+          frames = slow = 0;
+        }
+      }
+
+      if (ms - last >= (m.on ? FRAME_ACTIVE : FRAME_IDLE)) {
         last = ms;
         draw(ms / 1000);
       }
-      raf = requestAnimationFrame(frame);
     };
 
     size();
     draw(0);
 
     const ro = new ResizeObserver(() => {
-      size();
-      draw(last / 1000);
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        size();
+        draw(last / 1000);
+      });
     });
     ro.observe(host);
 
     // run the loop only while the section is on screen
     const io = new IntersectionObserver((entries) => {
       live = entries[entries.length - 1].isIntersecting;
-      if (live && !still && !raf) raf = requestAnimationFrame(frame);
+      if (live && !still && !raf) {
+        prev = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
     });
     io.observe(host);
+
+    const onScroll = () => {
+      scrolling = true;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => (scrolling = false), SCROLL_IDLE);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const onMove = (e) => {
       if (e.pointerType === "touch") return;
@@ -223,8 +280,11 @@ function RibbonField({ hostRef }) {
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(resizeRaf);
+      clearTimeout(scrollTimer);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
     };
@@ -283,18 +343,27 @@ function BookButton({ href, intent, onBook, inverted, children }) {
 
 /* ---------- cards ---------- */
 
-function OptionCard({ o, i, shown, bookHref, onBook }) {
+function OptionCard({ o, i, shown, settled, bookHref, onBook }) {
   const inv = o.inverted;
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
   const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
   const spotRef = useRef(null);
+  const pending = useRef(0);
 
-  // move a pre-painted circle instead of repainting a gradient on every move
+  // one write per frame; the circle is pre-painted, so only a transform moves
   const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    spotRef.current.style.transform = `translate3d(${e.clientX - r.left}px, ${e.clientY - r.top}px, 0)`;
+    const { clientX, clientY, currentTarget } = e;
+    if (pending.current) return;
+    pending.current = requestAnimationFrame(() => {
+      pending.current = 0;
+      if (!spotRef.current) return;
+      const r = currentTarget.getBoundingClientRect();
+      spotRef.current.style.transform = `translate3d(${clientX - r.left}px, ${clientY - r.top}px, 0)`;
+    });
   };
+
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
 
   return (
     <article
@@ -302,7 +371,9 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
       data-card
       onPointerMove={onMove}
       style={{
-        transitionDelay: shown ? `${i * 80}ms, ${i * 80}ms, 0ms` : "0ms",
+        // the stagger only applies to the reveal, not to later hover changes
+        transitionDelay:
+          shown && !settled ? `${i * 80}ms, ${i * 80}ms, 0ms` : "0ms",
       }}
       className={[
         "group relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border p-7 min-[961px]:p-8",
@@ -319,7 +390,7 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
       <span
         ref={spotRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -left-[216px] -top-[216px] h-[432px] w-[432px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-[960px]:hidden"
+        className="pointer-events-none absolute -left-[216px] -top-[216px] h-[432px] w-[432px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-hover:will-change-transform max-[960px]:hidden"
         style={{
           background: `radial-gradient(closest-side, ${
             inv ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.08)"
@@ -383,11 +454,11 @@ function OptionCard({ o, i, shown, bookHref, onBook }) {
   );
 }
 
-function AuditBand({ shown, bookHref, onBook }) {
+function AuditBand({ shown, settled, bookHref, onBook }) {
   return (
     <div
       data-audit
-      style={{ transitionDelay: shown ? "240ms" : "0ms" }}
+      style={{ transitionDelay: shown && !settled ? "240ms" : "0ms" }}
       className={[
         "relative z-[1] mt-4 grid items-center gap-7 rounded-3xl border border-white/10 bg-[#19191b]/90 p-7",
         "transition-[opacity,translate] duration-300 motion-reduce:transition-none",
@@ -421,9 +492,13 @@ function AuditBand({ shown, bookHref, onBook }) {
   );
 }
 
-export default function Options({ bookHref = "/startaproject", onBook }) {
+export default function Options({
+  bookHref = "https://cal.com/jacekayode/30min",
+  onBook,
+}) {
   const sectionRef = useRef(null);
   const [shown, setShown] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   // one-time reveal
   useEffect(() => {
@@ -444,6 +519,13 @@ export default function Options({ bookHref = "/startaproject", onBook }) {
     io.observe(sectionRef.current);
     return () => io.disconnect();
   }, []);
+
+  // once the staggered reveal has finished, drop the per-card delays
+  useEffect(() => {
+    if (!shown) return;
+    const id = setTimeout(() => setSettled(true), 900);
+    return () => clearTimeout(id);
+  }, [shown]);
 
   return (
     <section
@@ -476,21 +558,27 @@ export default function Options({ bookHref = "/startaproject", onBook }) {
         </div>
 
         <div className="relative">
-          {/* dim siblings with opacity, which is cheaper than a brightness filter */}
-          <div className="grid grid-cols-1 gap-4 min-[961px]:grid-cols-3 min-[961px]:[&:has([data-card]:hover)_[data-card]:not(:hover)]:opacity-60">
+          {/* dim siblings with plain hover selectors (no :has()), opacity only */}
+          <div className="grid grid-cols-1 gap-4 min-[961px]:grid-cols-3 min-[961px]:[&:hover>[data-card]]:opacity-60 min-[961px]:[&>[data-card]:hover]:!opacity-100">
             {OPTIONS.map((o, i) => (
               <OptionCard
                 key={o.intent}
                 o={o}
                 i={i}
                 shown={shown}
+                settled={settled}
                 bookHref={bookHref}
                 onBook={onBook}
               />
             ))}
           </div>
 
-          <AuditBand shown={shown} bookHref={bookHref} onBook={onBook} />
+          <AuditBand
+            shown={shown}
+            settled={settled}
+            bookHref={bookHref}
+            onBook={onBook}
+          />
 
           <div className="relative z-[1] mt-8 flex flex-wrap items-center justify-between gap-5 px-2 pt-5 text-base font-light text-[#9a9aa2]">
             <span>

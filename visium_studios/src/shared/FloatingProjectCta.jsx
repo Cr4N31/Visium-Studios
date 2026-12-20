@@ -60,7 +60,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
 
   return (
     <MotionLink
-      to="/startaproject"
+      to="/https://cal.com/jacekayode/30min"
       aria-label="Start a project"
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
