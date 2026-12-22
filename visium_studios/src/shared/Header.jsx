@@ -605,7 +605,7 @@ function MenuOverlay({
           >
             {/* Invisible click-catcher below the header: tap outside to close. */}
             <div
-              className="pointer-events-auto absolute inset-x-0 bottom-0 top-[80px]"
+              className="pointer-events-auto absolute inset-x-0 bottom-0 top-[76px]"
               onClick={onClose}
               aria-hidden="true"
             />
@@ -617,7 +617,7 @@ function MenuOverlay({
               animate="visible"
               exit="exit"
               style={{ transformOrigin: "top right" }}
-              className={`pointer-events-auto absolute right-3 top-[80px] w-[min(calc(100vw-1.5rem),300px)] rounded-2xl ${glassText}`}
+              className={`pointer-events-auto absolute right-3 top-[76px] w-[min(calc(100vw-1.5rem),300px)] rounded-2xl ${glassText}`}
             >
               {/* Static glass layer: keep backdrop-filter off animated elements. */}
               <span
@@ -637,7 +637,7 @@ function MenuOverlay({
                 style={{ transformOrigin: "top right" }}
                 className="relative rounded-2xl"
               >
-                <div className="relative z-10 max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-2xl p-2">
+                <div className="relative z-10 max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain rounded-2xl p-2">
                   <nav aria-label="Mobile" className="flex flex-col gap-0.5">
                     {navLinks.map((link) => {
                       const isHighlighted = link.href === activeHref;
@@ -1033,11 +1033,17 @@ function Header({ inverted = false }) {
         </nav>
       </div>
 
-      {/* Mobile bar: items-center centers both children on the same axis.
-          The button also gets self-center so it stays centered even if the
-          parent changes. */}
-      <div className="mx-auto flex h-[72px] w-full max-w-[1600px] items-center justify-between px-6 md:hidden">
-        <span className="relative size-36 shrink-0">
+      {/* Mobile bar: frosted glass pill. The glass sits on its own layer. */}
+      <div className="relative isolate mx-auto mt-2 flex h-[56px] w-full items-center justify-between rounded-2xl pl-4 pr-3 md:hidden">
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 -z-10 rounded-2xl border shadow-[0_8px_24px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 ${
+            inverted
+              ? "border-white/50 bg-[#F4F4F1]/60"
+              : "border-white/20 bg-white/15"
+          }`}
+        />
+        <span className="relative size-28 shrink-0">
           <img
             src={inverted ? header_logo_black : header_logo}
             className="h-full w-full object-contain"
