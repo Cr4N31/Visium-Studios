@@ -1037,7 +1037,7 @@ function Header({ inverted = false }) {
       <div className="relative isolate mx-auto mt-2 flex h-[56px] w-full items-center justify-between rounded-2xl pl-4 pr-3 md:hidden">
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 -z-10 rounded-2xl border shadow-[0_8px_24px_rgba(0,0,0,0.14)] backdrop-blur-xl backdrop-saturate-150 ${
+          className={`pointer-events-none absolute inset-0 -z-10 rounded-2xl border backdrop-blur-xl backdrop-saturate-150 ${
             inverted
               ? "border-white/50 bg-[#F4F4F1]/60"
               : "border-white/20 bg-white/15"
@@ -1053,13 +1053,22 @@ function Header({ inverted = false }) {
 
         <button
           type="button"
-          className={`custom-menu-trigger self-center${isOpen ? " custom-menu-trigger--open" : ""}`}
+          className="relative size-11 shrink-0 self-center"
           onClick={handleMenuToggle}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
         >
-          <span />
-          <span />
+          {[
+            isOpen ? "rotate-45" : "-translate-y-[7px]",
+            isOpen ? "opacity-0" : "",
+            isOpen ? "-rotate-45" : "translate-y-[7px]",
+          ].map((state, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`absolute left-[11px] top-[21px] h-[2px] w-[22px] rounded-full bg-current transition duration-300 ${state}`}
+            />
+          ))}
         </button>
       </div>
 
