@@ -97,13 +97,13 @@ const team = [
     image: "/assets/team/Victor George.jpg",
     disciplines: ["motion"],
   },
-  {
+  /*{
     name: "Nathan Araujo",
     role: "Video & Post production artist",
     bio: "Shapes footage into polished films, from the first cut to the final grade.",
     image: "/assets/team/Nathan Araujo.jpg",
     disciplines: ["video"],
-  },
+  },*/
 ];
 
 export default team;
