@@ -2,48 +2,43 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
 import HeaderTagline from "../../shared/HeaderTagline";
+import ReviewForm from "./ReviewForm";
 
 const OPTIONS = [
   {
-    "intent": "new",
-    "tag": "Launch",
-    "note": "Fixed scope",
-    "title": "There's an idea. It needs to exist.",
-    "lead": "Name, identity and first website or product, conceived as one.",
-    "items": [
-      "Naming and brand identity",
-      "Website or product, designed and built",
-      "Launch assets and handover"
+    intent: "new", tag: "Launch", note: "Fixed scope",
+    title: "There's an idea. It needs to exist.",
+    lead: "Name, identity and first product, ready to meet the market.",
+    items: [
+      "Strategy, naming and brand identity",
+      "Website or app, designed and built",
+      "Launch film, content and campaign",
     ],
-    "button": "Start a launch"
+    button: "Start a launch",
   },
   {
-    "intent": "rebrand",
-    "tag": "Scale",
-    "note": "Fixed scope",
-    "title": "The business moved. The brand didn't.",
-    "lead": "A repositioned brand and website that reflect the company you are now.",
-    "items": [
+    intent: "rebrand", tag: "Scale", note: "Fixed scope",
+    title: "The business moved. The brand didn't.",
+    lead: "Bring your brand, digital presence and marketing up to the company you are now.",
+    items: [
       "Brand audit and repositioning",
-      "New visual system and website",
-      "Rollout across key touchpoints"
+      "New identity, website or product experience",
+      "Content and campaign to reintroduce you",
     ],
-    "button": "Plan a rebrand"
+    button: "Plan a rebrand",
   },
   {
-    "intent": "retainer",
-    "tag": "Partner",
-    "note": "Monthly",
-    "title": "The work never stops.",
-    "lead": "A creative team on call, without the cost of hiring one.",
-    "items": [
-      "Design, motion, video and content",
-      "One queue, priorities set weekly",
-      "Change or pause monthly"
+    intent: "retainer", tag: "Partner", note: "Monthly",
+    title: "The brand is live. Keep it moving forward.",
+    lead: "A full creative and technology team, without building one in-house.",
+    items: [
+      "Design, motion, video, photography and content",
+      "Social media and marketing",
+      "Website and app support",
     ],
-    "button": "Discuss a retainer",
-    "inverted": true
-  }
+    button: "Discuss a retainer",
+    inverted: true,
+  },
 ];
 
 function Arrow() {
@@ -328,7 +323,7 @@ function BookButton({ href, intent, onBook, inverted, children }) {
 
 function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
   const inv = Boolean(o.inverted);
-  const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
+  const muted = inv ? "text-[#55555c]" : "text-[#bcbcc2]";
   const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
   const spotRef = useRef(null);
@@ -400,7 +395,7 @@ function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
         {o.title}
       </p>
       <p
-        className={`relative m-0 mb-7 text-base font-light leading-[1.5] min-[961px]:min-h-[4.5em] ${muted}`}
+        className={`relative m-0 mb-7 text-[17px] font-light leading-[1.5] min-[961px]:min-h-[4.5em] ${muted}`}
       >
         {o.lead}
       </p>
@@ -412,7 +407,7 @@ function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
           Included
         </p>
         <ul
-          className={`m-0 mb-7 mt-4 grid list-none gap-3 p-0 text-[15px] font-light leading-[1.35] ${body}`}
+          className={`m-0 mb-7 mt-4 grid list-none gap-3 p-0 text-[16px] font-light leading-[1.35] ${body}`}
         >
           {o.items.map((t) => (
             <li key={t} className="relative pl-7">
@@ -461,14 +456,15 @@ function AuditBand({ shown, settled, bookHref, onBook }) {
         <p className="m-0 mb-3.5 text-[clamp(26px,3vw,38px)] font-normal leading-[1.1]">
           Start with a second opinion.
         </p>
-        <p className="m-0 max-w-[34em] text-base font-light leading-[1.5] text-[#9a9aa2]">
-          We'll review your brand and website and tell you plainly what's working, what isn't and what to fix first.
+        <p className="m-0 max-w-[34em] text-[17px] font-light leading-[1.5] text-[#bcbcc2]">
+          We'll review your brand, website and social presence, then tell you plainly what's working, what isn't and what to fix first.
         </p>
       </div>
       <div className="flex flex-col gap-3.5 min-[961px]:items-end min-[961px]:text-right">
         <BookButton href={bookHref} intent="audit" onBook={onBook}>
           Get a free review
         </BookButton>
+        <p className="m-0 text-sm text-[#bcbcc2]">No obligation to work with us.</p>
 
       </div>
     </div>
@@ -480,6 +476,7 @@ export default function Options({
   onBook,
 }) {
   const sectionRef = useRef(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const location = useLocation();
   const monthlyTarget = location.hash === "#monthly-plans";
   const [dismissedKey, setDismissedKey] = useState(null);
@@ -588,12 +585,14 @@ export default function Options({
             ))}
           </div>
 
+          <p className="mb-5 mt-5 text-[15px] leading-relaxed text-[#bcbcc2]">Every scope is shaped to what you need. Priorities and terms are agreed before we start.</p>
           <AuditBand
             shown={shown}
             settled={settled}
             bookHref={bookHref}
-            onBook={onBook}
+            onBook={() => setReviewOpen(true)}
           />
+          <ReviewForm open={reviewOpen} onClose={() => setReviewOpen(false)} />
 
 
         </div>

@@ -18,7 +18,7 @@ import HeaderTagline from "../../shared/HeaderTagline";
 */
 
 // ---- Copy: edit here ------------------------------------------------------
-const TAGLINE = "Our Studio";
+const TAGLINE = "Our Team";
 // PLACEHOLDER: pending confirmation from the business
 const BODY =
   "Strategists, designers, developers and motion and video artists, working from the same brief. You keep one conversation; we assemble the right people around it.";
@@ -345,7 +345,7 @@ function Studio() {
                     style={{ left: moreMorph.left, top: moreMorph.top, scale: moreMorph.scale }}
                   />
                   <span className="relative z-[1] text-[clamp(20px,5cqw,32px)] font-light leading-none tracking-[-0.04em] md:text-[clamp(28px,4cqw,64px)]">+{moreCount} more</span>
-                  <span className="relative z-[1] text-[10px] leading-tight opacity-70 md:text-xs">Meet the full studio →</span>
+                  <span className="relative z-[1] text-sm leading-tight opacity-90 md:text-base">Meet the full team →</span>
                 </MotionLink>
               </Tile>
             )}

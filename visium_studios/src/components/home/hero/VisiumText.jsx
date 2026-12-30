@@ -29,7 +29,7 @@ function VisiumText() {
       </p>
 
       <p className="max-w-[40ch] text-[18px] font-normal leading-snug tracking-[-0.01em] text-[#0B0B0B] md:text-[21px] lg:text-[24px]">
-        From idea to launch, we bring strategy, design, development, content,
+        From idea to launch, we bring strategy, design, development, content and
         marketing, together under <span className="font-bold">one team</span>
       </p>
 

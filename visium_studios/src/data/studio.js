@@ -11,7 +11,7 @@ export const studioIntro = {
     label: "Book a free call",
     to: "/https://cal.com/jacekayode/30min",
   },
-  secondaryCta: { label: "Meet the studio", to: "/studio" },
+  secondaryCta: { label: "Meet the team", to: "/studio" },
 };
 
 export const director = {

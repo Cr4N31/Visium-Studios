@@ -27,41 +27,41 @@ const STICKY_TOP = 96;
 // ---- Conversion copy: edit here ------------------------------------------
 const CALL_PATH = "https://cal.com/jacekayode/30min";
 const CTA_PRIMARY = "Book a free call";
-const RAIL_LABEL = "Not sure where to begin? Talk to us.";
+const RAIL_LABEL = "Uncertain where to begin? Speak with us.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
 const TESTIMONIAL = null; // e.g. { quote: "…", name: "Name, Company" }
 
 const HOME_SERVICES = {
   "visual-systems": {
     title: "Strategy & Identity",
-    description: "Decide what you stand for, then make it unmistakable.",
+    description: "Define your position, then give it an identity competitors cannot easily imitate.",
     chips: ["Brand strategy", "Brand identity", "Art direction", "Packaging"],
   },
   "brand-identity": {
     title: "Design",
-    description: "Interfaces with the same character as the brand behind them.",
+    description: "Intuitive websites and products, composed with the same precision as your identity.",
     chips: ["Web design", "UX/UI", "Product design", "Design systems"],
   },
   "web-design": {
     title: "Websites & Apps",
     description:
-      "What we design is what ships: quick, stable and yours to update.",
+      "Engineered for speed and reliability, structured so your team can manage them with confidence.",
     chips: ["Websites", "Apps", "CMS", "Integrations"],
   },
   "motion-3d-video": {
     title: "Motion, 3D & Video",
-    description: "For what a still frame can't explain.",
+    description: "Complex ideas and new products, demonstrated with clarity and cinematic craft.",
     chips: ["Launch films", "Product visuals", "Brand motion", "3D"],
   },
   "photo-content": {
     title: "Photo & Content",
-    description: "Images and words with a recognisable voice, yours.",
+    description: "Photography and editorial that give your business a distinct, consistent voice.",
     chips: ["Photography", "Copywriting", "Content production"],
   },
   "social-growth": {
     title: "Social & Growth",
     description:
-      "Attention, earned consistently and pointed at a business goal.",
+      "Sustained visibility, directed towards measurable commercial objectives.",
     chips: ["Social media", "Digital marketing", "Campaigns"],
   },
 };
@@ -281,10 +281,10 @@ function FinalCard({ index, innerRef }) {
         <div className="flex flex-col justify-center p-5 sm:p-7 md:px-10 md:py-7 lg:px-12 lg:py-8">
           <Note className="text-white/60">Last step</Note>
           <p className="mt-4 max-w-[12ch] text-[clamp(2.4rem,5vw,5rem)] leading-[0.88]">
-            Tell us what you need
+            Tell us what you're building.
           </p>
           <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
-            A short call about what you're building and what happens next.
+            A focused conversation about your objectives, your requirements and the way forward.
           </p>
           <div className="mt-6">
             <CtaButton to={CALL_PATH}>Book a free call</CtaButton>
@@ -383,15 +383,18 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
           </h2>
           <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
             <span className="font-normal">
-              <TextScramble>Six disciplines. One point of view.</TextScramble>
+              <TextScramble>
+                Six disciplines. <br /> One accountable partner.
+              </TextScramble>
             </span>
           </p>
         </div>
 
         <div className="min-w-0">
           <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/70 md:text-base">
-            Bring us one, or all six. Each is shaped by the same thinking, so
-            nothing loses its meaning between teams.
+            Engage a single discipline or the complete spectrum. Either way,
+            strategy informs every decision and nothing is diluted in
+            transition.
           </p>
         </div>
       </MotionDiv>

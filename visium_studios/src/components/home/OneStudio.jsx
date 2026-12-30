@@ -9,61 +9,38 @@ import MagneticBlobLink from "../../shared/MagneticBlobLink";
 import HeaderTagline from "../../shared/HeaderTagline";
 
 const comparisons = [
-  ["Five briefs, five timelines", "One brief, one timeline"],
+  ["Six briefs, six timelines", "One brief, one timeline"],
   [
-    "A brand, site and content that don’t match",
-    "A brand, site and content that match",
+    "A brand, site and marketing that don't match",
+    "A brand, site and marketing that match",
   ],
   ["You chase every handoff", "We handle every handoff"],
   ["No one owns the result", "One team owns the result"],
 ];
 
-/* Five wedges of one circle (r = 100, origin at the circle's centre).
+/* Six wedges of one circle (r = 100, origin at the circle's centre).
    push: how far the wedge sits out along its own bisector while scattered.
    turn: its slight rotation while scattered.
    label: fixed position outside the ring, so it never covers a wedge. */
 const PIECES = [
-  {
-    name: "Strategy",
-    d: "M0 0L0 -100A100 100 0 0 1 95.1 -30.9Z",
-    push: [18, -24],
-    turn: 6,
-    grey: [74, 74, 72],
-    label: [450, 70],
-  },
-  {
-    name: "Design",
-    d: "M0 0L95.1 -30.9A100 100 0 0 1 58.8 80.9Z",
-    push: [29, 9],
-    turn: -5,
-    grey: [104, 104, 101],
-    label: [532, 320],
-  },
-  {
-    name: "Development",
-    d: "M0 0L58.8 80.9A100 100 0 0 1 -58.8 80.9Z",
-    push: [0, 30],
-    turn: 5,
-    grey: [86, 86, 83],
-    label: [320, 468],
-  },
-  {
-    name: "Motion",
-    d: "M0 0L-58.8 80.9A100 100 0 0 1 -95.1 -30.9Z",
-    push: [-29, 9],
-    turn: -6,
-    grey: [118, 118, 115],
-    label: [108, 320],
-  },
-  {
-    name: "Content",
-    d: "M0 0L-95.1 -30.9A100 100 0 0 1 0 -100Z",
-    push: [-18, -24],
-    turn: 4,
-    grey: [94, 94, 91],
-    label: [190, 70],
-  },
-];
+  ["Strategy", [450, 52], 74],
+  ["Design", [575, 244], 104],
+  ["Development", [450, 459], 86],
+  ["Motion", [190, 459], 118],
+  ["Content", [65, 244], 94],
+  ["Marketing", [190, 52], 82],
+].map(([name, label, grey], i) => {
+  const angle = (degrees) => degrees * Math.PI / 180;
+  const point = (degrees) => `${100 * Math.cos(angle(degrees))} ${100 * Math.sin(angle(degrees))}`;
+  const start = -90 + i * 60;
+  return {
+    name, label,
+    d: `M0 0L${point(start)}A100 100 0 0 1 ${point(start + 60)}Z`,
+    push: [30 * Math.cos(angle(start + 30)), 30 * Math.sin(angle(start + 30))],
+    turn: i % 2 ? -5 : 5,
+    grey: [grey, grey, grey - 2],
+  };
+});
 
 const CX = 320;
 const CY = 250;
@@ -228,7 +205,7 @@ function OneStudio() {
           </p>
           <h2 className="grid max-w-[16ch] text-[clamp(1.75rem,7.5vw,2.5rem)] font-medium leading-[0.98] tracking-[-0.02em] md:text-[clamp(2.5rem,4.6vw,4.75rem)]">
             <span ref={oldHeadRef} className="col-start-1 row-start-1">
-              You shouldn’t have to hold it all together.
+              Six briefs. Six directions.
             </span>
             <span
               ref={newHeadRef}
@@ -259,9 +236,9 @@ function OneStudio() {
           </div>
 
           <svg
-            viewBox="60 30 520 476"
+            viewBox="0 0 640 510"
             role="img"
-            aria-label="Strategy, design, development, motion and content: five parts of one circle that close up as you scroll"
+            aria-label="Strategy, design, development, motion, content and marketing: six briefs that come together as you scroll"
             className="block h-auto max-h-[32svh] w-full md:max-h-[68svh]"
           >
             <circle
