@@ -32,13 +32,8 @@ function FloatingProjectCta({ hideOnMobile = false }) {
   useLayoutEffect(() => {
     setCtaSectionVisible(false);
 
-    const ctaElements = [
-      ...document.querySelectorAll(
-        "[data-floating-cta-suppress], a.hero-cta, button.hero-cta",
-      ),
-    ].filter((element) => !element.closest("[data-floating-project-cta]"));
-    if (!ctaElements.length) return undefined;
-
+    const selector = "[data-floating-cta-suppress], a.hero-cta, button.hero-cta";
+    const observed = new Set();
     const visibleElements = new Set();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -51,8 +46,40 @@ function FloatingProjectCta({ hideOnMobile = false }) {
       { threshold: 0 },
     );
 
-    ctaElements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    const syncElements = () => {
+      const elements = new Set(
+        [...document.querySelectorAll(selector)].filter(
+          (element) => !element.closest("[data-floating-project-cta]"),
+        ),
+      );
+      observed.forEach((element) => {
+        if (elements.has(element)) return;
+        observer.unobserve(element);
+        observed.delete(element);
+        visibleElements.delete(element);
+      });
+      elements.forEach((element) => {
+        if (observed.has(element)) return;
+        observed.add(element);
+        observer.observe(element);
+      });
+      setCtaSectionVisible(visibleElements.size > 0);
+    };
+
+    syncElements();
+    // Route content can mount after this component's layout effect runs.
+    const mounts = new MutationObserver((records) => {
+      const containsTarget = (node) =>
+        node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector));
+      if (records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some(containsTarget),
+      )) syncElements();
+    });
+    mounts.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mounts.disconnect();
+      observer.disconnect();
+    };
   }, [pathname]);
 
   const hidden =
