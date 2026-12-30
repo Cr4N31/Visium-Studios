@@ -108,7 +108,7 @@ function Studio() {
 
   const stageRef = useRef(null); // the headline + portrait block
   const stripRef = useRef(null);
-  const [portraitCount, setPortraitCount] = useState(5);
+  const [portraitCount, setPortraitCount] = useState(3);
   const reduce = useReducedMotion();
   useEffect(() => {
     const strip = stripRef.current;
@@ -116,7 +116,8 @@ function Studio() {
     const measure = () => {
       const width = strip.clientWidth;
       const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
-      const targetWidth = Math.max(90, Math.min(160, width / 10));
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const targetWidth = mobile ? 100 : Math.max(90, Math.min(160, width / 10));
       setPortraitCount(Math.max(1, Math.floor((width + gap) / (targetWidth + gap))));
     };
     const observer = new ResizeObserver(measure);
@@ -166,13 +167,13 @@ function Studio() {
 
   const lead = director ?? team[0];
   const remainingTeam = team.filter((member) => member.name !== lead.name);
-  const moreSpan = portraitCount >= 3 ? 2 : 1;
+  const moreSpan = portraitCount >= 5 ? 2 : 1;
   const hasMore = remainingTeam.length > Math.max(1, portraitCount - moreSpan);
   const shown = remainingTeam.slice(0, hasMore ? Math.max(1, portraitCount - moreSpan) : portraitCount);
   const moreCount = remainingTeam.length - shown.length;
 
   const tileLink =
-    "relative block aspect-[3/4] overflow-hidden rounded-[2cqw] bg-[#F4F2ED] transition duration-300 group-hover:-translate-y-1.5 group-focus-within:-translate-y-1.5 md:rounded-[.9cqw]";
+    "relative block aspect-[4/5] overflow-hidden rounded-xl bg-[#F4F2ED] transition duration-300 group-hover:-translate-y-1.5 group-focus-within:-translate-y-1.5 md:aspect-[3/4] md:rounded-[.9cqw]";
 
   return (
     <section
@@ -181,7 +182,7 @@ function Studio() {
       data-floating-cta-suppress
       className="@container relative bg-[#E7E5DF] text-[#0B0B0B]"
     >
-      <div className="grid grid-cols-1 gap-y-[7cqw] p-[7cqw] md:grid-cols-[4fr_8fr] md:gap-x-[3cqw] md:p-[4cqw]">
+      <div className="grid grid-cols-1 gap-y-7 p-[5cqw] sm:p-[6cqw] md:grid-cols-[4fr_8fr] md:gap-x-[3cqw] md:gap-y-[2cqw] md:p-[4cqw]">
         {/* Left: intro, disciplines, CTAs */}
         <div className="flex min-w-0 flex-col items-start justify-start gap-6">
           <div>
@@ -195,7 +196,7 @@ function Studio() {
                 )}
               </HeaderTagline>
             </h1>
-            <p className="max-w-[30ch] text-[15px] leading-[1.38] tracking-[-0.01em] md:text-[clamp(15px,1.45cqw,22px)]">
+            <p className="max-w-[40ch] text-base leading-[1.45] tracking-[-0.01em] md:max-w-[30ch] md:text-[clamp(15px,1.45cqw,22px)]">
               <strong className="font-semibold">
                 Sixteen people. One shared standard.
               </strong>{" "}
@@ -238,7 +239,7 @@ function Studio() {
             </MotionLink>
             <Link
               to={secondaryCta.to}
-              className="hidden h-10 items-center rounded-full px-[18px] text-[13px] ring-1 ring-[#0B0B0B]/25 transition hover:bg-[#0B0B0B]/5 md:flex"
+              className="flex h-10 items-center rounded-full px-[18px] text-[13px] ring-1 ring-[#0B0B0B]/25 transition hover:bg-[#0B0B0B]/5"
             >
               {secondaryCta.label}
             </Link>
@@ -250,11 +251,11 @@ function Studio() {
             or jumps while tiles swap (25cqw mobile, 10.83cqw desktop). */}
         <div
           ref={stageRef}
-          className="relative grid min-w-0 self-end grid-cols-4 items-end gap-[2cqw] md:grid-cols-6 md:gap-[1.2cqw]"
+          className="relative grid min-w-0 self-end grid-cols-4 items-end gap-3 md:grid-cols-6 md:gap-[1.2cqw]"
         >
           <h2
             aria-label="One Team."
-            className="col-span-2 self-end whitespace-nowrap text-[18cqw] font-light leading-[.92] tracking-[-0.045em] md:col-span-4 md:text-[11cqw]"
+            className="col-span-2 self-end whitespace-nowrap text-[15cqw] font-light leading-[.92] tracking-[-0.045em] md:col-span-4 md:text-[11cqw]"
           >
             <HeadlineLine
               text="One"
@@ -293,7 +294,7 @@ function Studio() {
 
         <div
           ref={stripRef}
-          className="grid gap-[1.2cqw] md:col-span-2"
+          className="grid gap-2.5 md:col-span-2 md:gap-[1.2cqw]"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, shown.length + (moreCount ? moreSpan : 0))}, minmax(0, 1fr))` }}
         >
             {shown.map((m, i) => (
@@ -336,15 +337,15 @@ function Studio() {
                     moreMorph.onPointerLeave(event);
                     moreMagnetic.onPointerLeave(event);
                   }}
-                  className="hero-cta relative isolate flex h-full min-h-full flex-col justify-between overflow-hidden rounded-[2cqw] bg-[#0B0B0B] p-[clamp(12px,1.5cqw,24px)] text-[#F4F2ED] md:rounded-[.9cqw]"
+                  className="hero-cta relative isolate flex h-full min-h-full flex-col justify-between overflow-hidden rounded-xl bg-[#0B0B0B] p-3 text-[#F4F2ED] md:rounded-[.9cqw] md:p-[clamp(12px,1.5cqw,24px)]"
                 >
                   <motion.span
                     aria-hidden="true"
                     className="cta-morph"
                     style={{ left: moreMorph.left, top: moreMorph.top, scale: moreMorph.scale }}
                   />
-                  <span className="relative z-[1] text-[clamp(28px,4cqw,64px)] font-light leading-none tracking-[-0.04em]">+{moreCount} more</span>
-                  <span className="relative z-[1] text-xs opacity-70">Meet the full studio →</span>
+                  <span className="relative z-[1] text-[clamp(20px,5cqw,32px)] font-light leading-none tracking-[-0.04em] md:text-[clamp(28px,4cqw,64px)]">+{moreCount} more</span>
+                  <span className="relative z-[1] text-[10px] leading-tight opacity-70 md:text-xs">Meet the full studio →</span>
                 </MotionLink>
               </Tile>
             )}
