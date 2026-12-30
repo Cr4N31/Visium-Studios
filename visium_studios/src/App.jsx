@@ -50,7 +50,8 @@ function ScrollToHash() {
   const { hash } = useLocation();
 
   useEffect(() => {
-    if (!hash) return;
+    // Options handles focus, highlighting and scrolling for this card.
+    if (!hash || hash === "#monthly-plans") return;
     const id = hash.replace("#", "");
     let attempts = 0;
     let timeoutId = 0;

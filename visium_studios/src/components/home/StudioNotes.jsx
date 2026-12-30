@@ -5,10 +5,10 @@ import HeaderTagline from "../../shared/HeaderTagline";
 import InsightCard from "./insights/InsightCard";
 
 // ---- Header copy: edit here ----------------------------------------------
-const LABEL = "Our Insights";
-const HEADLINE = "Notes from the studio on brand, design and build.";
+const LABEL = "Insights";
+const HEADLINE = "How we see it.";
 const SUPPORT =
-  "Practical thinking from our team on strategy, brand, digital and technology.";
+  "Our thinking on brand, design and technology, and the decisions that connect them.";
 // ---------------------------------------------------------------------------
 
 function StudioNotes() {
@@ -16,16 +16,16 @@ function StudioNotes() {
     <section className="bg-[#0B0B0B] px-[var(--content-gutter)] py-8 text-white md:py-10">
       <div className="mx-auto max-w-[90rem]">
         <header className="mb-10 md:mb-16">
-          <h2 className="mb-4 flex items-start gap-2 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm md:mb-5">
+          <p className="mb-4 flex items-start gap-2 text-xs text-[#F4F4F1]/75 font-light uppercase leading-none md:text-sm md:mb-5">
             <HeaderTagline theme="dark">
               <TextScramble>{LABEL}</TextScramble>
             </HeaderTagline>
-          </h2>
+          </p>
 
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-x-10 lg:gap-x-16">
-            <p className="max-w-[16ch] text-[clamp(2.4rem,5.5vw,5.5rem)] font-normal leading-[0.92]">
+            <h2 className="max-w-[16ch] text-[clamp(2.4rem,5.5vw,5.5rem)] font-normal leading-[0.92]">
               <TextScramble>{HEADLINE}</TextScramble>
-            </p>
+            </h2>
 
             <div className="flex min-w-0 flex-col gap-5 md:items-end md:pt-3 md:text-right">
               <p className="max-w-[36ch] text-sm leading-relaxed text-white/70 md:text-lg md:leading-snug">
@@ -35,7 +35,7 @@ function StudioNotes() {
                 to="/insights"
                 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition-opacity hover:opacity-55"
               >
-                [All posts]
+                Read all
               </Link>
             </div>
           </div>

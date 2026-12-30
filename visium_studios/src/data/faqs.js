@@ -1,31 +1,31 @@
 // Mock content. Replace with real answers or wire to your CMS layer.
 export const faqs = [
   {
-    q: "Can one studio really do everything well?",
-    a: "Yes. Visiūm is a studio of 12+ specialists across strategy, brand, design, development, motion and content. You brief one team, we bring in the right people at each stage, and one lead stays accountable from the first call to launch.",
+    q: "Can one team really do all of this well?",
+    a: "Yes, because no one here does all of it. Sixteen people each bring their own discipline to the same brief, and one lead stays accountable from kickoff to launch.",
   },
   {
-    q: "What if I only need one service?",
-    a: "That’s fine. Many clients start with one thing, like an identity, a website or a launch film, and add more later. Everything we make comes from one system, so it fits whatever comes next.",
+    q: "What if I only need one thing?",
+    a: "Start there. An identity, a website or a launch film can stand on its own, and we make it ready for whatever you build next.",
   },
   {
-    q: "How much does it cost?",
-    a: "Every project is scoped to your goals, so we quote after the first call. Projects typically start from [price] and monthly plans from [price per month].",
+    q: "What does it cost?",
+    a: "That depends on what you need. After the first call, you receive a clear scope and price to approve before any work begins.",
   },
   {
     q: "How long does it take?",
-    a: "It depends on the scope. [A brand identity usually takes four to eight weeks, and projects that include a website take longer.] We agree the timeline with you before we start.",
+    a: "Long enough to do it properly, and no longer by habit. You'll have an agreed timeline before we start.",
   },
   {
-    q: "Who will I be speaking to?",
-    a: "You’ll speak with Jace Kayode, our founder and creative director, on the first call. After that, one project lead is your single point of contact through to launch.",
+    q: "Who will I be working with?",
+    a: "Your first conversation is with our Creative Director. From there, a dedicated lead carries your project, backed by the right specialists.",
   },
   {
-    q: "Do you work internationally, and how do I pay?",
-    a: "Yes. We work with clients worldwide and run projects remotely. [We invoice in USD and accept (payment methods). Projects start with a deposit, and the balance is due on delivery.]",
+    q: "Do you work with clients abroad?",
+    a: "Yes. We work remotely, wherever you are. Currency, payment method and schedule are agreed in your proposal.",
   },
   {
     q: "How do we start?",
-    a: "Book a free call. Bring a short brief and any assets you have, but it’s fine if you don’t. We listen, tell you honestly whether we’re the right fit, and send a quote within two working days.",
+    a: "Book a free call. Bring a brief if you have one, or just the problem. If we're a fit, we'll send a proposal within two working days.",
   },
 ];

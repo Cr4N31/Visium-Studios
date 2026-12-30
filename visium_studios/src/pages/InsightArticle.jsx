@@ -90,6 +90,9 @@ function InsightArticle() {
   }, [slug]);
 
   if (!article) return <Navigate to="/insights" replace />;
+  if (slug !== article.slug) {
+    return <Navigate to={`/insights/${article.slug}${location.search}${location.hash}`} replace state={location.state} />;
+  }
 
   const { prev, next } = getAdjacent(slug);
   const related = getRelated(slug, 3);
@@ -163,7 +166,7 @@ function InsightArticle() {
         >
           <img
             src={article.image}
-            alt={article.title}
+            alt=""
             className="h-[50vw] w-full object-contain"
           />
         </Motion.div>
@@ -198,7 +201,7 @@ function InsightArticle() {
                 <div className="aspect-square overflow-hidden bg-[#0B0B0B]">
                   <img
                     src={item.image}
-                    alt={item.title}
+                    alt=""
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />

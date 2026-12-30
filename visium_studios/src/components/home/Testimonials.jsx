@@ -9,7 +9,6 @@ import {
   useTransform,
 } from "framer-motion";
 import { testimonials } from "../../data/testimonials";
-import { useNavigate } from "react-router-dom";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
 
 /*
@@ -38,7 +37,7 @@ const MIN_H_MOBILE = 480;
 const MIN_H_DESKTOP = 420;
 const SCRUB_TRAIL = 3;
 const STATEMENT_WORDS =
-  "We stay on after launch to maintain what we built, improve it, and keep producing new design, motion and content every month.".split(
+  "We stay close, refining what we built and creating what your business needs next, month after month.".split(
     /\s+/,
   );
 const SCRUB_DIM = "rgba(244, 244, 241, 0.35)";
@@ -82,7 +81,6 @@ function getInitials(name) {
 /* ------------------------------------------------------------------ */
 function ScrubStatement() {
   const sectionRef = useRef(null);
-  const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -94,22 +92,6 @@ function ScrubStatement() {
     restDelta: 0.0004,
   });
 
-  const showMonthlyPlans = (event) => {
-    event.preventDefault();
-    navigate({ pathname: "/", hash: "#monthly-plans" });
-
-    let attempts = 0;
-    const scrollToCard = () => {
-      const card = document.getElementById("monthly-plans");
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      attempts += 1;
-      if (attempts < 30) window.setTimeout(scrollToCard, 50);
-    };
-    scrollToCard();
-  };
 
   return (
     <div
@@ -121,7 +103,7 @@ function ScrubStatement() {
       >
         <div className="mx-auto max-w-[900px] px-6 text-center">
           <p className="text-balance text-[clamp(30px,5vw,56px)] font-medium leading-[1.02]">
-            Launch is day one, not the finish line.
+            Launch is where the work starts earning.
           </p>
           <p className="mx-auto mt-6 max-w-[720px] text-balance text-[clamp(18px,2.4vw,28px)] leading-[1.35] tracking-[-0.02em] text-[#F4F4F1]/80">
             {STATEMENT_WORDS.map((word, index) => (
@@ -135,12 +117,12 @@ function ScrubStatement() {
             ))}
           </p>
           <MagneticBlobLink
-            href="/#monthly-plans"
-            onClick={showMonthlyPlans}
+            to="/#monthly-plans"
+            state={{ highlightMonthly: true }}
             className="mt-8 inline-flex items-center rounded-full bg-[#F4F4F1] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0B0B]"
             childrenClassName="inline-flex items-center gap-3.5"
           >
-            See monthly plans
+            Explore monthly partnership
             <span
               aria-hidden="true"
               className="grid h-10 w-10 place-items-center rounded-full bg-[#0B0B0B] text-[#F4F4F1]"

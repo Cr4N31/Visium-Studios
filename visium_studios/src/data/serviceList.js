@@ -48,41 +48,39 @@ export const serviceList = [
     ],
   },
   {
-    slug: "web-development",
+    slug: "motion-3d-video",
     title: "Motion, 3D & Video",
     description:
-      "Launch films, product visuals and brand motion made inside the same system.",
+      "Show people what you do, and give them a reason to watch.",
     note: "Motion, 3D and video.",
     image:
       "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     offset: "20%",
     noteSide: "left",
     details: [
-      "Our designers and developers shape websites and applications together, reducing handoff gaps and preserving the original creative direction.",
-      "Responsive builds, clear interactions and durable systems are planned from the start and carried through launch.",
-      "The finished experience is designed to work in practice and provide a stable foundation for what comes next.",
+      "We create launch films, product visuals and brand motion that bring the creative direction to life.",
+      "From 3D visuals to animated identity elements, each piece is designed for its audience and format.",
     ],
   },
   {
-    slug: "motion-3d",
+    slug: "photo-content",
     title: "Photo & Content",
     description:
-      "Photography and content that keep the brand moving every month.",
+      "Photos and words that sound and look like you.",
     note: "Photography and content.",
     image: "/assets/portfolio_images/Horizona/Video 01.gif",
     offset: "0%",
     noteSide: "right",
     details: [
-      "We plan photography, video and motion alongside the brand system so every format supports the same point of view.",
-      "Launch films, product visuals and ongoing content can share art direction, pacing and visual language.",
-      "The work stays consistent across campaigns and repeated monthly use.",
+      "We plan photography, copywriting and content production around your brand voice.",
+      "Every image and piece of writing supports a consistent expression across channels.",
     ],
   },
   {
-    slug: "product-design",
+    slug: "social-growth",
     title: "Social & Growth",
     description:
-      "Social and marketing run by the team that built the brand.",
+      "Posts and campaigns that back up what your brand promises.",
     note: "Social and growth.",
     image:
       "https://images.unsplash.com/photo-1629973700222-4da8780086d0?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",

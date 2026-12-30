@@ -1,54 +1,49 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import MagneticBlobLink from "../../shared/MagneticBlobLink";
 import HeaderTagline from "../../shared/HeaderTagline";
 
-// PLACEHOLDERS: pricing and timelines are not confirmed by the business.
-// Replace these values once confirmed. Do not publish with placeholders.
-const PRICE_TBC = "From $X";
-const TIMELINE_TBC = "X weeks";
-
 const OPTIONS = [
   {
-    intent: "new",
-    tag: "Start up",
-    note: "Fixed scope",
-    title: "I’m starting something new",
-    lead: "Brand, website and first product, built together from zero and ready to launch.",
-    items: [
-      "Brand identity and naming",
-      "Website or product, built",
-      "Launch assets and handover",
+    "intent": "new",
+    "tag": "Launch",
+    "note": "Fixed scope",
+    "title": "There's an idea. It needs to exist.",
+    "lead": "Name, identity and first website or product, conceived as one.",
+    "items": [
+      "Naming and brand identity",
+      "Website or product, designed and built",
+      "Launch assets and handover"
     ],
-    foot: `${PRICE_TBC}. Typically ${TIMELINE_TBC}.`,
+    "button": "Start a launch"
   },
   {
-    intent: "rebrand",
-    tag: "Scale up",
-    note: "Fixed scope",
-    // Card 2 wording is pending confirmation. Replace title and lead when approved.
-    title: "We’ve outgrown our brand",
-    lead: "A sharper identity and a website to match, rolled out across everything you ship.",
-    items: [
+    "intent": "rebrand",
+    "tag": "Scale",
+    "note": "Fixed scope",
+    "title": "The business moved. The brand didn't.",
+    "lead": "A repositioned brand and website that reflect the company you are now.",
+    "items": [
       "Brand audit and repositioning",
       "New visual system and website",
-      "Rollout across key touchpoints",
+      "Rollout across key touchpoints"
     ],
-    foot: `${PRICE_TBC}. Typically ${TIMELINE_TBC}.`,
+    "button": "Plan a rebrand"
   },
   {
-    intent: "retainer",
-    tag: "Retainer",
-    note: "Monthly",
-    title: "I need a creative team every month",
-    lead: "One team on call for design, motion, video and content.",
-    items: [
-      "Design, motion, video, content",
-      "One queue, weekly priorities",
-      "Change or pause monthly",
+    "intent": "retainer",
+    "tag": "Partner",
+    "note": "Monthly",
+    "title": "The work never stops.",
+    "lead": "A creative team on call, without the cost of hiring one.",
+    "items": [
+      "Design, motion, video and content",
+      "One queue, priorities set weekly",
+      "Change or pause monthly"
     ],
-    foot: "From $X/month. Agreed priorities, flexible renewal.",
-    inverted: true,
-  },
+    "button": "Discuss a retainer",
+    "inverted": true
+  }
 ];
 
 function Arrow() {
@@ -343,8 +338,8 @@ function BookButton({ href, intent, onBook, inverted, children }) {
 
 /* ---------- cards ---------- */
 
-function OptionCard({ o, i, shown, settled, bookHref, onBook }) {
-  const inv = o.inverted;
+function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
+  const inv = Boolean(o.inverted && highlighted);
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
   const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
@@ -368,6 +363,8 @@ function OptionCard({ o, i, shown, settled, bookHref, onBook }) {
   return (
     <article
       id={o.intent === "retainer" ? "monthly-plans" : undefined}
+      tabIndex={o.intent === "retainer" ? -1 : undefined}
+      aria-label={o.intent === "retainer" ? "Monthly partnership" : undefined}
       data-card
       onPointerMove={onMove}
       style={{
@@ -381,6 +378,7 @@ function OptionCard({ o, i, shown, settled, bookHref, onBook }) {
         shown
           ? "translate-y-0"
           : "translate-y-[18px] !opacity-0 motion-reduce:translate-y-0 motion-reduce:!opacity-100",
+        highlighted ? "!opacity-100 ring-4 ring-[#5ee6d0] ring-offset-4 ring-offset-[#0b0b0b] outline-none" : "",
         inv
           ? "border-[#f4f4f0] bg-[#f4f4f0] text-[#0a0a0a]"
           : "border-white/10 bg-[#111113]/90 text-[#f4f4f0] hover:border-white/30",
@@ -448,7 +446,7 @@ function OptionCard({ o, i, shown, settled, bookHref, onBook }) {
         onBook={onBook}
         inverted={inv}
       >
-        Book a free call
+        {o.button}
       </BookButton>
     </article>
   );
@@ -473,20 +471,17 @@ function AuditBand({ shown, settled, bookHref, onBook }) {
           Not ready to commit?
         </h2>
         <p className="m-0 mb-3.5 text-[clamp(26px,3vw,38px)] font-normal leading-[1.1]">
-          Let’s find what’s holding your brand back.
+          Start with a second opinion.
         </p>
         <p className="m-0 max-w-[34em] text-base font-light leading-[1.5] text-[#9a9aa2]">
-          Get a free expert review of your brand and website. We’ll flag what
-          works, what doesn’t and the practical next steps to make it stronger.
+          We'll review your brand and website and tell you plainly what's working, what isn't and what to fix first.
         </p>
       </div>
       <div className="flex flex-col gap-3.5 min-[961px]:items-end min-[961px]:text-right">
         <BookButton href={bookHref} intent="audit" onBook={onBook}>
-          Get a free audit
+          Get a free review
         </BookButton>
-        <small className="text-sm font-light text-[#9a9aa2]">
-          No commitment. Just useful, actionable feedback.
-        </small>
+
       </div>
     </div>
   );
@@ -497,14 +492,35 @@ export default function Options({
   onBook,
 }) {
   const sectionRef = useRef(null);
-  const [shown, setShown] = useState(false);
+  const location = useLocation();
+  const monthlyTarget = location.hash === "#monthly-plans";
+  const monthlySelected = monthlyTarget && location.state?.highlightMonthly === true;
+
+  useEffect(() => {
+    if (!monthlyTarget) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const card = document.getElementById("monthly-plans");
+      if (!card) return;
+      setShown(true);
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "center",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [monthlyTarget, location.key]);
+
+  const [shown, setShown] = useState(
+    () => typeof window !== "undefined" &&
+      (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)),
+  );
   const [settled, setSettled] = useState(false);
 
   // one-time reveal
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !("IntersectionObserver" in window)) {
-      setShown(true);
       return;
     }
     const io = new IntersectionObserver(
@@ -547,13 +563,12 @@ export default function Options({
               className="m-0 max-w-[11em] text-[clamp(36px,5.2vw,68px)] font-normal leading-[1.02]"
             >
               <span className="font-normal">
-                Pick the one that sounds like you.
+                Start from where you are.
               </span>
             </p>
           </div>
           <p className="m-0 max-w-[300px] text-[17px] font-light leading-[1.45] text-[#9a9aa2] min-[961px]:text-right">
-            Three ways in, from first idea to ongoing support. Each one starts
-            with a free call.
+            Three ways in. Each begins with a conversation.
           </p>
         </div>
 
@@ -567,6 +582,7 @@ export default function Options({
                 i={i}
                 shown={shown}
                 settled={settled}
+                highlighted={monthlySelected && o.intent === "retainer"}
                 bookHref={bookHref}
                 onBook={onBook}
               />
@@ -580,25 +596,7 @@ export default function Options({
             onBook={onBook}
           />
 
-          <div className="relative z-[1] mt-8 flex flex-wrap items-center justify-between gap-5 px-2 pt-5 text-base font-light text-[#9a9aa2]">
-            <span>
-              Not sure which fits? Tell us where you are and we’ll point you to
-              the right one.
-            </span>
-            <a
-              href={bookHref}
-              data-intent="unsure"
-              onClick={(e) => {
-                if (onBook) {
-                  e.preventDefault();
-                  onBook("unsure");
-                }
-              }}
-              className="inline-flex rounded-full border border-white/15 px-4 py-2 text-[#f4f4f0] no-underline transition-colors hover:border-white/35 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4f4f0]"
-            >
-              Book a free call
-            </a>
-          </div>
+
         </div>
       </div>
     </section>

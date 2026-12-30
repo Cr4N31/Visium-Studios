@@ -517,8 +517,8 @@ function Footer() {
       name: "Instagram",
       href: "https://www.instagram.com/visiumstudios.co?utm_source=ig_web_button_share_sheet&stkn=ZDNlZDc0MzIxNw==",
     },
-    { name: "X", href: "#" },
-    { name: "YouTube", href: "#" },
+    { name: "X", href: "https://x.com/visiumstudios?s=20" },
+    //{ name: "YouTube", href: "#" },
     { name: "LinkedIn", href: "#" },
   ];
 

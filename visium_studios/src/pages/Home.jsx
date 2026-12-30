@@ -11,7 +11,6 @@ import About from "../components/home/About";
 import OneStudio from "../components/home/OneStudio";
 import HowWeWork from "../components/home/HowWeWork";
 import useScrollMemory from "../hooks/useScrollMemory";
-import Process from "../components/home/Process";
 import Options from "../components/home/Options";
 import ProcessAnimation from "../components/home/ProcessAnimation";
 import Testimonials from "../components/home/Testimonials";
@@ -70,6 +69,9 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
         <div className="flex flex-col gap-12 py-8">
           <About />
           <OneStudio />
+          <Services
+            onFloatingCtaVisibilityChange={onServiceCtaVisibilityChange}
+          />
           <div id="work-preview">
             <FeaturedWork />
           </div>
@@ -77,10 +79,6 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
             <HowWeWork />
           </div>*/}
 
-          <Process />
-          <Services
-            onFloatingCtaVisibilityChange={onServiceCtaVisibilityChange}
-          />
 
           <ProcessAnimation />
           <Options />
@@ -99,3 +97,5 @@ function Home({ onThemeChange, onServiceCtaVisibilityChange }) {
 }
 
 export default Home;
+
+

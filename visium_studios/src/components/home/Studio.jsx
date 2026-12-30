@@ -12,29 +12,18 @@ import HeaderTagline from "../../shared/HeaderTagline";
 
   When it scrolls into view the headline and portraits play in once and stay.
 
-  Click a discipline to filter: only the people tagged with it are shown, and
-  that includes team members who are not in the default row. Click it again to
-  go back. Everyone is tagged in data/team with
-  `disciplines: ["strategy", "brand"]` (keys from DISCIPLINES). The director is
-  always shown. The dark "+N more" tile counts whoever is not on screen.
+  The director is always shown. The dark "+N more" tile counts whoever is not on screen.
 
   The font is inherited, so Suisse comes from the site's own font setup.
 */
 
 // ---- Copy: edit here ------------------------------------------------------
 const TAGLINE = "Our Studio";
-const HEADCOUNT = "12+"; // PLACEHOLDER: pending confirmation from the business
-const BODY = `Visiūm is a studio of ${HEADCOUNT} people covering strategy, brand, design, development, motion and video. You brief one team, and we bring in the right people at each stage.`;
+// PLACEHOLDER: pending confirmation from the business
+const BODY =
+  "Strategists, designers, developers and motion and video artists, working from the same brief. You keep one conversation; we assemble the right people around it.";
 const TEAM_PATH = "/studio";
 const STRIP_COUNT = 5; // team members shown by default, after the director
-const DISCIPLINES = [
-  { key: "strategy", label: "Strategy" },
-  { key: "brand", label: "Brand" },
-  { key: "design", label: "Design" },
-  { key: "development", label: "Development" },
-  { key: "motion", label: "Motion" },
-  { key: "video", label: "Video" },
-];
 // ---------------------------------------------------------------------------
 
 const MotionLink = motion(Link);
@@ -135,26 +124,6 @@ function Studio() {
 
   const stageRef = useRef(null); // the headline + portrait block
   const reduce = useReducedMotion();
-  const [active, setActive] = useState(null); // the discipline clicked
-  const [view, setView] = useState(null); // the discipline on screen
-  const [out, setOut] = useState(false); // outgoing tiles fading
-  const swap = useRef(null);
-
-  const choose = (key) => {
-    const next = active === key ? null : key;
-    setActive(next);
-    setOut(true);
-    clearTimeout(swap.current);
-    swap.current = setTimeout(
-      () => {
-        setView(next);
-        setOut(false);
-      },
-      reduce ? 0 : 220,
-    );
-  };
-  useEffect(() => () => clearTimeout(swap.current), []);
-
   // Warm the cache so tiles that join a filter never pop in half loaded.
   useEffect(() => {
     team.forEach((m) => {
@@ -197,10 +166,7 @@ function Studio() {
 
   const lead = director ?? team[0];
   const rest = team.slice(1);
-  // Filtered: everyone with the tag, including people outside the default row.
-  const shown = view
-    ? rest.filter((m) => m.disciplines?.includes(view))
-    : rest.slice(0, STRIP_COUNT);
+  const shown = rest.slice(0, STRIP_COUNT);
   const moreCount = rest.length - shown.length;
   const span = moreSpan(shown.length);
   const narrow = span === 1;
@@ -230,31 +196,12 @@ function Studio() {
               </HeaderTagline>
             </h1>
             <p className="max-w-[30ch] text-[15px] leading-[1.38] tracking-[-0.01em] md:text-[clamp(15px,1.45cqw,22px)]">
+              <strong className="font-semibold">
+                Sixteen people. One shared standard.
+              </strong>{" "}
               {BODY}
             </p>
           </div>
-
-          <ul
-            aria-label="Filter the team by discipline"
-            className="flex flex-wrap gap-x-4 md:block"
-          >
-            {DISCIPLINES.map(({ key, label }) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  aria-pressed={active === key}
-                  onClick={() => choose(key)}
-                  className={`block py-[.3em] text-[13px] transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B] md:text-[clamp(14px,1.25cqw,19px)] ${
-                    active === key
-                      ? "text-[#0B0B0B] md:translate-x-2"
-                      : "text-[#6E6C66] hover:text-[#0B0B0B] md:hover:translate-x-2"
-                  }`}
-                >
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ul>
 
           <div className="flex flex-wrap gap-2.5">
             <MotionLink
@@ -306,7 +253,7 @@ function Studio() {
           className="relative grid min-w-0 self-end grid-cols-4 grid-rows-[auto_25cqw_25cqw_25cqw] content-end gap-[2cqw] md:grid-cols-6 md:grid-rows-[auto_10.83cqw] md:gap-[1.2cqw]"
         >
           <h2
-            aria-label="One Studio."
+            aria-label="One Team."
             className="col-span-full mb-[2cqw] self-end whitespace-nowrap text-[23cqw] font-light leading-[.92] tracking-[-0.045em] md:col-span-4 md:mb-[.8cqw] md:text-[11cqw]"
           >
             <HeadlineLine
@@ -316,7 +263,7 @@ function Studio() {
               reduce={reduce}
             />
             <HeadlineLine
-              text="Studio."
+              text="Team."
               revealed={revealed}
               index={1}
               reduce={reduce}
@@ -338,15 +285,14 @@ function Studio() {
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />
-              <Chip name={lead.name} role={lead.role} show={!!view} />
+              <Chip name={lead.name} role={lead.role} show={false} />
             </Link>
           </Tile>
 
           <>
             {shown.map((m, i) => (
               <Tile
-                key={`${view}-${m.name}`}
-                out={out}
+                key={m.name}
                 revealed={revealed}
                 index={i + 1}
                 reduce={reduce}
@@ -359,15 +305,14 @@ function Studio() {
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover object-top"
                   />
-                  <Chip name={m.name} role={m.role} show={!!view} />
+                  <Chip name={m.name} role={m.role} show={false} />
                 </Link>
               </Tile>
             ))}
 
             {moreCount > 0 && (
               <Tile
-                key={`more-${view}`}
-                out={out}
+                key="more"
                 revealed={revealed}
                 index={shown.length + 1}
                 reduce={reduce}

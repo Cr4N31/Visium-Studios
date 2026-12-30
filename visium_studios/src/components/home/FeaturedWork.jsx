@@ -115,7 +115,7 @@ function FeaturedWork() {
           </h2>
           <p className="mt-3 text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
             <span className="font-normal">
-              <TextScramble>Work built end to end.</TextScramble>
+              <TextScramble>Built here, start to finish.</TextScramble>
             </span>
           </p>
         </MotionDiv>
@@ -131,7 +131,7 @@ function FeaturedWork() {
           className="max-w-[35rem] md:justify-self-end"
         >
           <p className="text-sm leading-relaxed text-white/85 md:text-base">
-            Every project lists what we handled, from strategy to launch.
+            See what each project needed and what we handled.
           </p>
         </MotionDiv>
       </div>

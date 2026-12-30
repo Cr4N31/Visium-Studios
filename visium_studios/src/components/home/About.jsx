@@ -1,12 +1,14 @@
 import { useRef } from "react";
 import ScrubText from "../../shared/ScrubText";
 
-const INTRO_A = "The best brands aren't assembled from five different vendors.";
+const INTRO_LEAD = "You shouldn't have to hold it all together.";
+const INTRO_A =
+  "Chasing the designer, briefing the developer again, hoping the content still sounds like you.";
 const INTRO_B =
-  "At Visiūm, strategy, brand, design, development, motion and content sit in one studio, so everything comes from one brief, one team and one direction.";
+  "At Visiūm, one team carries it from idea to launch, so you can get back to running your business";
 
 const scrubClass =
-  "mx-auto max-w-[36ch] text-center text-[clamp(1.75rem,3.4vw,2.75rem)] font-normal leading-[1.2] tracking-[-0.03em]";
+  "mx-auto max-w-[36ch] text-center text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.2] tracking-[-0.03em]";
 
 function About() {
   const sectionRef = useRef(null);
@@ -23,6 +25,16 @@ function About() {
             target={sectionRef}
             offset={["start start", "end end"]}
             start={0}
+            finish={0.11}
+            className={`${scrubClass} font-semibold`}
+          >
+            {INTRO_LEAD}
+          </ScrubText>
+          <ScrubText
+            as="p"
+            target={sectionRef}
+            offset={["start start", "end end"]}
+            start={0.11}
             finish={0.35}
             className={scrubClass}
           >

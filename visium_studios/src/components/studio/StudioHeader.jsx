@@ -3,22 +3,33 @@ import { motion as Motion } from "framer-motion";
 import ScrubText from "../../shared/ScrubText";
 
 const SERVICES = {
-  strategy:
-    "Positioning, naming and direction that give the work a reason to exist.",
-  design: "Logos, type and systems that hold together on every surface.",
-  development: "Sites and products built to the same standard as the brand.",
-  motion:
-    "Motion and post production that carry the idea past the first frame.",
+  "Strategy & Identity": "Positioning, naming and direction that give the work a reason to exist.",
+  "Design": "Interfaces and systems that make that reason visible.",
+  "Websites & Apps": "Builds that make it work.",
+  "Motion, 3D & Video": "Film and animation that make it move.",
+  "Photo & Content": "Images and words that give it a voice.",
+  "Social & Growth": "Consistent presence that gets it seen.",
 };
-const DEFAULT_CAPTION = "Hover a word to see what it covers.";
+const DEFAULT_CAPTION = "Hover or tap a discipline to see what it covers.";
 
 function ServiceWord({ name, active, onActive }) {
   const on = active === name;
   return (
     <button
       type="button"
-      onMouseEnter={() => onActive(name)}
+      aria-expanded={on}
+      aria-controls="studio-service-caption"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onActive(name);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) onActive(null);
+      }}
       onFocus={() => onActive(name)}
+      onClick={() => onActive(name)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onActive(null);
+      }}
       className={`underline decoration-dashed decoration-1 underline-offset-[6px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
         on
           ? "text-white decoration-white"
@@ -60,12 +71,10 @@ function BookPill({ href }) {
 
 function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
   const [active, setActive] = useState(null);
-  const svc = (name) => (
-    <ServiceWord name={name} active={active} onActive={setActive} />
-  );
+
 
   return (
-    <header className="relative isolate overflow-hidden bg-[#0b0b0b] px-[var(--content-gutter)] pb-24 pt-28 md:pb-40 md:pt-44">
+    <header data-floating-cta-suppress className="relative isolate overflow-hidden bg-[#0b0b0b] px-[var(--content-gutter)] pb-24 pt-28 md:pb-40 md:pt-44">
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"
@@ -82,9 +91,9 @@ function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
       <div className="mx-auto max-w-[1600px]">
         {/* Opening statement, scrubs against page scroll because it is on screen at load */}
         <p className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]">
-          Visiūm is a multidisciplinary studio. We work across strategy,
-          identity, digital and motion so every expression of a brand feels like
-          it belongs to the same ambition.
+          Visiūm is a multidisciplinary creative and technology partner. From
+          strategy and identity to websites, film, content and growth, shaped
+          together so your brand holds its character wherever it appears.
         </p>
 
         {/* First booking prompt, right under the statement */}
@@ -99,14 +108,25 @@ function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
           as="p"
           className="text-2xl leading-snug tracking-[-0.03em] md:text-4xl"
         >
-          Most good ideas get lost in the handoffs between {svc("strategy")},{" "}
-          {svc("design")}, {svc("development")} and {svc("motion")}. At Visiūm
-          those are one team. The people who shape the idea also build, shoot
-          and launch it, from the first question to the final detail.
+          Good ideas rarely die in the thinking. They get lost between the teams
+          meant to carry them out. Here, it's one team, so the intent behind an
+          idea survives all the way to what you launch.
         </ScrubText>
+
+        <div
+          className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-4"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+          }}
+        >
+          {Object.keys(SERVICES).map((name) => (
+            <ServiceWord key={name} name={name} active={active} onActive={setActive} />
+          ))}
+        </div>
 
         {/* Caption: discipline name above its description, fixed height so nothing jumps */}
         <div
+          id="studio-service-caption"
           aria-live="polite"
           className="mx-auto mt-8 min-h-[4.5rem] max-w-md text-sm text-white/50 md:text-base"
         >

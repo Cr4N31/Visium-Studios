@@ -1,6 +1,7 @@
 import wordmark from "/assets/logo/vs wordmark display.svg";
 import WordmarkReveal from "./WordmarkReveal";
-import { motion } from "framer-motion";
+import { Fragment } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { DUR, EASE } from "../../../lib/motion";
 import MagneticBlobLink from "../../../shared/MagneticBlobLink";
@@ -8,6 +9,34 @@ import MagneticBlobLink from "../../../shared/MagneticBlobLink";
 const variants = [];
 
 const MotionDiv = motion.div;
+const MotionSpan = motion.span;
+
+const DISCIPLINES = [
+  "strategy",
+  "design",
+  "development",
+  "content",
+  "marketing",
+];
+
+function Disciplines() {
+  const reduceMotion = useReducedMotion();
+
+  return DISCIPLINES.map((word, i) => (
+    <Fragment key={word}>
+      <MotionSpan
+        className="font-medium italic text-[#0B0B0B]"
+        initial={reduceMotion ? false : { opacity: 0.25 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: DUR.m, ease: EASE, delay: 0.5 + i * 0.18 }}
+      >
+        {word}
+      </MotionSpan>
+      {i < DISCIPLINES.length - 2 && ", "}
+      {i === DISCIPLINES.length - 2 && " and "}
+    </Fragment>
+  ));
+}
 
 function VisiumText() {
   return (
@@ -21,14 +50,13 @@ function VisiumText() {
     >
       <p className="max-w-[24ch] text-[clamp(2.25rem,4.8vw,5.75rem)]  leading-[0.98] tracking-[-0.055em]">
         <span className="font-normal">
-          One creative, digital and technology partner for scale-ups and
-          established businesses.
+          An end-to-end creative, digital and technology partner for scale-ups
+          and established businesses
         </span>
       </p>
 
-      <p className="max-w-[58ch] text-[15px] leading-tight md:text-[16px] lg:text-[18px]">
-        Strategy, brand, design, development, motion and content, handled by one
-        team from first brief to every launch after.
+      <p className="max-w-[40ch] text-[18px] leading-snug tracking-[-0.01em] text-[#6B6B68] md:text-[21px] lg:text-[24px]">
+        From idea to launch, we bring <Disciplines /> together under one team
       </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-4 md:gap-x-7">

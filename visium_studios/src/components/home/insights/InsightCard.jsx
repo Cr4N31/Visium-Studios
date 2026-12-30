@@ -83,8 +83,8 @@ function InsightCard({ article, index = 0, featured = false }) {
       </div>
 
       <div className="ins-fade mt-5 flex items-center gap-3 text-sm text-[#F4F4F1]/55">
-        <span className="grid size-8 place-items-center rounded-full bg-[#F4F4F1] text-xs text-[#0B0B0B]">
-          V
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F4F4F1]">
+          <img src="/assets/logo/visiumSingleLogoBlack.png" alt="" className="size-4 object-contain" />
         </span>
         <span className="font-medium text-[#F4F4F1]">{article.author}</span>
         <time className="ml-auto" dateTime={article.date}>

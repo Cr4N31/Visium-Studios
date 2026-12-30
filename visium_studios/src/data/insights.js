@@ -1,9 +1,9 @@
 export const insights = [
   {
     id: 1,
-    slug: "why-your-brand-doesnt-need-more-content",
+    slug: "what-five-agencies-really-cost-you",
     category: "Brand Systems",
-    title: "The hidden cost of hiring five vendors for one brand",
+    title: "What five agencies really cost you",
     excerpt:
       "Every handoff between agencies, freelancers and platforms adds delay, rework and drift. Here is where the real cost of a fragmented team shows up.",
     date: "2026-09-18",
@@ -14,45 +14,45 @@ export const insights = [
     body: [
       {
         type: "p",
-        text: "Most brands feel pressure to publish more. More posts, more campaigns, more assets. The assumption is that volume builds recognition. In practice, volume without structure builds noise.",
+        text: "Hiring five agencies can look efficient when each brings a specialist skill. The cost appears in the time spent aligning briefs, reviewing overlapping work and resolving conflicting decisions.",
       },
-      { type: "h2", text: "Consistency is a design problem" },
+      { type: "h2", text: "The cost of every handoff" },
       {
         type: "p",
         text: "When every piece of communication is made from scratch, each one drifts a little. Colors shift, tone wanders, layouts change with whoever made them. A system removes those decisions so the work can be about the message instead.",
       },
       {
         type: "quote",
-        text: "A system does not limit creativity. It decides what never has to be decided again.",
+        text: "Every handoff takes time. Clear ownership makes that time easier to manage.",
       },
-      { type: "h2", text: "What a brand system actually contains" },
+      { type: "h2", text: "Where the budget goes" },
       {
         type: "p",
-        text: "Typography, color, layout rules, motion principles and a clear voice. Together they give a team a shared set of tools, so anything they make already looks and sounds like the brand.",
+        text: "Beyond agency fees, account for briefing, meetings, approvals and revisions. When ownership is unclear, your team spends time translating decisions between suppliers.",
       },
-      { type: "h3", text: "Start with the rules that repeat" },
+      { type: "h3", text: "Track the hidden hours" },
       {
         type: "p",
-        text: "Look at what you produce most often and define those first. Social templates, presentation layouts and email headers repay the effort fastest.",
+        text: "Track the hours spent coordinating each deliverable. Include the time your own team spends reviewing work and repeating context.",
       },
       {
         type: "image",
         src: "/assets/portfolio_images/Rallow/J - P10.png",
         alt: "Brand system applied across touchpoints",
-        caption: "One system, applied across every touchpoint.",
+        caption: "A shared system can help suppliers work consistently.",
       },
-      { type: "h2", text: "Less content, more recognition" },
+      { type: "h2", text: "Reduce the cost of coordination" },
       {
         type: "p",
-        text: "Once the system exists, fewer pieces do more work, because each one reinforces the same impression.",
+        text: "A shared brief, clear ownership and consistent brand guidelines can reduce rework. Compare the full cost of coordination when evaluating your agency mix.",
       },
     ],
   },
   {
     id: 2,
-    slug: "what-makes-a-visual-identity-scalable",
+    slug: "one-brief-for-your-brand-website-and-content",
     category: "Visual Identity",
-    title: "Why your brand, website and content should start from one brief",
+    title: "One brief for your brand, website and content",
     excerpt:
       "When strategy, design and content begin from separate briefs, the results rarely fit together. One brief keeps every deliverable pointing at the same goal.",
     date: "2026-09-11",
@@ -62,35 +62,35 @@ export const insights = [
     body: [
       {
         type: "p",
-        text: "An identity is easy to love in a presentation. The real test comes months later, when someone who never met the designers has to use it on a format nobody planned for.",
+        text: "A shared brief gives brand, website and content teams the same starting point. Define the audience, the goal and the action you want people to take before deciding what each channel needs.",
       },
-      { type: "h2", text: "Built for the hundredth use, not the first" },
+      { type: "h2", text: "Agree on the goal first" },
       {
         type: "p",
-        text: "Scalable identities are designed around constraints: small sizes, one color, motion, tight layouts. If the mark and the system hold up there, they hold up anywhere.",
+        text: "Set a clear priority for the project. If the goal is to generate qualified enquiries, the identity, website journey and editorial plan should all support that outcome.",
       },
       {
         type: "quote",
         text: "If it only works at full size on a white background, it is a drawing, not an identity.",
       },
-      { type: "h3", text: "Flexible parts, fixed principles" },
+      { type: "h3", text: "Give each channel a role" },
       {
         type: "p",
-        text: "Let color, imagery and layout flex within clear rules, and keep the core principles fixed. That balance lets a brand grow without fragmenting.",
+        text: "Use the brand to establish a recognizable voice, the website to guide decisions and content to answer the questions people ask along the way.",
       },
-      { type: "h2", text: "Test it early" },
+      { type: "h2", text: "Review the work together" },
       {
         type: "p",
-        text: "Apply the identity to the awkward cases before sign-off. Social avatars, favicons, packaging edges and short motion loops reveal weaknesses quickly.",
+        text: "Review early concepts together. A shared checkpoint helps uncover gaps between the promise of the brand and the experience of the website.",
       },
     ],
   },
   {
     id: 3,
-    slug: "your-website-is-part-of-your-brand",
+    slug: "before-you-bring-everything-under-one-roof",
     category: "Digital",
     title:
-      "What to ask before consolidating your creative work under one studio",
+      "Before you bring everything under one roof",
     excerpt:
       "Moving to one studio can simplify everything, if it is the right fit. These are the questions that separate a true partner from a bigger vendor.",
     date: "2026-09-04",
@@ -100,26 +100,26 @@ export const insights = [
     body: [
       {
         type: "p",
-        text: "For many people, the website is the first and longest interaction they have with a brand. It sets expectations before any conversation happens.",
+        text: "Bringing creative work under one roof can simplify decisions and reduce handoffs. Before consolidating, consider which skills you need, how the studio works and who will own the decisions.",
       },
-      { type: "h2", text: "A website is not a brochure" },
+      { type: "h2", text: "Check the breadth of the team" },
       {
         type: "p",
-        text: "Pages that only list services miss the point. Spacing, motion, typography and pacing all carry the brand's character, whether or not anyone notices them consciously.",
+        text: "Ask how brand, design and development specialists work together. Look for clear ownership and examples of how a shared direction survives across disciplines.",
       },
       {
         type: "quote",
-        text: "People rarely remember a layout. They remember how the site made the brand feel.",
+        text: "A good partnership makes ownership, expectations and costs clear.",
       },
-      { type: "h3", text: "Design and build as one process" },
+      { type: "h3", text: "Agree on how decisions are made" },
       {
         type: "p",
-        text: "When design and development are separated, details get lost between handoffs. Building from the same visual direction keeps what ships faithful to what was designed.",
+        text: "Set expectations for approvals, feedback and changes in scope. Agree on who makes the final call when priorities compete.",
       },
-      { type: "h2", text: "Treat it like a living part of the brand" },
+      { type: "h2", text: "Plan for the long term" },
       {
         type: "p",
-        text: "Review it the way you would review any brand asset. If something on the site would not be approved on a poster, it should not be approved on a page.",
+        text: "Discuss ongoing support, access to working files and how priorities will be reviewed. A good partnership should leave your team with a clear understanding of the process and its costs.",
       },
     ],
   },
@@ -140,7 +140,14 @@ export const formatDate = (iso) =>
     timeZone: "UTC",
   }).format(new Date(iso));
 
-export const getInsight = (slug) => insights.find((i) => i.slug === slug);
+export const legacyInsightSlugs = {
+  "what-five-agencies-really-cost-you": "what-five-agencies-really-cost-you",
+  "one-brief-for-your-brand-website-and-content": "one-brief-for-your-brand-website-and-content",
+  "before-you-bring-everything-under-one-roof": "before-you-bring-everything-under-one-roof",
+};
+
+export const getInsight = (slug) =>
+  insights.find((i) => i.slug === (legacyInsightSlugs[slug] ?? slug));
 
 // Wraps around, so Previous and Next always exist
 export function getAdjacent(slug) {

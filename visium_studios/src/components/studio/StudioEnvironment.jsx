@@ -161,17 +161,16 @@ function StudioEnvironment() {
             as="p"
             className="text-3xl font-normal leading-[1.15] md:text-5xl"
           >
-            A studio shaped around the work, not the org chart.
+            Shaped around the work, not the org chart.
           </ScrubText>
           <ScrubText
             as="p"
             offset={["start 0.9", "start 0.5"]}
             className="max-w-xl text-sm leading-relaxed text-white/60 md:text-base"
           >
-            We bring the right mix of thinkers and makers around each brief.
-            Perspectives stay close, decisions stay connected, and the work can
-            move from a clear idea to a considered expression without losing its
-            thread.
+            Every brief gets the people it calls for. They stay close from the
+            first decision to the finished product, so nothing has to be
+            explained twice.
           </ScrubText>
         </div>
       </div>

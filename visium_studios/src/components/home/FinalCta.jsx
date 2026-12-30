@@ -63,11 +63,7 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
               id="final-cta-heading"
               className="text-[clamp(2.9rem,9vw,5rem)] font-normal leading-[1.08] md:leading-[1.06] md:text-[clamp(3rem,5vw,5rem)]"
             >
-              <TextScramble>
-                Let&apos;s build something
-                <br />
-                worth looking at.
-              </TextScramble>
+              <TextScramble>Let's build what comes next.</TextScramble>
             </span>
           </Motion.div>
         </div>
@@ -75,8 +71,8 @@ function FinalCTA({ eyebrow = "Start a Project" }) {
         {/* Bottom action */}
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <p className="max-w-sm text-sm leading-relaxed text-white/45 md:text-base">
-            Have a business with somewhere to go? Let&apos;s build the visual
-            system to take it there.
+            You know where the business is going. We'll help shape the brand,
+            product and presence to get it there
           </p>
 
           <MotionLink

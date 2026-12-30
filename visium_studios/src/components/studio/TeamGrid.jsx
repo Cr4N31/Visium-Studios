@@ -79,8 +79,8 @@ function TeamGrid() {
           The people behind the work.
         </ScrubText>
         <p className="max-w-[300px] text-base text-white/50 md:text-right">
-          A small, senior team working with scale-ups and established
-          businesses, from first idea to launch.
+          Sixteen specialists working with startups, scale-ups and established
+          businesses, from first idea to launch and beyond.
         </p>
       </div>
 

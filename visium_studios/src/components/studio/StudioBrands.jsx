@@ -7,7 +7,7 @@ function StudioBrands() {
         as="p"
         className="mx-auto max-w-md text-2xl leading-snug tracking-[-0.03em] md:text-4xl"
       >
-        The brands you know today are shaped by defining moments.
+        The next chapter starts here.
       </ScrubText>
     </section>
   );

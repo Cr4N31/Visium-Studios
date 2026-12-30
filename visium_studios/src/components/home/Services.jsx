@@ -27,47 +27,42 @@ const STICKY_TOP = 96;
 // ---- Conversion copy: edit here ------------------------------------------
 const CALL_PATH = "https://cal.com/jacekayode/30min";
 const CTA_PRIMARY = "Book a free call";
-const RAIL_LABEL = "Not sure what you need? Talk to us.";
+const RAIL_LABEL = "Not sure where to begin? Talk to us.";
 const TRUST_LINE = "Reply within 1 business day"; // add real proof, e.g. "40+ brands served"
 const TESTIMONIAL = null; // e.g. { quote: "…", name: "Name, Company" }
 
-// Home-page card content, keyed by serviceList slug (in serviceList order).
-// title       = card heading (also used for the "I'm interested in" chips)
-// description = card body copy
-// chips       = optional pills under the description; omit for none
 const HOME_SERVICES = {
   "visual-systems": {
     title: "Strategy & Identity",
-    description:
-      "Positioning, identity and voice that make a business easy to understand and hard to confuse.",
+    description: "Decide what you stand for, then make it unmistakable.",
     chips: ["Brand strategy", "Brand identity", "Art direction", "Packaging"],
   },
   "brand-identity": {
     title: "Design",
-    description:
-      "Websites, apps and products designed as one system, so every screen feels like the same company.",
-    chips: ["Websites", "UX/UI", "Product design", "Design systems"],
+    description: "Interfaces with the same character as the brand behind them.",
+    chips: ["Web design", "UX/UI", "Product design", "Design systems"],
   },
   "web-design": {
     title: "Websites & Apps",
     description:
-      "Fast, dependable websites and apps built straight from the design, so what launches is what we designed.",
+      "What we design is what ships: quick, stable and yours to update.",
     chips: ["Websites", "Apps", "CMS", "Integrations"],
   },
-  "web-development": {
+  "motion-3d-video": {
     title: "Motion, 3D & Video",
-    description:
-      "Launch films, product visuals and brand motion made inside the same system.",
+    description: "For what a still frame can't explain.",
+    chips: ["Launch films", "Product visuals", "Brand motion", "3D"],
   },
-  "motion-3d": {
+  "photo-content": {
     title: "Photo & Content",
-    description:
-      "Photography and content made in the brand’s voice, so everything you publish looks like one company.",
+    description: "Images and words with a recognisable voice, yours.",
+    chips: ["Photography", "Copywriting", "Content production"],
   },
-  "product-design": {
+  "social-growth": {
     title: "Social & Growth",
     description:
-      "Social and marketing run from the same brief, so what you post and what you promise never drift apart.",
+      "Attention, earned consistently and pointed at a business goal.",
+    chips: ["Social media", "Digital marketing", "Campaigns"],
   },
 };
 
@@ -87,12 +82,13 @@ const SERVICE_STACK = {
     variant: "marquee",
     reverse: true,
   },
-  "web-development": { capability: "motion-3d-video", variant: "orbit" },
-  // Photo & Content and Social & Growth have no images of their own yet.
-  // These borrow existing work so the cards still animate. Swap to
-  // "photo-content" / "social-growth" once you add images to slctdWrk.
-  "motion-3d": { capability: "strategy-identity", variant: "deck" },
-  "product-design": { capability: "design", variant: "deck", reverse: true },
+  "motion-3d-video": { capability: "motion-3d-video", variant: "orbit" },
+  "photo-content": { capability: "photo-content", variant: "deck" },
+  "social-growth": {
+    capability: "social-growth",
+    variant: "deck",
+    reverse: true,
+  },
 };
 
 function stackFor(slug) {
@@ -118,13 +114,14 @@ const Note = ({ children, className = "" }) => (
 );
 
 // Pill button with the magnetic + morph pointer effects. Reused for every CTA.
-function CtaButton({ to, children, className = "" }) {
+function CtaButton({ to, children, label, className = "" }) {
   const morph = useMorphPointer();
   const magnetic = useMagnetic();
 
   return (
     <MotionLink
       to={to}
+      aria-label={label}
       data-blob
       style={{ x: magnetic.x, y: magnetic.y }}
       onPointerEnter={morph.onPointerEnter}
@@ -205,10 +202,7 @@ function Row({ s, index, reduce }) {
           transition={{ duration: DUR.s, ease: EASE }}
         >
           <div className="order-2 flex flex-col justify-center p-5 sm:p-7 md:order-1 md:px-10 md:py-7 lg:px-12 lg:py-8">
-            <Note className="text-white/60">
-              {String(index + 1).padStart(2, "0")} / {s.note}
-            </Note>
-            <p className="mt-3 max-w-[11ch] text-[clamp(2rem,5vw,5rem)] leading-[0.88] md:mt-4">
+            <p className="max-w-[11ch] text-[clamp(2rem,5vw,5rem)] leading-[0.88]">
               {title}
             </p>
             <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-white/85 md:mt-4 md:text-lg">
@@ -239,7 +233,12 @@ function Row({ s, index, reduce }) {
             {/* One primary CTA per card (pre-tagged with the service),
                 one quiet secondary link */}
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-6">
-              <CtaButton to={`/services/${s.slug}`}>See our work</CtaButton>
+              <CtaButton
+                to={`/services/${s.slug}`}
+                label={`See our work: ${title}`}
+              >
+                See our work
+              </CtaButton>
             </div>
           </div>
 
@@ -285,8 +284,7 @@ function FinalCard({ index, innerRef }) {
             Tell us what you need
           </p>
           <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
-            A short conversation about what you’re building, what you need and
-            what happens next.
+            A short call about what you're building and what happens next.
           </p>
           <div className="mt-6">
             <CtaButton to={CALL_PATH}>Book a free call</CtaButton>
@@ -385,18 +383,15 @@ export default function Services({ onFloatingCtaVisibilityChange }) {
           </h2>
           <p className="max-w-[18ch] text-[clamp(2.4rem,5.5vw,5.5rem)] leading-[0.9]">
             <span className="font-normal">
-              <TextScramble>
-                Six disciplines.
-                <br /> One team.
-              </TextScramble>
+              <TextScramble>Six disciplines. One point of view.</TextScramble>
             </span>
           </p>
         </div>
 
         <div className="min-w-0">
           <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/70 md:text-base">
-            Strategy, brand, design, development, motion and content work
-            together, from the first brief through launch and the months after
+            Bring us one, or all six. Each is shaped by the same thinking, so
+            nothing loses its meaning between teams.
           </p>
         </div>
       </MotionDiv>
