@@ -68,21 +68,13 @@ function Arrow() {
 
 /* ---------- mouse-reactive ribbon background ---------- */
 
-const RIBBON_COLORS = [
-  "#f4f4f0",
-  "#8a8a94",
-  "#ff6aa0",
-  "#f4f4f0",
-  "#5ee6d0",
-  "#8a8a94",
-  "#f4f4f0",
-];
+const RIBBON_COLOR = "#F4F4F1";
 
 // Performance budget
-const MAX_PIXELS = 320_000; // canvas backing store cap (was 1.2M)
+const MAX_PIXELS = 4_000_000;
 const FRAME_ACTIVE = 33; // ms between draws while the pointer is over the section
 const FRAME_IDLE = 50; // ms between draws otherwise
-const STEP = 40; // horizontal distance between curve points
+const STEP = 12;
 const SCROLL_IDLE = 120; // ms without scroll before animation resumes
 // quality ladder: [desktop ribbons, mobile ribbons], glow pass on/off
 const LEVELS = [
@@ -124,19 +116,15 @@ function RibbonField({ hostRef }) {
       const L = LEVELS[lvl];
       N = W < 700 ? L.n[1] : L.n[0];
       glow = L.glow;
-      const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (W * H)));
+      const scale = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (W * H)));
       cv.width = Math.round(W * scale);
       cv.height = Math.round(H * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      grads = Array.from({ length: N }, (_, i) => {
+      grads = Array.from({ length: N }, () => {
         const g = ctx.createLinearGradient(0, 0, W, 0);
-        const off = (i / N) * 0.9;
-        RIBBON_COLORS.map((c, k) => [
-          (k / (RIBBON_COLORS.length - 1) + off) % 1,
-          c,
-        ])
-          .sort((a, b) => a[0] - b[0])
-          .forEach(([p, c]) => g.addColorStop(p, c));
+        g.addColorStop(0, "rgba(244,244,241,0.35)");
+        g.addColorStop(0.5, RIBBON_COLOR);
+        g.addColorStop(1, "rgba(244,244,241,0.35)");
         return g;
       });
     };
@@ -339,7 +327,7 @@ function BookButton({ href, intent, onBook, inverted, children }) {
 /* ---------- cards ---------- */
 
 function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
-  const inv = Boolean(o.inverted && highlighted);
+  const inv = Boolean(o.inverted);
   const muted = inv ? "text-[#55555c]" : "text-[#9a9aa2]";
   const body = inv ? "text-[#2a2a2e]" : "text-[#d6d6d2]";
   const rule = inv ? "border-black/15" : "border-white/10";
@@ -378,9 +366,9 @@ function OptionCard({ o, i, shown, settled, highlighted, bookHref, onBook }) {
         shown
           ? "translate-y-0"
           : "translate-y-[18px] !opacity-0 motion-reduce:translate-y-0 motion-reduce:!opacity-100",
-        highlighted ? "!opacity-100 ring-4 ring-[#5ee6d0] ring-offset-4 ring-offset-[#0b0b0b] outline-none" : "",
+        highlighted ? "!opacity-100 ring-4 ring-[#F4F4F1] ring-offset-4 ring-offset-[#0b0b0b] outline-none" : "",
         inv
-          ? "border-[#f4f4f0] bg-[#f4f4f0] text-[#0a0a0a]"
+          ? "border-[#F4F4F1] bg-[#F4F4F1] text-[#0a0a0a]"
           : "border-white/10 bg-[#111113]/90 text-[#f4f4f0] hover:border-white/30",
       ].join(" ")}
     >
@@ -494,7 +482,24 @@ export default function Options({
   const sectionRef = useRef(null);
   const location = useLocation();
   const monthlyTarget = location.hash === "#monthly-plans";
-  const monthlySelected = monthlyTarget && location.state?.highlightMonthly === true;
+  const [dismissedKey, setDismissedKey] = useState(null);
+  const monthlySelected = monthlyTarget && location.state?.highlightMonthly === true && dismissedKey !== location.key;
+  const [shown, setShown] = useState(
+    () => typeof window !== "undefined" &&
+      (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)),
+  );
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (!monthlySelected || !sectionRef.current || !("IntersectionObserver" in window)) return;
+    let entered = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) entered = true;
+      else if (entered) setDismissedKey(location.key);
+    });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [monthlySelected, location.key]);
 
   useEffect(() => {
     if (!monthlyTarget) return undefined;
@@ -510,12 +515,6 @@ export default function Options({
     });
     return () => cancelAnimationFrame(frame);
   }, [monthlyTarget, location.key]);
-
-  const [shown, setShown] = useState(
-    () => typeof window !== "undefined" &&
-      (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)),
-  );
-  const [settled, setSettled] = useState(false);
 
   // one-time reveal
   useEffect(() => {

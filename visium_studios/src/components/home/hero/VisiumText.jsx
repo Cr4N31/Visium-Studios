@@ -11,33 +11,6 @@ const variants = [];
 const MotionDiv = motion.div;
 const MotionSpan = motion.span;
 
-const DISCIPLINES = [
-  "strategy",
-  "design",
-  "development",
-  "content",
-  "marketing",
-];
-
-function Disciplines() {
-  const reduceMotion = useReducedMotion();
-
-  return DISCIPLINES.map((word, i) => (
-    <Fragment key={word}>
-      <MotionSpan
-        className="font-medium italic text-[#0B0B0B]"
-        initial={reduceMotion ? false : { opacity: 0.25 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: DUR.m, ease: EASE, delay: 0.5 + i * 0.18 }}
-      >
-        {word}
-      </MotionSpan>
-      {i < DISCIPLINES.length - 2 && ", "}
-      {i === DISCIPLINES.length - 2 && " and "}
-    </Fragment>
-  ));
-}
-
 function VisiumText() {
   return (
     <MotionDiv
@@ -55,8 +28,9 @@ function VisiumText() {
         </span>
       </p>
 
-      <p className="max-w-[40ch] text-[18px] leading-snug tracking-[-0.01em] text-[#6B6B68] md:text-[21px] lg:text-[24px]">
-        From idea to launch, we bring <Disciplines /> together under one team
+      <p className="max-w-[40ch] text-[18px] font-normal leading-snug tracking-[-0.01em] text-[#0B0B0B] md:text-[21px] lg:text-[24px]">
+        From idea to launch, we bring strategy, design, development, content,
+        marketing, together under <span className="font-bold">one team</span>
       </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-4 md:gap-x-7">

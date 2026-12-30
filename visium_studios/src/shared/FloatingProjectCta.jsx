@@ -32,7 +32,8 @@ function FloatingProjectCta({ hideOnMobile = false }) {
   useLayoutEffect(() => {
     setCtaSectionVisible(false);
 
-    const selector = "[data-floating-cta-suppress], a.hero-cta, button.hero-cta";
+    const selector =
+      "[data-floating-cta-suppress], a.hero-cta, button.hero-cta";
     const observed = new Set();
     const visibleElements = new Set();
     const observer = new IntersectionObserver(
@@ -70,10 +71,14 @@ function FloatingProjectCta({ hideOnMobile = false }) {
     // Route content can mount after this component's layout effect runs.
     const mounts = new MutationObserver((records) => {
       const containsTarget = (node) =>
-        node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector));
-      if (records.some((record) =>
-        [...record.addedNodes, ...record.removedNodes].some(containsTarget),
-      )) syncElements();
+        node.nodeType === 1 &&
+        (node.matches(selector) || node.querySelector(selector));
+      if (
+        records.some((record) =>
+          [...record.addedNodes, ...record.removedNodes].some(containsTarget),
+        )
+      )
+        syncElements();
     });
     mounts.observe(document.body, { childList: true, subtree: true });
     return () => {
@@ -87,7 +92,7 @@ function FloatingProjectCta({ hideOnMobile = false }) {
 
   return (
     <MotionLink
-      to="/https://cal.com/jacekayode/30min"
+      to="https://cal.com/jacekayode/30min"
       aria-label="Start a project"
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
