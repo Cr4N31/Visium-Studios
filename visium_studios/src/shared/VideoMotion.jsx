@@ -66,6 +66,7 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
   const [open, setOpen] = useState(false);
   const [, setPlaying] = useState(true);
   const [hovering, setHovering] = useState(false);
+  const [coverPlaying, setCoverPlaying] = useState(false);
   const reduceMotion = useReducedMotion();
   const videoInView = useInView(wrapRef, { amount: 0.35 });
   const lenis = useLenis();
@@ -173,9 +174,9 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
   useEffect(() => {
     const v = coverRef.current;
     if (!v) return;
-    if (open) v.pause();
+    if (open || !videoInView || reduceMotion) v.pause();
     else v.play().catch(() => {});
-  }, [open]);
+  }, [open, videoInView, reduceMotion]);
 
   return (
     <>
@@ -184,7 +185,7 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
           starts below it. */}
       <div
         ref={wrapRef}
-        className="relative left-1/2 h-[72svh] w-[min(100vw,1800px)] -translate-x-1/2 overflow-hidden md:h-[min(100svh,56.25vw)]"
+        className="relative left-1/2 aspect-video w-[min(100vw,1800px)] -translate-x-1/2 overflow-hidden md:aspect-auto md:h-[min(100svh,56.25vw)]"
       >
         <MotionDiv
           data-cursor="play"
@@ -208,19 +209,30 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
             willChange: reduceMotion ? "auto" : "clip-path",
           }}
         >
+          <picture className="pointer-events-none absolute inset-0">
+            <source media="(max-width: 767px)" srcSet="/assets/video/home-poster-mobile.webp" />
+            <img
+              src={poster}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </picture>
           <video
             ref={coverRef}
-            autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             poster={poster}
             aria-hidden="true"
             tabIndex={-1}
             disablePictureInPicture
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            onPlaying={() => setCoverPlaying(true)}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${coverPlaying ? "opacity-100" : "opacity-0"}`}
           >
+            <source media="(max-width: 767px)" src="/assets/video/home-mobile.mp4" type="video/mp4" />
             <source src={src} type="video/mp4" />
           </video>
 
@@ -292,7 +304,7 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
                   muted={muted}
                   loop
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   className="block h-auto w-auto max-h-[84dvh] max-w-[94vw] bg-[#F4F4F1] object-contain"
                   onClick={togglePlay}
                   onPlay={() => setPlaying(true)}
@@ -305,6 +317,7 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
                       .catch(() => setPlaying(false));
                   }}
                 >
+                  <source media="(max-width: 767px)" src="/assets/video/home-mobile.mp4" type="video/mp4" />
                   <source src={src} type="video/mp4" />
                 </video>
 

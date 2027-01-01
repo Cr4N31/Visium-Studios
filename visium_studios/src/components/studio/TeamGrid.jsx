@@ -14,47 +14,30 @@ const NAME_REVEAL =
 
 function TeamGrid() {
   const listRef = useRef(null);
-  const [revealed, setRevealed] = useState(false);
-  const [cols, setCols] = useState(0);
   const [openIndex, setOpenIndex] = useState(null);
 
-  // One reveal sequence the first time the list scrolls into view.
+  // Reveal each portrait as it enters the viewport or the mobile swipe row.
   useEffect(() => {
     const el = listRef.current;
-    if (!el) return;
+    if (!el || !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const reveal = () => {
-      const style = getComputedStyle(el);
-      // 0 means the mobile swipe row (flex), which staggers left to right.
-      setCols(
-        style.display === "grid"
-          ? style.gridTemplateColumns.split(" ").length
-          : 0,
-      );
-      setRevealed(true);
-    };
-
-    if (!("IntersectionObserver" in window)) {
-      reveal();
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          reveal();
-          io.disconnect();
+          entry.target.classList.add("team-card-visible");
+          io.unobserve(entry.target);
         }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+      });
+    }, { threshold: 0.12 });
+    el.classList.add("team-grid-animate");
+    Array.from(el.children).forEach((card) => io.observe(card));
+    return () => {
+      io.disconnect();
+      el.classList.remove("team-grid-animate");
+      Array.from(el.children).forEach((card) => card.classList.remove("team-card-visible"));
+    };
   }, []);
-
-  // Diagonal wave on the grid, a short left-to-right ripple on the swipe row.
-  const delay = (i) =>
-    (cols ? Math.floor(i / cols) + (i % cols) : Math.min(i, 4)) * 70;
 
   const toggle = (i) => setOpenIndex((cur) => (cur === i ? null : i));
 
@@ -104,12 +87,7 @@ function TeamGrid() {
                   setOpenIndex(null);
                 }
               }}
-              style={{ transitionDelay: `${delay(i)}ms` }}
-              className={`group w-[72vw] shrink-0 cursor-pointer snap-start outline-none transition duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none sm:w-[46vw] md:w-auto md:shrink ${
-                revealed
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
+              className="team-card group w-[72vw] shrink-0 cursor-pointer snap-start outline-none sm:w-[46vw] md:w-auto md:shrink"
             >
               {/* Portrait tile: the bio slides up from the bottom edge */}
               <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-200 group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#0b0b0b]">

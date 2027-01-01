@@ -157,7 +157,7 @@ function App() {
                 <Route path="/services/:slug" element={<ServiceDetail />} />
                 <Route path="/insights" element={<Insights />} />
                 <Route path="/insights/:slug" element={<InsightArticle />} />
-                <Route path="/contact" element={<ContactSection />} />
+                <Route path="/contact" element={<ContactSection standalone />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/startaproject" element={<StartAProject />} />
                 <Route path="/work/:slug" element={<CaseStudy />} />

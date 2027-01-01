@@ -73,7 +73,7 @@ function Chip({ label, selected, onClick }) {
   );
 }
 
-function ContactSection({ onSubmit }) {
+function ContactSection({ onSubmit, standalone = false }) {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -159,24 +159,56 @@ function ContactSection({ onSubmit }) {
     <section
       id="contact"
       data-floating-cta-suppress
-      className="border-t border-white/10 bg-[#0b0b0b] py-20 md:py-32"
+      className={`border-t border-white/10 bg-[#0b0b0b] pb-20 md:pb-32 ${standalone ? "page-intro" : "pt-20 md:pt-32"}`}
       aria-labelledby="contact-heading"
     >
-      <div className="site-container grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-        <div className="flex flex-col justify-between gap-10">
+      {standalone && (
+        <div className="site-container mb-8 lg:hidden">
+          <h1
+            id="contact-heading"
+            className="contact-heading page-intro-title max-w-[1250px] text-white"
+          >
+            <TextScramble>
+              Let&apos;s talk about what you&apos;re building.
+            </TextScramble>
+          </h1>
+          <p className="mt-2 max-w-sm text-base leading-relaxed text-white/50 md:mt-3">
+            Tell us where it needs to go and what should feel different when it
+            gets there.
+          </p>
+        </div>
+      )}
+      <div className="site-container grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-14">
+        <div className="flex flex-col justify-between gap-10 lg:sticky lg:top-28 lg:justify-start lg:gap-4">
           <div>
-            <p
-              id="contact-heading"
-              className="text-[clamp(2.75rem,5.4vw,4.4rem)] font-light leading-[1.02] tracking-tight text-white"
-            >
-              <TextScramble>
-                Let&apos;s talk about what you&apos;re building.
-              </TextScramble>
-            </p>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-white/50">
-              Tell us where it needs to go and what should feel different when
-              it gets there.
-            </p>
+            {standalone && (
+              <div className="hidden lg:block">
+                <h1 className="contact-heading page-intro-title text-white">
+                  Let&apos;s talk about
+                  <br />
+                  what you&apos;re building.
+                </h1>
+                <p className="mt-3 max-w-sm text-base leading-relaxed text-white/50">
+                  Tell us where it needs to go and what should feel different
+                  when it gets there.
+                </p>
+              </div>
+            )}
+            {!standalone && (
+              <p id="contact-heading" className="contact-heading page-intro-title text-white">
+                <TextScramble>
+                  Let&apos;s talk about
+                  <br />
+                  what you&apos;re building.
+                </TextScramble>
+              </p>
+            )}
+            {!standalone && (
+              <p className="mt-2 max-w-sm text-base leading-relaxed text-white/50 md:mt-3">
+                Tell us where it needs to go and what should feel different when
+                it gets there.
+              </p>
+            )}
           </div>
 
           <ul className="text-white">

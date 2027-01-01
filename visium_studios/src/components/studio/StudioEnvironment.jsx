@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion as Motion,
   useMotionValue,
@@ -21,10 +21,53 @@ const ZOOM_END = 0.75;
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
+function StudioVideo({ reduceMotion }) {
+  const ref = useRef(null);
+  const video = useRef(null);
+  const [near, setNear] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setNear(entry.isIntersecting);
+    }, { rootMargin: "250px" });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    if (near && !reduceMotion) element.play().catch(() => {});
+    else element.pause();
+  }, [near, reduceMotion]);
+  return (
+    <div ref={ref} className="relative h-full w-full overflow-hidden bg-[#0B0B0B]">
+      <img src="/assets/video/studio-poster.webp" alt="" decoding="async"
+        className="absolute inset-0 h-full w-full object-cover" />
+      {near && !reduceMotion && (
+        <video ref={video} muted loop playsInline preload="auto"
+          aria-label="Visiūm motion work playing on the studio screen"
+          onPlaying={() => setPlaying(true)}
+          className={`absolute inset-0 h-full w-full object-cover ${playing ? "opacity-100" : "opacity-0"}`}>
+          <source media="(max-width: 639px)" src="/assets/video/studio-mobile.mp4" type="video/mp4" />
+          <source src="/assets/video/studio-desktop.mp4" type="video/mp4" />
+        </video>
+      )}
+    </div>
+  );
+}
+
 function StudioEnvironment() {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const reduceMotion = useReducedMotion();
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    update();
+    return () => query.removeEventListener("change", update);
+  }, []);
   const maxScale = useMotionValue(4);
 
   const { scrollYProgress } = useScroll({
@@ -62,7 +105,7 @@ function StudioEnvironment() {
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [maxScale, reduceMotion]);
+  }, [maxScale, reduceMotion, mobile]);
 
   // Interpolate in log space so the zoom feels even from start to finish
   const scale = useTransform([progress, maxScale], ([p, m]) => {
@@ -73,6 +116,34 @@ function StudioEnvironment() {
 
   // Captions and labels only appear once the room is mostly revealed
   const uiOpacity = useTransform(progress, [0.6, 0.8], [0, 1]);
+
+  if (mobile) {
+    return (
+      <section ref={trackRef} className="px-[var(--content-gutter)] py-12">
+        <figure className="mx-auto max-w-lg">
+          <div className="relative aspect-[3840/2143] overflow-hidden rounded-lg">
+            <img src="/assets/video/room-mobile.webp" alt="A calm, considered creative workspace"
+              loading="lazy" decoding="async" className="block h-full w-full object-fill" />
+            <div className="absolute overflow-hidden" style={{
+              left: `${SCREEN.left}%`, top: `${SCREEN.top}%`,
+              width: `${SCREEN.width}%`, height: `${SCREEN.height}%`,
+            }}>
+              <StudioVideo reduceMotion={reduceMotion} />
+            </div>
+          </div>
+          <figcaption className="mt-4 text-sm text-white/65">
+              Good work comes from looking at the same problem from different angles.
+          </figcaption>
+        </figure>
+        <div className="mx-auto max-w-lg py-16 text-center">
+          <p className="text-2xl">Shaped around the work, not the org chart.</p>
+          <p className="mt-6 text-sm leading-relaxed text-white/60">
+            Every brief gets the people it calls for. They stay close from the first decision to the finished product, so nothing has to be explained twice.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section>
@@ -120,18 +191,7 @@ function StudioEnvironment() {
                 height: `${SCREEN.height}%`,
               }}
             >
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="none"
-                poster="/assets/img/room.webp"
-                aria-label="Visiūm motion work playing on the studio screen"
-                className="block h-full w-full object-cover"
-              >
-                <source src="/assets/video/final_motion.mp4" type="video/mp4" />
-              </video>
+              <StudioVideo reduceMotion={reduceMotion} />
               <Motion.span
                 style={{ opacity: uiOpacity }}
                 className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1 pb-[2%] pt-[8%] text-[clamp(4px,0.8vw,11px)] uppercase tracking-[0.14em] text-white/80 max-sm:text-[7px]"

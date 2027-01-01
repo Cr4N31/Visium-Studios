@@ -3,8 +3,9 @@ import { motion as Motion } from "framer-motion";
 import ScrubText from "../../shared/ScrubText";
 
 const SERVICES = {
-  "Strategy & Identity": "Positioning, naming and direction that give the work a reason to exist.",
-  "Design": "Interfaces and systems that make that reason visible.",
+  "Strategy & Identity":
+    "Positioning, naming and direction that give the work a reason to exist.",
+  Design: "Interfaces and systems that make that reason visible.",
   "Websites & Apps": "Builds that make it work.",
   "Motion, 3D & Video": "Film and animation that make it move.",
   "Photo & Content": "Images and words that give it a voice.",
@@ -23,7 +24,11 @@ function ServiceWord({ name, active, onActive }) {
         if (event.pointerType === "mouse") onActive(name);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) onActive(null);
+        if (
+          event.pointerType === "mouse" &&
+          document.activeElement !== event.currentTarget
+        )
+          onActive(null);
       }}
       onFocus={() => onActive(name)}
       onClick={() => onActive(name)}
@@ -72,9 +77,11 @@ function BookPill({ href }) {
 function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
   const [active, setActive] = useState(null);
 
-
   return (
-    <header data-floating-cta-suppress className="relative isolate overflow-hidden bg-[#0b0b0b] px-[var(--content-gutter)] pb-24 pt-28 md:pb-40 md:pt-44">
+    <header
+      data-floating-cta-suppress
+      className="page-intro relative isolate overflow-hidden bg-[#0b0b0b] pb-24 md:pb-40"
+    >
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"
@@ -88,9 +95,9 @@ function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
         />
       </div>
 
-      <div className="mx-auto max-w-[1600px]">
+      <div className="site-container">
         {/* Opening statement, scrubs against page scroll because it is on screen at load */}
-        <p className="max-w-[1250px] text-[clamp(2rem,8vw,5rem)] font-normal leading-[1.05] sm:text-[clamp(2.5rem,7vw,5rem)] md:text-[clamp(3rem,5vw,5rem)] md:leading-[1.08]">
+        <p className="page-intro-title max-w-[1250px]">
           Visiūm is a multidisciplinary creative and technology partner. From
           strategy and identity to websites, film, content and growth, shaped
           together so your brand holds its character wherever it appears.
@@ -103,7 +110,7 @@ function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
       </div>
 
       {/* Centered statement with hover captions */}
-      <div className="mx-auto mt-32 max-w-2xl text-center md:mt-52">
+      <div className="mx-auto mt-20 max-w-2xl px-6 text-center sm:px-8 md:mt-52 md:px-0">
         <ScrubText
           as="p"
           className="text-2xl leading-snug tracking-[-0.03em] md:text-4xl"
@@ -116,11 +123,17 @@ function StudioHeader({ bookHref = "https://cal.com/jacekayode/30min" }) {
         <div
           className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-4"
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setActive(null);
           }}
         >
           {Object.keys(SERVICES).map((name) => (
-            <ServiceWord key={name} name={name} active={active} onActive={setActive} />
+            <ServiceWord
+              key={name}
+              name={name}
+              active={active}
+              onActive={setActive}
+            />
           ))}
         </div>
 

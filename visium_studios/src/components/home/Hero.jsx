@@ -50,8 +50,8 @@ function Hero() {
 
       <div className="site-container  relative z-10 w-full">
         <VideoMotion
-          src="/assets/video/second_motion.mp4"
-          poster="/assets/img/image.png"
+          src="/assets/video/home-desktop.mp4"
+          poster="/assets/video/home-poster.webp"
         />
       </div>
     </section>

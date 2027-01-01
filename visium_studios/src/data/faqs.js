@@ -18,7 +18,7 @@ export const faqs = [
   },
   {
     q: "Who will I be working with?",
-    a: "Your first conversation is with our Creative Director. From there, a dedicated lead carries your project, backed by the right specialists.",
+    a: "Your first conversation is with our Director. From there, a dedicated lead carries your project, backed by the right specialists.",
   },
   {
     q: "Do you work with clients abroad?",
