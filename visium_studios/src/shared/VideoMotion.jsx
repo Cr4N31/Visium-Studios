@@ -185,7 +185,7 @@ function VideoMotion({ src = SRC, poster = "/assets/portfolio_images_optimized/R
           starts below it. */}
       <div
         ref={wrapRef}
-        className="relative left-1/2 aspect-video w-[min(100vw,1800px)] -translate-x-1/2 overflow-hidden md:aspect-auto md:h-[min(100svh,56.25vw)]"
+        className="relative left-1/2 aspect-[400/351] w-[min(100vw,1800px)] -translate-x-1/2 overflow-hidden md:aspect-auto md:h-[min(100svh,56.25vw)]"
       >
         <MotionDiv
           data-cursor="play"
