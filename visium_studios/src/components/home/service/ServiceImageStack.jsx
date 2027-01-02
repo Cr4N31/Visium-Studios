@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useAnimationFrame, useInView } from "framer-motion";
+import { motion as Motion, useAnimationFrame, useInView } from "framer-motion";
+import { serviceImageProps, serviceVideo } from "./serviceMedia";
 
 // Seconds each move takes. The tick interval below should stay longer than this.
 const MOVE = 0.5;
@@ -92,12 +93,12 @@ function Slots({ images, tick, kind }) {
     }
 
     return (
-      <motion.img
+      <Motion.img
         key={src}
-        src={src}
+        {...serviceImageProps(src)}
         alt=""
         draggable={false}
-        loading="lazy"
+        decoding="async"
         className={TILE}
         initial={false}
         animate={animate}
@@ -121,12 +122,12 @@ function Float({ images, run }) {
     const px = parseFloat(f.x);
     const py = parseFloat(f.y);
     return (
-      <motion.img
+      <Motion.img
         key={src}
-        src={src}
+        {...serviceImageProps(src)}
         alt=""
         draggable={false}
-        loading="lazy"
+        decoding="async"
         className={TILE}
         style={{ width: "52%", zIndex: i + 1 }}
         initial={{ x: f.x, y: f.y, rotate: f.r }}
@@ -168,18 +169,54 @@ function Orbit({ images, run }) {
   });
 
   return images.map((src, i) => (
-    <img
+    <div
       key={src}
       ref={(el) => {
         refs.current[i] = el;
       }}
-      src={src}
-      alt=""
-      draggable={false}
-      loading="lazy"
       className={TILE}
-    />
+    >
+      <OrbitMedia src={src} run={run} />
+    </div>
   ));
+}
+
+// GIFs are served as small looping videos with a still poster.
+function OrbitMedia({ src, run }) {
+  const videoRef = useRef(null);
+  const video = serviceVideo(src);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (run) {
+      el.load();
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }, [run]);
+
+  if (video) {
+    return (
+      <video
+        ref={videoRef}
+        className="block h-auto w-full rounded-md"
+        poster={video.poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden="true"
+      >
+        {run && <>
+          <source src={video.webm} type="video/webm" />
+          <source src={video.mp4} type="video/mp4" />
+        </>}
+      </video>
+    );
+  }
+  return <img {...serviceImageProps(src)} alt="" draggable={false} decoding="async" className="block h-auto w-full rounded-md" />;
 }
 
 // ---- Fan: a hand of cards that opens and closes in a slow loop -------------
@@ -188,12 +225,12 @@ function Fan({ images, run }) {
   return images.map((src, i) => {
     const spread = (i - (n - 1) / 2) * 16;
     return (
-      <motion.img
+      <Motion.img
         key={src}
-        src={src}
+        {...serviceImageProps(src)}
         alt=""
         draggable={false}
-        loading="lazy"
+        decoding="async"
         className={TILE}
         style={{ transformOrigin: "50% 120%", zIndex: i + 1 }}
         initial={{ rotate: spread * 0.15, y: "-8%" }}
@@ -232,7 +269,7 @@ function Marquee({ images, run }) {
     >
       {cols.map((c, ci) => (
         <div key={ci} className="w-[48%]">
-          <motion.div
+          <Motion.div
             initial={{ y: c.from }}
             animate={run ? { y: [c.from, c.to] } : undefined}
             transition={{ duration: c.dur, ease: "linear", repeat: Infinity }}
@@ -240,14 +277,14 @@ function Marquee({ images, run }) {
             {c.list.map((src, i) => (
               <img
                 key={`${src}-${i}`}
-                src={src}
+                {...serviceImageProps(src)}
                 alt=""
                 draggable={false}
-                loading="lazy"
+                decoding="async"
                 className="mb-3 block w-full rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.5)] md:mb-4"
               />
             ))}
-          </motion.div>
+          </Motion.div>
         </div>
       ))}
     </div>
@@ -264,31 +301,31 @@ export default function ServiceImageStack({
   reduce,
 }) {
   const ref = useRef(null);
+  // Mount assets shortly before the card arrives, including on slow connections.
+  const nearView = useInView(ref, { once: true, margin: "600px" });
   const inView = useInView(ref, { amount: 0.3 });
   const list = (images ?? []).slice(0, 4);
   const known = Boolean(KINDS[variant]) || CONTINUOUS.includes(variant);
   const staticMode = reduce || list.length < 3 || !known;
-  const run = inView && !staticMode;
+  const run = nearView && inView && !staticMode;
   const tick = useTick(INTERVAL[variant], run);
-
-  if (staticMode) {
-    return (
-      <img
-        src={fallback}
-        alt=""
-        className="absolute inset-0 h-full w-full object-contain p-3 md:p-10"
-        loading="lazy"
-      />
-    );
-  }
 
   return (
     <div ref={ref} className="absolute inset-0" aria-hidden="true">
-      {KINDS[variant] && <Slots images={list} tick={tick} kind={variant} />}
-      {variant === "float" && <Float images={list} run={run} />}
-      {variant === "orbit" && <Orbit images={list} run={run} />}
-      {variant === "fan" && <Fan images={list} run={run} />}
-      {variant === "marquee" && <Marquee images={list} run={run} />}
+      {nearView && (staticMode ? (
+        <img
+          {...serviceImageProps(fallback)}
+          alt=""
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-contain p-3 md:p-10"
+        />
+      ) : <>
+        {KINDS[variant] && <Slots images={list} tick={tick} kind={variant} />}
+        {variant === "float" && <Float images={list} run={run} />}
+        {variant === "orbit" && <Orbit images={list} run={run} />}
+        {variant === "fan" && <Fan images={list} run={run} />}
+        {variant === "marquee" && <Marquee images={list} run={run} />}
+      </>)}
     </div>
   );
 }
